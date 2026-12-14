@@ -2,6 +2,13 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
+      "repo": "finanse",
+      "title": "Finanse",
+      "icon": "💰",
+      "desc": "Prywatny tracker wydatków — szybkie dodawanie, Apple Pay, import z PKO i Revoluta.",
+      "tags": ["narzędzie", "finanse"]
+    },
+    {
       "repo": "casepersec",
       "title": "CASEperSEC",
       "icon": "🎰",
