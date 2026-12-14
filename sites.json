@@ -1,0 +1,26 @@
+{
+  "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
+  "sites": [
+    {
+      "repo": "casepersec",
+      "title": "CASEperSEC",
+      "icon": "🎰",
+      "desc": "Clicker do otwierania skrzynek — prezent dla Kacpra. Ranking online, gra na iPhonie.",
+      "tags": ["gra"]
+    },
+    {
+      "repo": "la-deadeye-poradnik",
+      "title": "LA Deadeye — poradnik",
+      "icon": "🏹",
+      "desc": "Poradnik Lightning Arrow Deadeye do Path of Exile 2 1.0.",
+      "tags": ["poe2", "poradnik"]
+    },
+    {
+      "repo": "firenotes",
+      "title": "Notatnik",
+      "icon": "🔥",
+      "desc": "Notatnik na hasło — każde hasło otwiera osobny notatnik.",
+      "tags": ["narzędzie"]
+    }
+  ]
+}
