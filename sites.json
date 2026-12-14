@@ -6,28 +6,48 @@
       "title": "Finanse",
       "icon": "💰",
       "desc": "Prywatny tracker wydatków — szybkie dodawanie, Apple Pay, import z PKO i Revoluta.",
-      "tags": ["narzędzie", "finanse"]
+      "tags": [
+        "narzędzie",
+        "finanse"
+      ]
+    },
+    {
+      "repo": "glowup",
+      "title": "Glow Up",
+      "icon": "💪",
+      "desc": "Siłownia, jedzenie, woda i sen. Piszę do bota na Discordzie, a tu widzę progres dzień po dniu.",
+      "tags": [
+        "narzędzie",
+        "zdrowie"
+      ]
     },
     {
       "repo": "casepersec",
       "title": "CASEperSEC",
       "icon": "🎰",
       "desc": "Clicker do otwierania skrzynek — prezent dla Kacpra. Ranking online, gra na iPhonie.",
-      "tags": ["gra"]
+      "tags": [
+        "gra"
+      ]
     },
     {
       "repo": "la-deadeye-poradnik",
       "title": "LA Deadeye — poradnik",
       "icon": "🏹",
       "desc": "Poradnik Lightning Arrow Deadeye do Path of Exile 2 1.0.",
-      "tags": ["poe2", "poradnik"]
+      "tags": [
+        "poe2",
+        "poradnik"
+      ]
     },
     {
       "repo": "firenotes",
       "title": "Notatnik",
       "icon": "🔥",
       "desc": "Notatnik na hasło — każde hasło otwiera osobny notatnik.",
-      "tags": ["narzędzie"]
+      "tags": [
+        "narzędzie"
+      ]
     }
   ]
 }
