@@ -10,7 +10,8 @@
         "narzędzie",
         "finanse",
         "zdrowie"
-      ]
+      ],
+      "img": "https://igordm0.github.io/glow/avatar.jpg"
     },
     {
       "repo": "finanse",
@@ -20,7 +21,8 @@
       "tags": [
         "narzędzie",
         "finanse"
-      ]
+      ],
+      "hidden": true
     },
     {
       "repo": "glowup",
@@ -30,7 +32,8 @@
       "tags": [
         "narzędzie",
         "zdrowie"
-      ]
+      ],
+      "hidden": true
     },
     {
       "repo": "casepersec",

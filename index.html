@@ -59,7 +59,8 @@
   .card:hover{border-color:rgba(124,92,255,.55)}
   .card:hover::before{opacity:1}
   .card .head{display:flex;align-items:center;gap:14px}
-  .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none;background:linear-gradient(135deg,rgba(124,92,255,.3),rgba(0,224,255,.18));border:1px solid var(--line)}
+  .ico img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block}
+  .ico{overflow:hidden;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none;background:linear-gradient(135deg,rgba(124,92,255,.3),rgba(0,224,255,.18));border:1px solid var(--line)}
   .card h3{font-size:19px;font-weight:600;line-height:1.2}
   .card .url{font:12px 'JetBrains Mono',monospace;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card p{color:#b9bedc;font-size:14.5px;line-height:1.5;flex:1}
@@ -139,7 +140,7 @@ async function loadSites(){
     seen.add(r.name);
     out.push({
       title: m.title || pretty(r.name),
-      icon: m.icon || '✦',
+      icon: m.icon || '✦', img: m.img || '',
       desc: m.desc || r.description || 'Strona z GitHub Pages.',
       url: m.url || r.homepage || `https://${USER}.github.io/${r.name}/`,
       tags: m.tags || [],
@@ -151,7 +152,7 @@ async function loadSites(){
   for(const m of manual){
     if(m.hidden || (m.repo && seen.has(m.repo))) continue;
     out.push({
-      title: m.title || pretty(m.repo||'strona'), icon: m.icon||'✦', desc: m.desc||'',
+      title: m.title || pretty(m.repo||'strona'), icon: m.icon||'✦', img: m.img||'', desc: m.desc||'',
       url: m.url || `https://${USER}.github.io/${m.repo}/`, tags: m.tags||[], updated: m.updated||null
     });
   }
@@ -181,7 +182,7 @@ function render(){
     const fresh = s.updated && (Date.now()-new Date(s.updated)) < 7*864e5;
     return `<a class="card" href="${esc(s.url)}" target="_blank" rel="noopener" style="animation-delay:${i*70}ms">
       ${fresh?'<span class="new">NOWE</span>':''}
-      <div class="head"><div class="ico">${esc(s.icon)}</div>
+      <div class="head"><div class="ico">${s.img ? `<img src="${esc(s.img)}" alt="">` : esc(s.icon)}</div>
         <div style="min-width:0"><h3>${esc(s.title)}</h3><div class="url">${esc(s.url.replace(/^https?:\/\//,''))}</div></div></div>
       <p>${esc(s.desc)}</p>
       <div class="foot"><div class="chips">${s.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>
