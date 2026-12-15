@@ -2,6 +2,17 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
+      "repo": "glow",
+      "title": "Glow",
+      "icon": "✨",
+      "desc": "Wszystko w jednym: pieniądze, forma, praca w DSC, zadania i plan tygodnia. Bot glow zapisuje, tu widzę cały dzień.",
+      "tags": [
+        "narzędzie",
+        "finanse",
+        "zdrowie"
+      ]
+    },
+    {
       "repo": "finanse",
       "title": "Finanse",
       "icon": "💰",
