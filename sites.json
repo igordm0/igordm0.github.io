@@ -2,6 +2,7 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
+      "repo": "lomot",
       "title": "Łomot",
       "icon": "🥊",
       "url": "https://igordm0.github.io/lomot/",

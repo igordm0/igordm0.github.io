@@ -113,7 +113,7 @@ h1{margin:0;font:400 clamp(36px,6.4vw,72px)/.95 var(--big);-webkit-text-stroke:.
 <div id="pad" hidden><i></i><button data-k="u" aria-label="Góra">↑</button><i></i><button data-k="l" aria-label="Lewo">←</button><button data-k="d" aria-label="Dół">↓</button><button data-k="r" aria-label="Prawo">→</button></div>
 <div id="czekaj" role="status">Wchodzimy na dach…</div>
 
-<script>addEventListener('error',e=>{const c=document.getElementById('czekaj');if(c.hidden||c.dataset.b)return;c.dataset.b=1;const m=e.message||'';c.textContent=!window.THREE?'Nie wczytała się biblioteka 3D. Odśwież stronę.':/webgl/i.test(m)?'Ta przeglądarka nie ma włączonej grafiki 3D. Włącz akcelerację sprzętową w jej ustawieniach albo otwórz grę w innej.':'Gra się nie uruchomiła: '+m},true)</script>
+<script>addEventListener('error',e=>{const c=document.getElementById('czekaj');if(c.hidden||c.dataset.b||e.target!==window&&e.target.tagName!=='SCRIPT')return;c.dataset.b=1;const m=e.message||'';c.textContent=!window.THREE?'Nie wczytała się biblioteka 3D. Odśwież stronę.':/webgl/i.test(m)?'Ta przeglądarka nie ma włączonej grafiki 3D. Włącz akcelerację sprzętową w jej ustawieniach albo otwórz grę w innej.':'Gra się nie uruchomiła: '+m},true)</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script src="postacie.js"></script>
 <script src="scena.js"></script>
