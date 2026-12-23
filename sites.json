@@ -14,6 +14,17 @@
       "img": "https://igordm0.github.io/glow/avatar.jpg"
     },
     {
+      "repo": "staty",
+      "title": "Staty",
+      "icon": "📊",
+      "desc": "Moje statystyki z FACEIT i dwóch kont LoL: winrate z każdym graczem, mapy, championi, kontry i historia meczów.",
+      "tags": [
+        "narzędzie",
+        "statystyki"
+      ],
+      "img": "https://igordm0.github.io/staty/ikona.png"
+    },
+    {
       "repo": "finanse",
       "title": "Finanse",
       "icon": "💰",
