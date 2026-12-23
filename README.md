@@ -29,5 +29,5 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 ## Skróty
 
 - Menu: `/` szukaj, strzałki i `Enter` wybierz stronę, `` ` `` konsola, `Esc` zamknij
-- Mapa `deathrun_arktyka`: tor na czas z autobunnyhopem (trzymaj spację), double jumpem (spacja drugi raz w powietrzu) i air-strafe (samo `A`/`D` + mysz), `R` od nowa
+- Mapa `bhop_arktyka`: zamknięta pętla na czas, bez śmierci, prędkość do 5000. Autobunnyhop (trzymaj spację), double jump, air-strafe (samo `A`/`D` + mysz), pierścienie i dopalacze, `R` od nowa
 - Sterowanie: `WASD` i spacja, mysz skręca, `E` wejdź na stronę z plakatu, `Esc` menu
