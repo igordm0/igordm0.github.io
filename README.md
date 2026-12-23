@@ -24,7 +24,10 @@ Zamiast emoji możesz dać obrazek: `"img": "https://..."`.
 
 **Ukrycie strony**: `{ "repo": "nazwa-repo", "hidden": true }`
 
+Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona sama odświeży się u osób ze starą wersją.
+
 ## Skróty
 
 - Menu: `/` szukaj, strzałki i `Enter` wybierz stronę, `` ` `` konsola, `Esc` zamknij
-- Mapa: `WASD` ruch, mysz celowanie i strzał, `R` przeładuj, `E` wejdź na stronę z plakatu, `Esc` menu
+- Mapy: `de_pustynia` (tarcze na czas) i `deathrun_arktyka` (tor z pułapkami, `R` od nowa)
+- Sterowanie: `WASD` ruch, mysz celowanie i strzał, `R` przeładuj, `E` wejdź na stronę z plakatu, `Esc` menu
