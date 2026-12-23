@@ -34,9 +34,10 @@ nav button:hover,nav a:hover{color:var(--hud)}
 
 /* ---- okna ---- */
 .win{background:var(--win);border:1px solid;border-color:var(--lite) var(--dark) var(--dark) var(--lite);box-shadow:0 10px 40px rgba(0,0,0,.45);padding:0 12px 12px;min-width:0}
-.bar{display:flex;align-items:center;justify-content:space-between;height:32px;cursor:default;user-select:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:32px;cursor:move;user-select:none}
 .bar b{font-weight:700;color:#fff;font-size:13px}
-.bar button{width:20px;height:20px;line-height:1;display:grid;place-items:center}
+.float .bar{touch-action:none}
+.bar button{cursor:pointer;width:20px;height:20px;line-height:1;display:grid;place-items:center}
 .btn,.bar button{background:var(--win);border:1px solid;border-color:var(--lite) var(--dark) var(--dark) var(--lite);cursor:pointer}
 .btn{padding:6px 14px;min-width:84px;white-space:nowrap}
 .btn:hover{color:#fff}.btn:active,.bar button:active{border-color:var(--dark) var(--lite) var(--lite) var(--dark)}
@@ -164,7 +165,7 @@ body.play #hud{display:block}
     <div class="xprev"><div class="x"><i></i><i></i><i></i><i></i></div></div>
     <span>Kolor celownika</span><div class="sw" id="sw"></div>
     <label for="oS">Rozmiar celownika</label><input type="range" id="oS" min="4" max="20">
-    <label for="oM">Czułość myszy</label><input type="range" id="oM" min="1" max="10" step=".5">
+    <label for="oM">Czułość myszy: <span id="oMv"></span></label><input type="range" id="oM" min=".2" max="10" step=".1">
     <label for="oV">Głośność</label><input type="range" id="oV" min="0" max="10">
   </div>
   <div class="tools" style="justify-content:flex-end;margin:0"><button class="btn main" data-do="opts">OK</button></div>
@@ -275,7 +276,8 @@ async function refresh(force){
 }
 
 /* ================= dzwiek (syntezowany) ================= */
-const opt=Object.assign({c:'#32fa32',s:9,m:4,v:4},store.get('hub-opt',{}));
+const opt=Object.assign({c:'#32fa32',s:9,m:2,v:4},store.get('hub-opt',{}));
+if(opt.ver!==2){opt.m=2;opt.ver=2} // nowa skala czulosci: 1 = 0.022 stopnia na piksel
 let ac;
 function noise(d,f,g,type='lowpass',at=0){
   if(!opt.v)return; try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();
@@ -509,7 +511,7 @@ document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLoc
 addEventListener('blur',()=>{keys={};fire=false});
 const use=()=>{const s=look;if(s){leave();join(s)}};
 const turn=(dx,dy,k)=>{P.a+=dx*k;P.p=Math.max(-.6,Math.min(.6,P.p-dy*k))};
-document.addEventListener('mousemove',e=>{if(play&&!coarse&&(locked||e.buttons&2))turn(e.movementX,e.movementY,opt.m*.00055)});
+document.addEventListener('mousemove',e=>{if(play&&!coarse&&(locked||e.buttons&2))turn(e.movementX,e.movementY,opt.m*.000384)});
 document.addEventListener('mousedown',e=>{if(play&&!coarse&&e.button===0){if(!locked)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(_){}fire=true}});
 document.addEventListener('mouseup',()=>{if(!coarse)fire=false});
 // dotyk: lewa polowa = ruch, prawa = rozgladanie
@@ -517,7 +519,7 @@ const tp={};
 cv.style.touchAction='none';
 cv.addEventListener('pointerdown',e=>{if(play&&coarse){tp[e.pointerId]={x:e.clientX,y:e.clientY,l:e.clientX<innerWidth/2};cv.setPointerCapture(e.pointerId)}});
 cv.addEventListener('pointermove',e=>{const t=tp[e.pointerId];if(!t)return;const dx=e.clientX-t.x,dy=e.clientY-t.y;
-  if(t.l){stick.x=Math.max(-1,Math.min(1,dx/50));stick.y=Math.max(-1,Math.min(1,dy/50))}else{turn(dx,dy,opt.m*.0014);t.x=e.clientX;t.y=e.clientY}});
+  if(t.l){stick.x=Math.max(-1,Math.min(1,dx/50));stick.y=Math.max(-1,Math.min(1,dy/50))}else{turn(dx,dy,opt.m*.002);t.x=e.clientX;t.y=e.clientY}});
 const tend=e=>{const t=tp[e.pointerId];if(t&&t.l)stick.x=stick.y=0;delete tp[e.pointerId]};
 cv.addEventListener('pointerup',tend);cv.addEventListener('pointercancel',tend);
 $('tFire').addEventListener('pointerdown',e=>{e.preventDefault();fire=true});for(const n of['pointerup','pointercancel','pointerleave'])$('tFire').addEventListener(n,()=>fire=false);
@@ -526,19 +528,31 @@ $('tUse').onclick=use;$('tOut').onclick=leave;
 /* ================= konsola i opcje ================= */
 const log=$('log');function print(t,c){const d=document.createElement('div');d.textContent=t;if(c)d.className='c';log.append(d);log.scrollTop=1e6}
 const CMD={
-  help:()=>print('status            lista stron\nconnect <nr>      otwórz stronę\nmap               wejdź na mapę\nsensitivity <1-10>\nvolume <0-10>\ncl_crosshair_size <4-20>\nclear             wyczyść konsolę'),
+  help:()=>print('status            lista stron\nconnect <nr>      otwórz stronę\nmap               wejdź na mapę\nsensitivity <0.2-10>\nvolume <0-10>\ncl_crosshair_size <4-20>\nclear             wyczyść konsolę'),
   status:()=>SITES.forEach((s,i)=>print(`#${i+1}  ${s.title}  ${s.map}  ${s.ping?s.ping+' ms':''}`)),
   connect:a=>{const s=SITES[a-1]||SITES.find(s=>a&&(s.map+s.title).toLowerCase().includes(a.toLowerCase()));s?join(s):print('Nie ma takiego serwera. Wpisz status.')},
   map:()=>enter(),clear:()=>log.textContent='',
-  sensitivity:a=>setOpt('m',a,1,10),volume:a=>setOpt('v',a,0,10),cl_crosshair_size:a=>setOpt('s',a,4,20)};
+  sensitivity:a=>setOpt('m',a,.2,10),volume:a=>setOpt('v',a,0,10),cl_crosshair_size:a=>setOpt('s',a,4,20)};
 function setOpt(k,a,lo,hi){if(a===undefined||a===''||isNaN(a))return print(String(opt[k]));opt[k]=Math.max(lo,Math.min(hi,+a));apply()}
 $('cf').onsubmit=e=>{e.preventDefault();const v=$('ci').value.trim();$('ci').value='';if(!v)return;print('] '+v,'c');const[c,...a]=v.split(/\s+/);Object.hasOwn(CMD,c.toLowerCase())?CMD[c.toLowerCase()](a.join(' ')):print(`Nieznane polecenie: ${c}. Wpisz help.`)};
 const COL={'#32fa32':'zielony','#fa3232':'czerwony','#3278ff':'niebieski','#fafa32':'żółty','#32fafa':'błękitny'};
 $('sw').innerHTML=Object.entries(COL).map(([c,n])=>`<button style="background:${c}" data-c="${c}" aria-label="${n}"></button>`).join('');
 $('sw').onclick=e=>{const c=e.target.dataset.c;if(c){opt.c=c;apply()}};
-function apply(){const r=document.documentElement.style;r.setProperty('--xc',opt.c);r.setProperty('--xs',opt.s+'px');$('oS').value=opt.s;$('oM').value=opt.m;$('oV').value=opt.v;
+function apply(){const r=document.documentElement.style;r.setProperty('--xc',opt.c);r.setProperty('--xs',opt.s+'px');$('oS').value=opt.s;$('oM').value=opt.m;$('oMv').textContent=opt.m;$('oV').value=opt.v;
   $('sw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===opt.c));store.set('hub-opt',opt)}
 for(const[i,k]of[['oS','s'],['oM','m'],['oV','v']])$(i).oninput=e=>{opt[k]=+e.target.value;apply();if(k==='v')snd.click()};
+/* przesuwanie okien za gorna belke; dwuklik wraca na miejsce */
+const place=(w,x,y)=>{w._x=x;w._y=y;w.style.translate=x||y?`${x}px ${y}px`:''};
+function keepIn(w){if(!w._x&&!w._y||w.hidden)return;const r=w.getBoundingClientRect(),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  place(w,w._x+cl(r.left,80-r.width,innerWidth-80)-r.left,w._y+cl(r.top,0,innerHeight-34)-r.top)}
+document.querySelectorAll('.win').forEach(w=>{
+  const b=w.querySelector('.bar');let g=null;w._x=w._y=0;
+  b.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button')||(w.id==='browser'&&innerWidth<=720))return;g={x:e.clientX-w._x,y:e.clientY-w._y};b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointermove',e=>{if(g){place(w,e.clientX-g.x,e.clientY-g.y);keepIn(w)}});
+  for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>g=null);
+  b.addEventListener('dblclick',e=>{if(!e.target.closest('button'))place(w,0,0)});
+});
+addEventListener('resize',()=>document.querySelectorAll('.win').forEach(w=>innerWidth<=720?place(w,0,0):keepIn(w)));
 function closeAll(){$('con').hidden=$('opts').hidden=true}
 const toggle=id=>{const o=$(id).hidden;closeAll();$(id).hidden=!o;if(o&&id==='con')$('ci').focus()};
 const DO={play:enter,con:()=>toggle('con'),opts:()=>toggle('opts'),hide:()=>$('browser').hidden=true,
