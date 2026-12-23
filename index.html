@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>igordm0 · hub</title>
 <meta name="description" content="Wszystkie moje strony w jednym miejscu.">
+<meta property="og:title" content="igordm0 · hub">
+<meta property="og:description" content="Wszystkie moje strony w jednym miejscu, plus lodowy deathrun z bunnyhopem.">
+<meta property="og:image" content="https://igordm0.github.io/og.jpg">
+<meta property="og:url" content="https://igordm0.github.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#3e4637">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%234c5844'/><path d='M16 4v8M16 20v8M4 16h8M20 16h8' stroke='%23ffb000' stroke-width='3'/></svg>">
 <style>
@@ -31,6 +39,7 @@ body.play #shade,body.play #menu{display:none}
 .left{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
 nav{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 nav button,nav a{background:none;border:0;cursor:pointer;font-weight:700;font-size:18px;padding:7px 0;color:#fff;text-shadow:1px 1px 0 #000;text-align:left}
+nav small{display:block;font-size:12px;color:var(--hud)}
 nav button:hover,nav a:hover{color:var(--hud)}
 
 /* ---- okna ---- */
@@ -108,7 +117,7 @@ body.play #hud{display:block}
   #menu{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:calc(22px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))}
   #shade{background:rgba(12,14,8,.5)}
   .left{gap:16px}.brand h1{font-size:44px}
-  nav{flex-direction:row;flex-wrap:wrap;gap:0 20px}nav button,nav a{font-size:16px;min-height:40px;display:flex;align-items:center}
+  nav{flex-direction:row;flex-wrap:wrap;gap:0 20px}nav small{margin-left:8px}nav button,nav a{font-size:16px;min-height:40px;display:flex;align-items:center}
   .head{display:none}.list{height:auto;max-height:none}
   a.row{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"i n p" "i t d";padding:9px 10px 9px 8px;row-gap:2px;border-bottom:1px solid var(--win)}
   .row .ic{grid-area:i;width:34px;height:34px;font-size:24px}.row .ic img{width:34px;height:34px}
@@ -130,7 +139,7 @@ body.play #hud{display:block}
   <div class="left">
     <div class="brand"><h1>igordm0</h1><p>hub ze wszystkimi stronami</p></div>
     <nav>
-      <button data-do="play">Wejdź na mapę</button>
+      <button data-do="play">Wejdź na mapę<small id="rec"></small></button>
       <button data-do="find">Znajdź serwery</button>
       <button data-do="opts">Opcje</button>
       <button data-do="con">Konsola</button>
@@ -177,7 +186,7 @@ body.play #hud{display:block}
   <div class="x" id="cross"><i></i><i></i><i></i><i></i></div>
   <canvas id="radar" width="128" height="128"></canvas>
   <div id="feed"></div><div id="msg"></div><div id="aim"></div>
-  <div id="tip">WASD ruch · trzymaj spację, żeby skakać<br>R od nowa · E wejdź na stronę · Esc menu</div><div id="spd"></div>
+  <div id="tip">W + spacja: biegniesz i skaczesz sam<br>A / D + mysz w powietrzu: przyspieszasz<br>Spacja drugi raz w powietrzu: double jump<br>R od nowa · E wejdź na stronę · Esc menu</div><div id="spd"></div>
   <div class="b" id="hp"><svg class="i" viewBox="0 0 26 26"><path d="M13 4v18M4 13h18" stroke-width="7"/></svg><span>100</span></div>
   <div class="b" id="tm"><svg class="i" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10"/><path d="M13 7v6l4 3"/></svg><span id="clock">0:00</span></div>
   <div class="b" id="am"><span id="dead"></span></div>
@@ -186,7 +195,7 @@ body.play #hud{display:block}
 
 <script>
 'use strict';
-const VER=4;
+const VER=5;
 // GitHub Pages trzyma stara strone w pamieci przegladarki: sprawdz, czy jest nowsza, i przeladuj raz
 (async()=>{try{const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()),v=+(t.match(/const VER=(\d+)/)||[])[1];
   if(v>VER&&sessionStorage.getItem('upd')!==String(v)){sessionStorage.setItem('upd',v);await fetch(location.href,{cache:'reload'});location.reload()}}catch(e){}})();
@@ -203,10 +212,10 @@ async function loadSites(force){
   const manual=cfg.sites||[], by=Object.fromEntries(manual.filter(s=>s.repo).map(s=>[s.repo,s]));
   let repos=[];
   try{
-    const c=JSON.parse(sessionStorage.getItem('repos')||'null');
+    const c=JSON.parse(localStorage.getItem('repos')||'null');
     if(!force&&c&&Date.now()-c.t<6e5) repos=c.d;
     else{const r=await fetch(`https://api.github.com/users/${USER}/repos?per_page=100`);
-      if(r.ok){repos=await r.json();try{sessionStorage.setItem('repos',JSON.stringify({t:Date.now(),d:repos}))}catch(e){}}
+      if(r.ok){repos=await r.json();try{localStorage.setItem('repos',JSON.stringify({t:Date.now(),d:repos}))}catch(e){}}
       else if(c) repos=c.d;}
   }catch(e){}
   const out=[],seen=new Set();
@@ -313,37 +322,45 @@ const cWater=tex(128,(x,s)=>{x.fillStyle='#0d3550';x.fillRect(0,0,s,s);blot(x,s,
 const cHaz=tex(128,(x,s)=>{x.fillStyle='#e0a81c';x.fillRect(0,0,s,s);x.fillStyle='#23262a';for(let i=-4;i<8;i+=2){x.beginPath();x.moveTo(i*16,0);x.lineTo(i*16+16,0);x.lineTo(i*16+144,128);x.lineTo(i*16+128,128);x.fill()}x.fillStyle='#59646c';x.fillRect(14,14,100,100);x.fillStyle='#6d7a83';x.fillRect(20,20,88,88)},18);
 const cPress=tex(128,(x,s)=>{x.fillStyle='#5c6a74';x.fillRect(0,0,s,s);blot(x,s,8,'rgba(20,30,40,.3)');x.fillStyle='#e0a81c';x.fillRect(0,96,s,32);x.fillStyle='#23262a';for(let i=0;i<8;i+=2){x.beginPath();x.moveTo(i*16,96);x.lineTo(i*16+16,96);x.lineTo(i*16+32,128);x.lineTo(i*16+16,128);x.fill()}
   x.strokeStyle='#38434b';x.lineWidth=4;x.strokeRect(2,2,124,92);x.fillStyle='#c5d0d7';for(const a of[14,114])for(const b of[14,82])x.fillRect(a-3,b-3,6,6)},16);
+const cBlue=tex(128,(x,s)=>{x.fillStyle='#86c3de';x.fillRect(0,0,s,s);blot(x,s,9,'rgba(255,255,255,.3)');blot(x,s,6,'rgba(30,90,130,.25)');x.strokeStyle='#eefaff';x.lineWidth=5;x.strokeRect(2,2,124,124)},10);
+const pad=dir=>tex(128,(x,s)=>{x.fillStyle='#17303c';x.fillRect(0,0,s,s);if(dir<0){x.translate(s,0);x.scale(-1,1)}x.lineWidth=15;x.strokeStyle='#ffb000';for(const a of[8,50,92]){x.beginPath();x.moveTo(a,18);x.lineTo(a+28,64);x.lineTo(a,110);x.stroke()}},8);
 const cMeta=tex(128,(x,s)=>{for(let a=0;a<4;a++)for(let b=0;b<4;b++){x.fillStyle=(a+b)%2?'#23262a':'#f0f4f6';x.fillRect(a*32,b*32,32,32)}},10);
-const T={wall:pack(cIce),top:pack(cCap),crate:pack(cPress),fl:[pack(cSnow),pack(cWater),pack(cSnow),pack(cHaz),pack(cMeta)]};
+const T={wall:pack(cIce),top:pack(cCap),crate:pack(cPress),fl:[cSnow,cWater,cBlue,cHaz,cMeta,pad(1),pad(-1)].map(pack)};
 const cBall=tex(64,x=>{const g=x.createRadialGradient(24,20,2,32,32,31);g.addColorStop(0,'#fff');g.addColorStop(.45,'#b9dcec');g.addColorStop(1,'#4f86a6');x.fillStyle=g;x.beginPath();x.arc(32,32,31,0,7);x.fill();
   x.strokeStyle='rgba(50,100,130,.6)';x.lineWidth=2;for(const[a,b,c,d]of[[14,30,30,40],[30,40,28,54],[30,40,48,34],[40,14,50,26]]){x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}},0);
 const BALL=new Uint32Array(cBall.getContext('2d').getImageData(0,0,64,64).data.buffer.slice(0));
 /* ================= mapa ================= */
-// . snieg  ~ woda  I slup lodu  x y prasy (tylko z boku)  F meta  P plakat
+// . snieg  ~ woda  I slup  s t u stopnie i polka (0.4 / 0.8 / 1.2)  x y prasy  B b dopalacz (na dole / na polce)  F meta  P plakat
 const ROWS=(()=>{
-  const g=Array.from({length:25},()=>Array(40).fill('#')),p=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=c};
-  for(const y of[1,7,13,19])p(1,y,38,5,'.');                      // cztery proste po 5 pol szerokosci
-  p(33,6,6,1,'.');p(1,12,6,1,'.');p(33,18,6,1,'.');               // nawroty
-  p(10,1,3,3,'~');p(18,3,3,3,'~');p(26,1,3,3,'~');                // 1: baseny raz z lewej, raz z prawej
-  for(const[x,y]of[[29,9],[25,7],[25,11],[21,9]])p(x,y,1,1,'I');  // 2: slupy, dalej kule
-  for(let x=9;x<32;x++)for(let y=13;y<18;y++)if(Math.abs(y+.5-pathY(x))>1.35)g[y][x]='~'; // 3: kreta sciezka
-  p(30,19,2,2,'x');p(24,22,2,2,'y');p(15,19,3,3,'~');p(10,21,1,1,'I'); // 4: wszystko naraz
-  p(1,19,4,5,'F');
-  for(let x=4;x<38;x+=x<8?2:3)g[0][x]='P';
+  const g=Array.from({length:41},()=>Array(56).fill('#')),p=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=c};
+  for(let i=0;i<5;i++)p(1,1+8*i,54,7,'.');                              // piec prostych po 7 pol szerokosci
+  p(47,8,8,1,'.');p(1,16,8,1,'.');p(47,24,8,1,'.');p(1,32,8,1,'.');      // nawroty
+  // 1: baseny na zmiane, dopalacz, lodowy prog
+  p(12,1,3,4,'~');p(21,4,3,4,'~');p(30,1,3,4,'~');p(26,1,2,2,'B');p(38,1,4,7,'s');
+  // 2: slalom miedzy slupami, potem kule
+  for(const[x,y]of[[44,12],[39,10],[39,14],[34,12],[30,9],[30,15]])p(x,y,1,1,'I');
+  // 3: kreta sciezka przez wode
+  for(let x=10;x<44;x++)for(let y=17;y<24;y++)if(Math.abs(y+.5-pathY(x))>1.5)g[y][x]='~';
+  // 4: gora polka z dopalaczem i przerwami, dolem zwykla droga z pulapkami
+  p(46,25,2,2,'s');p(44,25,2,2,'t');p(14,25,30,2,'u');p(33,25,3,2,'.');p(23,25,3,2,'.');p(39,25,2,2,'b');
+  p(37,29,3,3,'~');p(29,27,2,2,'x');p(24,30,1,1,'I');
+  // 5: wszystko naraz
+  p(9,35,2,3,'B');p(16,35,6,3,'~');p(27,34,1,1,'I');p(27,38,1,1,'I');p(33,33,2,3,'x');p(39,37,2,3,'y');p(51,33,4,7,'F');
+  for(let x=4;x<54;x+=x<8?2:3)g[0][x]='P';
   return g.map(a=>a.join(''))})();
-function pathY(x){return 15.5+1.15*Math.sin((x+.5-9)/23*Math.PI*2.5)}
-const HT={I:2,'#':2,P:2},FT={'~':1,x:3,y:3,F:4},SUN=[-.5,.866],LS=16;
+function pathY(x){return 20.5+1.9*Math.sin((x+.5-10)/34*Math.PI*3)}
+const HT={I:2.6,'#':3,P:3,'~':-.2,s:.4,t:.8,u:1.2,b:1.2},FT={'~':1,s:2,t:2,u:2,x:3,y:3,F:4,B:5,b:6},SUN=[-.5,.866],LS=16;
 let MW,MH,hgt,kind,ft,light,posters={},slots;
-const H_=(x,y)=>x<0||y<0||x>=MW||y>=MH?3:hgt[(y|0)*MW+(x|0)];
-const START=[2,3.5,0],CPS=[START,[35.5,9.5,Math.PI],[3.5,15.5,0],[35.5,21.5,Math.PI]];
-// kule: x, srodek toru, okres, faza
-const BALLS=[[16.5,9.5,3.4,0],[12,9.5,2.9,.5],[8,9.5,3.2,.2],[6.5,21.5,3,.6]];
+const H_=(x,y)=>x<0||y<0||x>=MW||y>=MH?9:hgt[(y|0)*MW+(x|0)];
+const CPS=[[2.5,4.5,0],[51.5,12.5,Math.PI],[4.5,20.5,0],[51.5,28.5,Math.PI],[4.5,36.5,0]],LAST=CPS.length-1;
+// kule: x, srodek toru, okres, faza, wychylenie
+const BALLS=[[24.5,12.5,4.2,0,2.9],[19.5,12.5,3.7,.5,2.9],[14.5,12.5,4,.2,2.9],[19.5,29.5,3.3,.3,1.9],[45.5,36.5,3.9,.6,2.9]];
 (()=>{
-  MW=ROWS[0].length;MH=ROWS.length;hgt=new Uint8Array(MW*MH);ft=new Uint8Array(MW*MH);kind=[];slots=[];light=new Float32Array(MW*LS*MH*LS);
+  MW=ROWS[0].length;MH=ROWS.length;hgt=new Float32Array(MW*MH);ft=new Uint8Array(MW*MH);kind=[];slots=[];light=new Float32Array(MW*LS*MH*LS);
   ROWS.forEach((r,y)=>[...r].forEach((c,x)=>{const i=y*MW+x;hgt[i]=HT[c]||0;ft[i]=FT[c]||0;kind[i]=c;if(c==='P')slots.push(i)}));
   const W_=MW*LS,h=MH*LS,raw=new Float32Array(W_*h);
-  for(let y=0;y<h;y++)for(let x=0;x<W_;x++){const px=(x+.5)/LS,py=(y+.5)/LS;let l=1;for(let t=.04;t<2.8;t+=.06)if(H_(px+SUN[0]*t,py+SUN[1]*t)>t*1.15){l=.5;break}raw[y*W_+x]=l}
-  for(let y=0;y<h;y++)for(let x=0;x<W_;x++){let s=0,n=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const a=x+i,b=y+j;if(a>=0&&b>=0&&a<W_&&b<h&&!H_((a+.5)/LS,(b+.5)/LS)){s+=raw[b*W_+a];n++}}light[y*W_+x]=n?s/n:.5}
+  for(let y=0;y<h;y++)for(let x=0;x<W_;x++){const px=(x+.5)/LS,py=(y+.5)/LS,h0=H_(px,py);let l=1;if(h0<2)for(let t=.04;t<2.8;t+=.06)if(H_(px+SUN[0]*t,py+SUN[1]*t)>h0+t*1.15){l=.5;break}raw[y*W_+x]=l}
+  for(let y=0;y<h;y++)for(let x=0;x<W_;x++){let s=0,n=0;const h0=H_((x+.5)/LS,(y+.5)/LS);for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const a=x+i,b=y+j;if(a>=0&&b>=0&&a<W_&&b<h&&H_((a+.5)/LS,(b+.5)/LS)===h0){s+=raw[b*W_+a];n++}}light[y*W_+x]=n?s/n:.5}
 })();
 
 // kolejnosc: najpierw plac startowy, potem reszta
@@ -364,90 +381,100 @@ function hang(){
 /* ================= renderer (raycasting) ================= */
 const cv=$('view'),cx=cv.getContext('2d');let W,H,img,buf,zb,proj;
 function size(){
-  const k=Math.max(1.6,Math.max(innerWidth,innerHeight)/620);W=Math.round(innerWidth/k);H=Math.round(innerHeight/k);
-  cv.width=W;cv.height=H;img=cx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W);proj=.62*Math.max(W,H*.95);still();
+  const k=Math.max(coarse?1.9:1.6,Math.max(innerWidth,innerHeight)/620);W=Math.round(innerWidth/k);H=Math.round(innerHeight/k);
+  cv.width=W;cv.height=H;img=cx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W*H);proj=.62*Math.max(W,H*.95);still();
 }
 const SKW=512,SKH=128,sky=(()=>{const c=document.createElement('canvas');c.width=SKW;c.height=SKH;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,SKH);g.addColorStop(0,'#4f86bf');g.addColorStop(.6,'#9fc0d8');g.addColorStop(1,'#e2d8b8');x.fillStyle=g;x.fillRect(0,0,SKW,SKH);
   for(let i=0;i<70;i++){const a=rnd()*SKW,b=25+rnd()*70,r=14+rnd()*34;for(const o of[-SKW,0,SKW]){x.save();x.translate(a+o,b);x.scale(1.9,.45);const k=x.createRadialGradient(0,0,0,0,0,r);k.addColorStop(0,'rgba(255,255,255,.3)');k.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=k;x.fillRect(-r,-r,2*r,2*r);x.restore()}}
   return new Uint32Array(x.getImageData(0,0,SKW,SKH).data.buffer.slice(0))})();
-const P={x:2,y:3.5,a:0,vx:0,vy:0,p:0,z:.6,vz:0,j:0};
+const EYE=.6,P={x:2,y:4.5,a:0,vx:0,vy:0,p:0,vz:0,j:0,on:true,dj:false},C={x:2,y:4.5,a:0,p:0,z:EYE}; // P = gracz, C = kamera
 const mul=(c,l)=>0xff000000|(((c>>16&255)*l)<<16)|(((c>>8&255)*l)<<8)|((c&255)*l);
 const mip=(lv,d)=>{const r=d*lv[0].s/proj;let i=0,k=lv[0].s>128?1.05:1.4;while(r>k&&i<lv.length-1){k*=2;i++}return lv[i]};
 function draw3d(){
-  const dx=Math.cos(P.a),dy=Math.sin(P.a),hor=H/2+P.p*proj|0,eye=P.z+P.j,LW=MW*LS;
+  const dx=Math.cos(C.a),dy=Math.sin(C.a),hor=H/2+C.p*proj|0,eye=C.z,LW=MW*LS,F=T.fl,wob=performance.now()/9000%1;
   for(let x=0;x<W;x++){
     const c=(x+.5-W/2)/proj,rx=dx-dy*c,ry=dy+dx*c;
-    let mx=P.x|0,my=P.y|0;const ex=Math.abs(1/rx),ey=Math.abs(1/ry),sx=rx<0?-1:1,sy=ry<0?-1:1;
-    let tx=(rx<0?P.x-mx:mx+1-P.x)*ex,ty=(ry<0?P.y-my:my+1-P.y)*ey,clip=H,first=true,side=0,d=0;
-    for(let n=0;n<60&&clip>0;n++){
+    let mx=C.x|0,my=C.y|0;const ex=Math.abs(1/rx),ey=Math.abs(1/ry),sx=rx<0?-1:1,sy=ry<0?-1:1;
+    let tx=(rx<0?C.x-mx:mx+1-C.x)*ex,ty=(ry<0?C.y-my:my+1-C.y)*ey,clip=H,side=0,d=0,ph=9;
+    for(let n=0;n<130;n++){
+      const ci=my*MW+mx,h=hgt[ci],k=ft[ci];
+      if(h>ph){ // pionowa sciana miedzy nizszym a wyzszym polem
+        const sc=proj/Math.max(d,.02),top=Math.max(0,Math.ceil(hor+(eye-h)*sc-.5));
+        if(top<clip){
+          let u=side?C.x+rx*d:C.y+ry*d;u-=Math.floor(u);if(side?ry>0:rx<0)u=1-u;
+          const sun=side?(-sy*SUN[1]>0?1:.6):(-sx*SUN[0]>0?.88:.5),press=k===3,a=mip(press?T.crate:T.wall,d),b=mip(T.top,d),ps=posters[ci],pt=ps&&my===0?mip(ps.tex,d):null;
+          for(let y=top;y<clip;y++){
+            const z=eye-(y+.5-hor)/sc,i=y*W+x;let l=sun;zb[i]=d;
+            if(pt&&z>.32&&z<1.22&&u>.05&&u<.95){const s=pt.s,v=(1.22-z)/.9;buf[i]=mul(pt.d[(v*s|0)*s+((u-.05)/.9*s|0)],Math.max(l,.8));continue}
+            if(z<.2&&h>1.5)l*=Math.max(.6,.72+z*1.4);
+            const cap=h>2&&z>h-1&&!press,t=cap?b:a,s=t.s,f=press||cap?h-z:-z,fr=f-Math.floor(f);
+            buf[i]=mul(t.d[(fr*s&s-1)*s+(u*s&s-1)],l);
+          }
+          clip=top;
+        }
+      }
+      if(clip<=0||h>=3)break;
+      const e=tx<ty?tx:ty;
+      if(eye>h){ // gorna powierzchnia pola
+        const hh=(eye-h)*proj,y0=Math.max(0,Math.ceil(hor+hh/e-.5));
+        if(y0<clip){const lv=F[k],o=k===1?wob:0;
+          for(let y=y0;y<clip;y++){const fd=hh/(y+.5-hor),wx=C.x+rx*fd,wy=C.y+ry*fd,t=mip(lv,fd*1.4),s=t.s,i=y*W+x;zb[i]=fd;
+            buf[i]=mul(t.d[(((wy+o)*s&s-1)*s)+((wx+o*2)*s&s-1)],light[((wy*LS|0)*LW)+(wx*LS|0)]||.5)}
+          clip=y0}
+      }
+      ph=h;
       if(tx<ty){d=tx;tx+=ex;mx+=sx;side=0}else{d=ty;ty+=ey;my+=sy;side=1}
       if(mx<0||my<0||mx>=MW||my>=MH)break;
-      const ci=my*MW+mx,h=hgt[ci];if(!h)continue;
-      const sc=proj/Math.max(d,.02),top=Math.ceil(hor+(eye-h)*sc),bot=Math.ceil(hor+eye*sc);
-      if(first){zb[x]=d;first=false;
-        const F=T.fl;
-        for(let y=Math.max(bot,0);y<H;y++){const fd=eye*proj/(y+.5-hor),wx=P.x+rx*fd,wy=P.y+ry*fd,t=mip(F[ft[(wy|0)*MW+(wx|0)]]||F[0],fd*1.4),s=t.s;
-          buf[y*W+x]=mul(t.d[((wy*s&s-1)*s)+(wx*s&s-1)],light[((wy*LS|0)*LW)+(wx*LS|0)]||.5)}
-      }
-      if(top<clip){
-        let u=side?P.x+rx*d:P.y+ry*d;u-=Math.floor(u);if(side?ry>0:rx<0)u=1-u;
-        const sun=side?(-sy*SUN[1]>0?1:.6):(-sx*SUN[0]>0?.88:.5);
-        const press=ft[ci]===3,base=press?T.crate:T.wall,a=mip(base,d),b=mip(T.top,d),ps=posters[ci],pt=ps&&(mx===0||my===0||mx===MW-1||my===MH-1||side===0)?mip(ps.tex,d):null;
-        const y1=Math.min(clip,bot);
-        for(let y=Math.max(top,0);y<y1;y++){
-          const z=eye-(y+.5-hor)/sc;let l=sun;
-          if(pt&&z>.32&&z<1.22&&u>.05&&u<.95){const s=pt.s,v=(1.22-z)/.9;buf[y*W+x]=mul(pt.d[(v*s|0)*s+((u-.05)/.9*s|0)],Math.max(l,.8));continue}
-          if(z<.2)l*=.72+z*1.4;
-          const t=z>h-1&&!press?b:a,s=t.s,f=z-Math.floor(z);
-          buf[y*W+x]=mul(t.d[((1-f)*s&s-1)*s+(u*s&s-1)],l);
-        }
-        clip=Math.max(0,top);
-      }
-      if(h===3)break;
     }
     const ska=(((Math.atan2(ry,rx)/6.2832+1)*SKW*2|0)&SKW-1);
-    for(let y=0;y<clip;y++){let v=SKH-1-(hor-y)*SKH/(H*.95)|0;v=v<0?0:v>=SKH?SKH-1:v;buf[y*W+x]=sky[v*SKW+ska]}
+    for(let y=0;y<clip;y++){let v=SKH-1-(hor-y)*SKH/(H*.95)|0;v=v<0?0:v>=SKH?SKH-1:v;buf[y*W+x]=sky[v*SKW+ska];zb[y*W+x]=1e9}
   }
-  // tarcze
-  const vis=balls.map(t=>{const ax=t.x-P.x,ay=t.y-P.y;return{t,d:ax*dx+ay*dy,l:-ax*dy+ay*dx}}).filter(o=>o.d>.15).sort((a,b)=>b.d-a.d);
-  for(const o of vis){const sc=proj/o.d,w=.9*sc,hh=.9*sc,x0=W/2+o.l*sc-w/2,yb=hor+eye*sc,y0=yb-hh,li=light[((o.t.y*LS|0)*LW)+(o.t.x*LS|0)]>.8?1:.7;
-    for(let x=Math.max(0,x0|0);x<Math.min(W,x0+w);x++){if(zb[x]<o.d)continue;const u=(x-x0)/w*64|0;if(u<0||u>63)continue;
-      for(let y=Math.max(0,y0|0);y<Math.min(H,yb);y++){const v=(y-y0)/hh*64|0;if(v<0||v>63)continue;const c=BALL[v*64+u];if(c>>>24>127)buf[y*W+x]=mul(c,li)}}}
+  // kule
+  const vis=balls.map(t=>{const ax=t.x-C.x,ay=t.y-C.y;return{t,d:ax*dx+ay*dy,l:-ax*dy+ay*dx}}).filter(o=>o.d>.15).sort((a,b)=>b.d-a.d);
+  for(const o of vis){const sc=proj/o.d,w=.9*sc,x0=W/2+o.l*sc-w/2,y0=hor+eye*sc-w,li=light[((o.t.y*LS|0)*LW)+(o.t.x*LS|0)]>.8?1:.7;
+    for(let x=Math.max(0,Math.ceil(x0));x<Math.min(W,x0+w);x++){const u=(x-x0)/w*64|0;if(u>63)continue;
+      for(let y=Math.max(0,Math.ceil(y0));y<Math.min(H,y0+w);y++){const v=(y-y0)/w*64|0,i=y*W+x;if(v>63||zb[i]<o.d)continue;const c=BALL[v*64+u];if(c>>>24>127)buf[i]=mul(c,li)}}}
   cx.putImageData(img,0,0);
   {const t=performance.now()/1000;cx.fillStyle='rgba(255,255,255,.85)'; // snieg
-    for(let i=0;i<90;i++){const z=1+(i%5)*.5,a=((i*97.3-P.a*proj/z*1.2+Math.sin(t+i)*8)%W+W)%W,b=(i*53.7+t*70/z*1.6)%H,q=i%5<2?2:1;cx.fillRect(a|0,b|0,q,q)}}
+    for(let i=0;i<90;i++){const z=1+(i%5)*.5,a=((i*97.3-C.a*proj/z*1.2+Math.sin(t+i)*8)%W+W)%W,b=(i*53.7+t*70/z*1.6)%H,q=i%5<2?2:1;cx.fillRect(a|0,b|0,q,q)}}
 }
 
 /* ================= gra ================= */
 let play=false,keys={},fire=false,t0=0,done=false,look=null,stepT=0,last=0;
 let balls=[],cp=0,deaths=0,deadT=0,upx=false,upy=false;
-const BEST='hub-best-bhop';
-function restart(){deadT=0;$('hurt').style.opacity=0;cp=0;deaths=0;done=false;t0=performance.now();respawn();$('dead').textContent='Zgony 0'}
-function respawn(){[P.x,P.y,P.a]=CPS[cp];P.p=P.j=P.vz=P.vx=P.vy=0}
+const BEST='hub-best-v5';let splits=[];
+const sec=v=>v.toFixed(1).replace('.',',')+' s';
+function record(){const b=store.get(BEST,null);$('rec').textContent=b?'rekord '+sec(b.t):''}
+
+function restart(){deadT=0;$('hurt').style.opacity=0;cp=0;deaths=0;done=false;splits=[];t0=performance.now();respawn();$('dead').textContent='Zgony 0'}
+function respawn(){[P.x,P.y,P.a]=CPS[cp];P.p=P.j=P.vz=P.vx=P.vy=0;P.on=true;P.dj=false;acc=0;bump=0;ox=P.x;oy=P.y;oj=0;oa=P.a}
 function die(why){if(deadT)return;deaths++;$('dead').textContent='Zgony '+deaths;say(`<b>igordm0</b> <em>${why}</em>`);noise(.35,700,.9);tone(180,.3,.35,0,'sawtooth');
   deadT=performance.now()+650;$('hurt').style.opacity=.6}
+const push=(t,on)=>t<0||t>on?0:Math.min(1,t/.12,(on-t)/.25)*2; // prasa: szybko w gore, wolniej w dol
 function traps(now){
-  const t=now/1000%3,X=t<1.2,Y=t>=1.5&&t<2.7;
-  for(let i=0;i<kind.length;i++){const k=kind[i];if(k==='x')hgt[i]=X?2:0;else if(k==='y')hgt[i]=Y?2:0}
-  if(play&&P.y>18&&(X&&!upx||Y&&!upy))noise(.12,380,.45);upx=X;upy=Y;
-  balls=BALLS.map(([x,y,p,f])=>({x,y:y+Math.sin((now/1000/p+f)*Math.PI*2)*1.95}));
+  const t=now/1000%3,hx=push(t,1.3),hy=push(t-1.5,1.3),X=hx>0,Y=hy>0;
+  for(let i=0;i<kind.length;i++){const k=kind[i];if(k==='x')hgt[i]=hx;else if(k==='y')hgt[i]=hy}
+  if(play&&cp>2&&(X&&!upx||Y&&!upy))noise(.12,380,.45);upx=X;upy=Y;
+  balls=BALLS.map(([x,y,p,f,w])=>({x,y:y+Math.sin((now/1000/p+f)*Math.PI*2)*w}));
 }
 function run(now){
   if(deadT){if(now>deadT){deadT=0;$('hurt').style.opacity=0;respawn()}return}
-  const r=.14,at=(x,y)=>(y|0)*MW+(x|0),c=at(P.x,P.y);
-  if(P.j===0&&[[-r,-r],[r,-r],[-r,r],[r,r]].every(([a,b])=>ft[at(P.x+a,P.y+b)]===1))return die('wpada do lodowatej wody');
-  if(hgt[c]&&ft[c]===3)return die('zgnieciony przez prasę');
-  if(!free(P.x,P.y)){const e=.222; // prasa podniosla sie tuz obok: odsun od krawedzi
-    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(H_(P.x+dx*e,P.y+dy*e)){if(dx)P.x=dx>0?Math.floor(P.x+e)-e:Math.floor(P.x-e)+1+e;else P.y=dy>0?Math.floor(P.y+e)-e:Math.floor(P.y-e)+1+e}}
-  for(const b of balls)if(Math.hypot(b.x-P.x,b.y-P.y)<.55)return die('staranowany przez lodową kulę');
-  if(cp<3&&Math.hypot(P.x-CPS[cp+1][0],P.y-CPS[cp+1][1])<3){cp++;msg(`Punkt kontrolny ${cp} z 3`,2000);snd.hit()}
-  if(!done&&cp===3&&ft[c]===4){done=true;const s=(now-t0)/1000,b=store.get(BEST,null),rec=b===null||s<b;if(rec)store.set(BEST,s);snd.win();
-    msg(`Meta! ${s.toFixed(1)} s, zgony: ${deaths}. ${rec?'Nowy rekord!':'Rekord: '+b.toFixed(1)+' s.'} ${coarse?'':'R: jeszcze raz'}`,8000);
+  const c=(P.y|0)*MW+(P.x|0);
+  if(P.j<-.1)return die('wpada do lodowatej wody');
+  if(ft[c]===3&&hgt[c]>P.j+STEP)return die('zgnieciony przez prasę');
+  if(!free(P.x,P.y)){const e=.222; // prasa wysunela sie tuz obok: odsun od krawedzi
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(H_(P.x+dx*e,P.y+dy*e)>P.j+STEP){if(dx)P.x=dx>0?Math.floor(P.x+e)-e:Math.floor(P.x-e)+1+e;else P.y=dy>0?Math.floor(P.y+e)-e:Math.floor(P.y-e)+1+e}}
+  for(const b of balls)if(P.j<.7&&Math.hypot(b.x-P.x,b.y-P.y)<.55)return die('staranowany przez lodową kulę');
+  const best=store.get(BEST,null),s=(now-t0)/1000;
+  if(cp<LAST&&P.y>8*cp+9){splits[cp]=s;const o=best&&best.s&&best.s[cp];cp++;
+    msg(`Punkt kontrolny ${cp} z ${LAST}: ${sec(s)}${o?` (${s<o?'−':'+'}${sec(Math.abs(s-o))} do rekordu)`:''}`,2200);snd.hit()}
+  if(!done&&cp===LAST&&ft[c]===4){done=true;const rec=!best||s<best.t;if(rec){store.set(BEST,{t:s,s:splits});record()}snd.win();
+    msg(`Meta! ${sec(s)}, zgony: ${deaths}. ${rec?'Nowy rekord!':'Rekord: '+sec(best.t)+'.'} ${coarse?'':'R: jeszcze raz'}`,8000);
     if(coarse)setTimeout(()=>{if(play&&done)restart()},8000)}
 }
 function cast(slope){ // promien ze srodka ekranu
-  const rx=Math.cos(P.a),ry=Math.sin(P.a),e=P.z+P.j;let mx=P.x|0,my=P.y|0;const ex=Math.abs(1/rx),ey=Math.abs(1/ry),sx=rx<0?-1:1,sy=ry<0?-1:1;
+  const rx=Math.cos(P.a),ry=Math.sin(P.a),e=EYE+P.j;let mx=P.x|0,my=P.y|0;const ex=Math.abs(1/rx),ey=Math.abs(1/ry),sx=rx<0?-1:1,sy=ry<0?-1:1;
   let tx=(rx<0?P.x-mx:mx+1-P.x)*ex,ty=(ry<0?P.y-my:my+1-P.y)*ey,d,side;
   for(let n=0;n<60;n++){if(tx<ty){d=tx;tx+=ex;mx+=sx;side=0}else{d=ty;ty+=ey;my+=sy;side=1}
     const z=e+slope*d;if(z<0){return{d:-e/slope,floor:true}}
@@ -456,46 +483,65 @@ function cast(slope){ // promien ze srodka ekranu
 }
 function say(html){const f=$('feed'),n=document.createElement('div');n.innerHTML=html;f.append(n);while(f.children.length>4)f.firstChild.remove();setTimeout(()=>n.remove(),5000)}
 let msgT;function msg(t,ms=3500){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',ms)}
-const free=(x,y)=>{const r=.22;return !H_(x-r,y-r)&&!H_(x+r,y-r)&&!H_(x-r,y+r)&&!H_(x+r,y+r)};
+const STEP=.46; // tak wysoki prog pokonujesz bez skoku
+const free=(x,y)=>{const r=.22,m=P.j+STEP;return H_(x-r,y-r)<=m&&H_(x+r,y-r)<=m&&H_(x-r,y+r)<=m&&H_(x+r,y+r)<=m};
+function ground(){const r=.2,m=P.j+STEP;let g=-.2;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const h=H_(P.x+a,P.y+b);if(h<=m&&h>g)g=h}return g}
 const stick={x:0,y:0};
-const RUN=3.2,MAX=7; // bieg i najwieksza predkosc w bunnyhopie (pola na sekunde)
-// zderzenie: o pojedynczy slup zeslizgujesz sie w blizsza strone, zamiast stanac
+/* Ruch wg CS 1.6, 1 pole = 78 jednostek: bieg 250, tarcie 4, grawitacja 800, skok 268, limit przyspieszenia w powietrzu 30.
+   Liczony stalym krokiem 100 Hz, wiec na monitorze 60 i 240 Hz jest identyczny. */
+const U=78,DT=.01,RUN=250/U,STOP=100/U,FRIC=4,ACC=8,AIRCAP=30/U,AIRACC=100,GRAV=800/U,JUMP=268/U,HOPW=410/U,MAX=700/U,PAD=560/U;
+let acc=0,bump=0,ox=2,oy=4.5,oj=0,oa=0,edge=false;
+// o pojedynczy slup zeslizgujesz sie w blizsza strone, zamiast stanac
 function slide(ax,step,sp){
-  const x=ax==='x',a=P[ax],o=x?P.y:P.x,q=a+step+Math.sign(step)*.22,h=(u,v)=>x?H_(u,v):H_(v,u),lo=h(q,o-.22),hi=h(q,o+.22);
+  const x=ax==='x',a=P[ax],o=x?P.y:P.x,q=a+step+Math.sign(step)*.22,h=(u,v)=>(x?H_(u,v):H_(v,u))>P.j+STEP,lo=h(q,o-.22),hi=h(q,o+.22);
   P[x?'vx':'vy']=0;const row=Math.floor(lo?o-.22:o+.22);if(lo&&hi&&Math.floor(o-.22)!==Math.floor(o+.22))return;
-  const side=o>row+.5?1:-1;if(!h(q,row+.5+side)&&!h(a,row+.5+side))P[x?'vy':'vx']=side*sp*.8;
+  const side=o>row+.5?1:-1;if(!h(q,row+.5+side)&&!h(a,row+.5+side))P[x?'vy':'vx']=side*Math.min(sp,HOPW)*.8;
+}
+function step(f,s,hop,a){
+  const strafe=!f&&!!s,n=Math.hypot(f,s);if(n>1){f/=n;s/=n}
+  const dx=Math.cos(a),dy=Math.sin(a),wx=dx*f-dy*s,wy=dy*f+dx*s,wl=Math.min(1,n);let sp=Math.hypot(P.vx,P.vy);
+  if(P.on&&hop){ // autobunny: skok w tym samym kroku, wiec tarcie nie zdazy zadzialac
+    if(f>0&&sp<HOPW){const k=Math.min(HOPW,Math.max(sp,RUN*.85)*1.07+.08);if(sp>.5){P.vx*=k/sp;P.vy*=k/sp}else{P.vx=wx*k;P.vy=wy*k}}
+    P.on=false;P.vz=JUMP;P.dj=false;snd.step();
+  }else if(P.on){
+    if(sp>0){const k=Math.max(0,sp-Math.max(sp,STOP)*FRIC*DT)/sp;P.vx*=k;P.vy*=k}
+    if(wl>.05){const ux=wx/wl,uy=wy/wl,w=RUN*wl*(keys.ShiftLeft?.52:1),add=w-(P.vx*ux+P.vy*uy);if(add>0){const k=Math.min(add,ACC*w*DT);P.vx+=ux*k;P.vy+=uy*k}}
+  }else{
+    if(edge&&!P.dj){P.dj=true;P.vz=JUMP;tone(420,.12,.16,0,'triangle');noise(.09,900,.5,'bandpass')} // double jump
+    if(wl>.05){
+      const ux=wx/wl,uy=wy/wl;
+      if(strafe){ // prawdziwy air-strafe: sam A/D, predkosc bierze sie ze skrecania mysza
+        const add=AIRCAP-(P.vx*ux+P.vy*uy);if(add>0){const k=Math.min(add,AIRACC*RUN*DT);P.vx+=ux*k;P.vy+=uy*k}
+        const v=Math.hypot(P.vx,P.vy);if(v>MAX){P.vx*=MAX/v;P.vy*=MAX/v}
+      }else if(sp<1||P.vx*ux+P.vy*uy<-.2*sp){P.vx+=ux*9*DT;P.vy+=uy*9*DT}
+      else{const k=7.5*DT,nx=P.vx/sp+(ux-P.vx/sp)*k,ny=P.vy/sp+(uy-P.vy/sp)*k,l=Math.hypot(nx,ny)||1;P.vx=nx/l*sp;P.vy=ny/l*sp} // z W lecisz tam, gdzie patrzysz
+    }
+  }
+  edge=false;sp=Math.hypot(P.vx,P.vy);
+  const mx=P.vx*DT,my=P.vy*DT;
+  if(free(P.x+mx,P.y))P.x+=mx;else slide('x',mx,sp);
+  if(free(P.x,P.y+my))P.y+=my;else slide('y',my,sp);
+  const g=ground();
+  if(P.on){if(g>P.j){bump+=g-P.j;P.j=g}else if(g<P.j-.001){if(P.j-g<=.25&&g>=0)bump-=P.j-g,P.j=g;else{P.on=false;P.vz=0;P.dj=false}}}
+  else{P.vz-=GRAV*DT;P.j+=P.vz*DT;if(P.j<=g&&P.vz<=0){bump+=Math.max(0,g-P.j-.05);P.j=g;P.vz=0;P.on=true}else if(P.j<g){bump+=g-P.j;P.j=g}}
+  const k=ft[(P.y|0)*MW+(P.x|0)];
+  if(k>4&&P.j-hgt[(P.y|0)*MW+(P.x|0)]<.35){const v=Math.hypot(P.vx,P.vy),dir=k===5?1:-1;if(v<PAD-.05){P.vx=v>1&&P.vx*dir>0?P.vx/v*PAD:dir*PAD;P.vy=v>1&&P.vx*dir>0?P.vy/v*PAD:0;tone(260,.25,.2,0,'sawtooth')}}
 }
 function tick(now,dt){
-  traps(now);run(now);
+  traps(now);
   if(keys.ArrowLeft)P.a-=2.6*dt;if(keys.ArrowRight)P.a+=2.6*dt;
   let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stick.y,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
-  const hop=keys.Space||fire;let sp=Math.hypot(P.vx,P.vy);
-  if(hop&&coarse&&!f&&!s)f=1;                       // na telefonie sam przycisk skoku tez biegnie do przodu
-  const air=P.j>0||P.vz>0,strafe=!f&&s&&sp>2&&(air||hop); // samo A/D w powietrzu + mysz, jak w CS-ie
-  if(strafe){f=1;s*=.35}
-  const n=Math.hypot(f,s);if(n>1){f/=n;s/=n}
-  const dx=Math.cos(P.a),dy=Math.sin(P.a),wx=dx*f-dy*s,wy=dy*f+dx*s;
-  if(!deadT){
-    if(!air&&hop){                                   // autobunny: skok w tej samej klatce, w ktorej ladujesz
-      if(n>.1){const k=Math.min(MAX,Math.max(sp,RUN*.8)*1.07+.12);if(sp>.5){P.vx*=k/sp;P.vy*=k/sp}else{P.vx=wx*k;P.vy=wy*k}}
-      P.vz=1.75;snd.step();
-    }else if(!air){const k=Math.min(1,dt*10);P.vx+=(wx*RUN-P.vx)*k;P.vy+=(wy*RUN-P.vy)*k}
-    sp=Math.hypot(P.vx,P.vy);
-    if((air||hop)&&n>.1){
-      if(sp<1||P.vx*wx+P.vy*wy<-.2*sp){P.vx+=wx*9*dt;P.vy+=wy*9*dt}
-      else{const m=Math.hypot(wx,wy),k=Math.min(1,dt*7.5);let ux=P.vx/sp+(wx/m-P.vx/sp)*k,uy=P.vy/sp+(wy/m-P.vy/sp)*k;const l=Math.hypot(ux,uy)||1;
-        const g=Math.min(MAX,sp+(strafe?.9*dt:0));P.vx=ux/l*g;P.vy=uy/l*g}
-    }
-    sp=Math.hypot(P.vx,P.vy);
-    const mx=P.vx*dt,my=P.vy*dt;
-    if(free(P.x+mx,P.y))P.x+=mx;else slide('x',mx,sp);
-    if(free(P.x,P.y+my))P.y+=my;else slide('y',my,sp);
-  }
-  if(P.vz||P.j>0){P.j+=P.vz*dt;P.vz-=6*dt;if(P.j<=0){P.j=0;P.vz=0}}
-  sp=deadT?0:Math.hypot(P.vx,P.vy);
-  const mv=sp>1&&P.j===0;if(mv&&!hop&&now>stepT){snd.step();stepT=now+340}
+  const hop=!!(keys.Space||fire);if(hop&&coarse&&!f&&!s)f=1; // na telefonie sam przycisk skoku tez biegnie do przodu
+  acc+=dt;const N=Math.floor(acc/DT+1e-6),a0=oa;
+  for(let i=1;i<=N;i++){run(now);if(deadT)break;ox=P.x;oy=P.y;oj=P.j;step(f,s,hop,a0+(P.a-a0)*i/N)}
+  if(N)oa=P.a;acc=Math.max(0,acc-N*DT);
+  const q=Math.min(1,acc/DT);bump*=Math.pow(.00002,dt);
+  C.x=ox+(P.x-ox)*q;C.y=oy+(P.y-oy)*q;C.z=EYE+oj+(P.j-oj)*q-bump;C.a=P.a;C.p=P.p;
+  if(deadT){C.x=P.x;C.y=P.y;C.z=EYE+Math.max(-.35,P.j-.3)}
+  const sp=deadT?0:Math.hypot(P.vx,P.vy);
+  if(sp>1&&P.on&&!hop&&now>stepT){snd.step();stepT=now+340}
   $('cross').style.setProperty('--kick',(sp*1.2).toFixed(1)+'px');
-  $('spd').textContent=Math.round(sp*78);
+  $('spd').textContent=Math.round(sp*U);
   const e=Math.floor((now-t0)/1000);if(!done)$('clock').textContent=`${e/60|0}:${String(e%60).padStart(2,'0')}`;
   const h=cast(P.p),ps=h.ci!==undefined&&h.d<7&&h.z>.3&&h.z<1.25?posters[h.ci]:null;
   if((ps&&ps.site)!==look){look=ps?ps.site:null;$('aim').textContent=look?`Serwer: ${look.title}`+(coarse?'':'  ·  E, aby wejść'):''}
@@ -504,15 +550,15 @@ function tick(now,dt){
 }
 const rc=$('radar').getContext('2d');
 function radar(){
-  const k=8;rc.clearRect(0,0,128,128);rc.save();rc.beginPath();rc.arc(64,64,62,0,7);rc.clip();rc.fillStyle='rgba(20,60,20,.45)';rc.fillRect(0,0,128,128);
+  const k=7;rc.clearRect(0,0,128,128);rc.save();rc.beginPath();rc.arc(64,64,62,0,7);rc.clip();rc.fillStyle='rgba(20,60,20,.45)';rc.fillRect(0,0,128,128);
   rc.translate(64,64);rc.rotate(-P.a-Math.PI/2);rc.translate(-P.x*k,-P.y*k);
-  rc.fillStyle='rgba(120,230,110,.32)';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(hgt[i])rc.fillRect(x*k,y*k,k+.3,k+.3);else if(ft[i]===1||ft[i]===4){rc.fillStyle=ft[i]===1?'rgba(40,130,220,.7)':'#fff';rc.fillRect(x*k,y*k,k+.3,k+.3);rc.fillStyle='rgba(120,230,110,.32)'}}
+  rc.fillStyle='rgba(120,230,110,.32)';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(hgt[i]>1.5)rc.fillRect(x*k,y*k,k+.3,k+.3);else if(ft[i]===1||ft[i]===4){rc.fillStyle=ft[i]===1?'rgba(40,130,220,.7)':'#fff';rc.fillRect(x*k,y*k,k+.3,k+.3);rc.fillStyle='rgba(120,230,110,.32)'}}
   rc.fillStyle='#ffb000';for(const i in posters)rc.fillRect((i%MW)*k+2,(i/MW|0)*k+2,5,5);
   rc.fillStyle='#ff4a3a';for(const t of balls)rc.fillRect(t.x*k-2,t.y*k-2,4,4);
   rc.restore();rc.strokeStyle='rgba(140,240,120,.7)';rc.lineWidth=2;rc.beginPath();rc.arc(64,64,62,0,7);rc.stroke();
   rc.fillStyle='#fff';rc.beginPath();rc.moveTo(64,58);rc.lineTo(68,69);rc.lineTo(60,69);rc.fill();
 }
-function idle(now){traps(now);const t=now/1000;P.x=3.4+Math.sin(t*.07);P.y=3.6+Math.cos(t*.09)*.4;P.a=-.32+Math.sin(t*.05)*.3;P.p=.02;P.j=0}
+function idle(now){traps(now);const t=now/1000;C.x=3.4+Math.sin(t*.07);C.y=4.6+Math.cos(t*.09)*.4;C.a=-.3+Math.sin(t*.05)*.3;C.p=.05;C.z=.75}
 let lastMenu=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -524,17 +570,18 @@ function still(){if(!play&&calm&&buf){idle(0);draw3d()}}
 
 function enter(){
   if(play)return;closeAll();play=true;document.body.classList.add('play');keys={};fire=false;restart();scrollTo(0,0);document.activeElement?.blur();
-  msg(coarse?'Trzymaj „Skok” i przesuwaj po nim palcem, żeby skręcać.':'Trzymaj W i spację, skręcaj myszą. Omijaj wodę, słupy i kule.',5000);snd.click();
-  if(!coarse)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}
+  msg(coarse?'Trzymaj „Skok” i przesuwaj po nim palcem, żeby skręcać. Puść i stuknij w locie: double jump.':'Trzymaj W i spację, skręcaj myszą. Spacja drugi raz w powietrzu to double jump.',5000);snd.click();
+  if(!coarse)lock()
 }
 function leave(){if(!play)return;play=false;fire=false;keys={};stick.x=stick.y=0;look=null;document.body.classList.remove('play');if(document.pointerLockElement)document.exitPointerLock();still()}
-let locked=false;
-document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(locked&&!l&&play)leave();locked=l});
+let locked=false,lockT=0;
+async function lock(){try{await cv.requestPointerLock({unadjustedMovement:true})}catch(e){if(e.name==='NotSupportedError')try{await cv.requestPointerLock()}catch(_){}}}
+document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(l)lockT=performance.now();if(locked&&!l&&play)leave();locked=l});
 addEventListener('blur',()=>{keys={};fire=false});
 const use=()=>{const s=look;if(s){leave();join(s)}};
 const turn=(dx,dy,k)=>{P.a+=dx*k;P.p=Math.max(-.6,Math.min(.6,P.p-dy*k))};
-document.addEventListener('mousemove',e=>{if(play&&!coarse&&(locked||e.buttons&2))turn(e.movementX,e.movementY,opt.m*.000384)});
-document.addEventListener('mousedown',e=>{if(play&&!coarse&&e.button===0){if(!locked)try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(_){}}});
+document.addEventListener('mousemove',e=>{if(play&&!coarse&&(locked||e.buttons&2)&&performance.now()-lockT>120&&Math.abs(e.movementX)+Math.abs(e.movementY)<900)turn(e.movementX,e.movementY,opt.m*.000384)});
+document.addEventListener('mousedown',e=>{if(play&&!coarse&&e.button===0){if(!locked)lock()}});
 // dotyk: lewa polowa = ruch, prawa = rozgladanie
 const tp={};
 cv.style.touchAction='none';
@@ -544,7 +591,7 @@ cv.addEventListener('pointermove',e=>{const t=tp[e.pointerId];if(!t)return;const
 const tend=e=>{const t=tp[e.pointerId];if(t&&t.l)stick.x=stick.y=0;delete tp[e.pointerId]};
 cv.addEventListener('pointerup',tend);cv.addEventListener('pointercancel',tend);
 let jt=null;
-$('tFire').addEventListener('pointerdown',e=>{e.preventDefault();fire=true;jt={x:e.clientX,y:e.clientY};e.target.setPointerCapture(e.pointerId)});
+$('tFire').addEventListener('pointerdown',e=>{e.preventDefault();fire=true;edge=!P.on;jt={x:e.clientX,y:e.clientY};e.target.setPointerCapture(e.pointerId)});
 $('tFire').addEventListener('pointermove',e=>{if(jt){turn(e.clientX-jt.x,0,opt.m*.003);jt={x:e.clientX,y:e.clientY}}});
 for(const n of['pointerup','pointercancel'])$('tFire').addEventListener(n,()=>{fire=false;jt=null});
 $('tUse').onclick=use;$('tOut').onclick=leave;
@@ -589,6 +636,7 @@ addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey&&e.code!=='ControlLeft')return;
     if(e.code==='Escape')return leave();
     if(e.code==='KeyE'&&!e.repeat)return use();if(e.code==='KeyR'&&!e.repeat)restart();
+    if(e.code==='Space'&&!e.repeat&&!P.on)edge=true;
     if(/^(Key[WASDR]|Arrow|Space|Shift)/.test(e.code)){keys[e.code]=true;e.preventDefault()}return;
   }
   if(e.code==='Backquote'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();return toggle('con')}
@@ -601,7 +649,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys[e.code]=false);
 
-apply();print('Konsola huba. Wpisz help, żeby zobaczyć polecenia.');
+apply();record();print('Konsola huba. Wpisz help, żeby zobaczyć polecenia.');
 addEventListener('resize',size);size();refresh();requestAnimationFrame(loop);
 </script>
 </body>
