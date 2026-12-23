@@ -195,7 +195,7 @@ body.play #hud{display:block}
 
 <script>
 'use strict';
-const VER=5;
+const VER=6;
 // GitHub Pages trzyma stara strone w pamieci przegladarki: sprawdz, czy jest nowsza, i przeladuj raz
 (async()=>{try{const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()),v=+(t.match(/const VER=(\d+)/)||[])[1];
   if(v>VER&&sessionStorage.getItem('upd')!==String(v)){sessionStorage.setItem('upd',v);await fetch(location.href,{cache:'reload'});location.reload()}}catch(e){}})();
@@ -335,17 +335,17 @@ const ROWS=(()=>{
   const g=Array.from({length:41},()=>Array(56).fill('#')),p=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=c};
   for(let i=0;i<5;i++)p(1,1+8*i,54,7,'.');                              // piec prostych po 7 pol szerokosci
   p(47,8,8,1,'.');p(1,16,8,1,'.');p(47,24,8,1,'.');p(1,32,8,1,'.');      // nawroty
-  // 1: baseny na zmiane, dopalacz, lodowy prog
-  p(12,1,3,4,'~');p(21,4,3,4,'~');p(30,1,3,4,'~');p(26,1,2,2,'B');p(38,1,4,7,'s');
-  // 2: slalom miedzy slupami, potem kule
-  for(const[x,y]of[[44,12],[39,10],[39,14],[34,12],[30,9],[30,15]])p(x,y,1,1,'I');
-  // 3: kreta sciezka przez wode
-  for(let x=10;x<44;x++)for(let y=17;y<24;y++)if(Math.abs(y+.5-pathY(x))>1.5)g[y][x]='~';
-  // 4: gora polka z dopalaczem i przerwami, dolem zwykla droga z pulapkami
-  p(46,25,2,2,'s');p(44,25,2,2,'t');p(14,25,30,2,'u');p(33,25,3,2,'.');p(23,25,3,2,'.');p(39,25,2,2,'b');
-  p(37,29,3,3,'~');p(29,27,2,2,'x');p(24,30,1,1,'I');
+  // 1: baseny na zmiane, dopalacz, przerwa na cala szerokosc
+  p(10,1,3,4,'~');p(17,4,3,4,'~');p(24,1,3,4,'~');p(31,4,3,4,'~');p(35,1,2,2,'B');p(40,1,3,7,'~');
+  // 2: gesty slalom, potem cztery kule
+  for(const[x,y]of[[45,10],[45,14],[41,12],[37,10],[37,14],[33,12],[29,9],[29,11],[29,15]])p(x,y,1,1,'I');
+  // 3: waska kreta sciezka, dwa razy przerwana
+  for(let x=10;x<44;x++)for(let y=17;y<24;y++)if(Math.abs(y+.5-pathY(x))>1.3||x===21||x===22||x===32||x===33)g[y][x]='~';
+  // 4: gora polka z dopalaczem i dlugimi przerwami, dolem droga z pulapkami
+  p(46,25,2,2,'s');p(44,25,2,2,'t');p(14,25,30,2,'u');p(33,25,4,2,'.');p(22,25,4,2,'.');p(39,25,2,2,'b');
+  p(38,29,3,3,'~');p(31,27,2,3,'x');p(25,29,3,3,'~');p(20,28,1,1,'I');
   // 5: wszystko naraz
-  p(9,35,2,3,'B');p(16,35,6,3,'~');p(27,34,1,1,'I');p(27,38,1,1,'I');p(33,33,2,3,'x');p(39,37,2,3,'y');p(51,33,4,7,'F');
+  p(9,35,2,3,'B');p(14,33,3,4,'~');p(21,36,3,4,'~');p(28,33,3,7,'~');p(35,34,1,1,'I');p(35,38,1,1,'I');p(39,33,2,4,'x');p(44,36,2,4,'y');p(51,33,4,7,'F');
   for(let x=4;x<54;x+=x<8?2:3)g[0][x]='P';
   return g.map(a=>a.join(''))})();
 function pathY(x){return 20.5+1.9*Math.sin((x+.5-10)/34*Math.PI*3)}
@@ -354,7 +354,7 @@ let MW,MH,hgt,kind,ft,light,posters={},slots;
 const H_=(x,y)=>x<0||y<0||x>=MW||y>=MH?9:hgt[(y|0)*MW+(x|0)];
 const CPS=[[2.5,4.5,0],[51.5,12.5,Math.PI],[4.5,20.5,0],[51.5,28.5,Math.PI],[4.5,36.5,0]],LAST=CPS.length-1;
 // kule: x, srodek toru, okres, faza, wychylenie
-const BALLS=[[24.5,12.5,4.2,0,2.9],[19.5,12.5,3.7,.5,2.9],[14.5,12.5,4,.2,2.9],[19.5,29.5,3.3,.3,1.9],[45.5,36.5,3.9,.6,2.9]];
+const BALLS=[[24.5,12.5,3.3,0,2.9],[20.5,12.5,2.9,.5,2.9],[16.5,12.5,3.1,.2,2.9],[12.5,12.5,2.7,.7,2.9],[16.5,29.5,2.7,.3,1.9],[48.5,36.5,3,.6,2.9]];
 (()=>{
   MW=ROWS[0].length;MH=ROWS.length;hgt=new Float32Array(MW*MH);ft=new Uint8Array(MW*MH);kind=[];slots=[];light=new Float32Array(MW*LS*MH*LS);
   ROWS.forEach((r,y)=>[...r].forEach((c,x)=>{const i=y*MW+x;hgt[i]=HT[c]||0;ft[i]=FT[c]||0;kind[i]=c;if(c==='P')slots.push(i)}));
@@ -443,7 +443,7 @@ function draw3d(){
 /* ================= gra ================= */
 let play=false,keys={},fire=false,t0=0,done=false,look=null,stepT=0,last=0;
 let balls=[],cp=0,deaths=0,deadT=0,upx=false,upy=false;
-const BEST='hub-best-v5';let splits=[];
+const BEST='hub-best-v6';let splits=[];
 const sec=v=>v.toFixed(1).replace('.',',')+' s';
 function record(){const b=store.get(BEST,null);$('rec').textContent=b?'rekord '+sec(b.t):''}
 
@@ -487,9 +487,9 @@ const STEP=.46; // tak wysoki prog pokonujesz bez skoku
 const free=(x,y)=>{const r=.22,m=P.j+STEP;return H_(x-r,y-r)<=m&&H_(x+r,y-r)<=m&&H_(x-r,y+r)<=m&&H_(x+r,y+r)<=m};
 function ground(){const r=.2,m=P.j+STEP;let g=-.2;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const h=H_(P.x+a,P.y+b);if(h<=m&&h>g)g=h}return g}
 const stick={x:0,y:0};
-/* Ruch wg CS 1.6, 1 pole = 78 jednostek: bieg 250, tarcie 4, grawitacja 800, skok 268, limit przyspieszenia w powietrzu 30.
+/* Ruch wg CS 1.6, 1 pole = 78 jednostek: bieg 250, tarcie 4, grawitacja 800, skok 268, limit przyspieszenia w powietrzu 90 (w grze 30, tu szybciej).
    Liczony stalym krokiem 100 Hz, wiec na monitorze 60 i 240 Hz jest identyczny. */
-const U=78,DT=.01,RUN=250/U,STOP=100/U,FRIC=4,ACC=8,AIRCAP=30/U,AIRACC=100,GRAV=800/U,JUMP=268/U,HOPW=410/U,MAX=700/U,PAD=560/U;
+const U=78,DT=.01,RUN=250/U,STOP=100/U,FRIC=4,ACC=8,AIRCAP=90/U,AIRACC=100,GRAV=800/U,JUMP=268/U,HOPW=540/U,MAX=1000/U,PAD=760/U;
 let acc=0,bump=0,ox=2,oy=4.5,oj=0,oa=0,edge=false;
 // o pojedynczy slup zeslizgujesz sie w blizsza strone, zamiast stanac
 function slide(ax,step,sp){
@@ -501,7 +501,7 @@ function step(f,s,hop,a){
   const strafe=!f&&!!s,n=Math.hypot(f,s);if(n>1){f/=n;s/=n}
   const dx=Math.cos(a),dy=Math.sin(a),wx=dx*f-dy*s,wy=dy*f+dx*s,wl=Math.min(1,n);let sp=Math.hypot(P.vx,P.vy);
   if(P.on&&hop){ // autobunny: skok w tym samym kroku, wiec tarcie nie zdazy zadzialac
-    if(f>0&&sp<HOPW){const k=Math.min(HOPW,Math.max(sp,RUN*.85)*1.07+.08);if(sp>.5){P.vx*=k/sp;P.vy*=k/sp}else{P.vx=wx*k;P.vy=wy*k}}
+    if(f>0&&sp<HOPW){const k=Math.min(HOPW,Math.max(sp,RUN)*1.28+.35);if(sp>.5){P.vx*=k/sp;P.vy*=k/sp}else{P.vx=wx*k;P.vy=wy*k}}
     P.on=false;P.vz=JUMP;P.dj=false;snd.step();
   }else if(P.on){
     if(sp>0){const k=Math.max(0,sp-Math.max(sp,STOP)*FRIC*DT)/sp;P.vx*=k;P.vy*=k}
@@ -514,7 +514,7 @@ function step(f,s,hop,a){
         const add=AIRCAP-(P.vx*ux+P.vy*uy);if(add>0){const k=Math.min(add,AIRACC*RUN*DT);P.vx+=ux*k;P.vy+=uy*k}
         const v=Math.hypot(P.vx,P.vy);if(v>MAX){P.vx*=MAX/v;P.vy*=MAX/v}
       }else if(sp<1||P.vx*ux+P.vy*uy<-.2*sp){P.vx+=ux*9*DT;P.vy+=uy*9*DT}
-      else{const k=7.5*DT,nx=P.vx/sp+(ux-P.vx/sp)*k,ny=P.vy/sp+(uy-P.vy/sp)*k,l=Math.hypot(nx,ny)||1;P.vx=nx/l*sp;P.vy=ny/l*sp} // z W lecisz tam, gdzie patrzysz
+      else{const k=10*DT,nx=P.vx/sp+(ux-P.vx/sp)*k,ny=P.vy/sp+(uy-P.vy/sp)*k,l=Math.hypot(nx,ny)||1;P.vx=nx/l*sp;P.vy=ny/l*sp} // z W lecisz tam, gdzie patrzysz
     }
   }
   edge=false;sp=Math.hypot(P.vx,P.vy);
