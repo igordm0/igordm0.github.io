@@ -29,5 +29,7 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 ## Skróty
 
 - Menu: `/` szukaj, strzałki i `Enter` wybierz stronę, `` ` `` konsola, `Esc` zamknij
-- Mapa `bhop_arktyka`: zamknięta pętla na czas, bez śmierci, prędkość do 5000. Autobunnyhop (trzymaj spację), double jump, air-strafe (samo `A`/`D` + mysz), pierścienie i dopalacze, `R` od nowa
+- Mapa `deathrun_arktyka`: korytarze z pułapkami i zakrętami po 90°. Autobunnyhop (trzymaj spację), double jump, air-strafe (samo `A`/`D` + mysz), bez limitu prędkości, `R` od nowa. Medale: złoto 45 s, srebro 70 s, brąz 110 s
+- Portale do stron stoją w sali startowej
+- Gwiazdka przy nazwie strony przypina ją na górze listy
 - Sterowanie: `WASD` i spacja, mysz skręca, `E` wejdź na stronę z plakatu, `Esc` menu
