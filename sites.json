@@ -2,16 +2,16 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
-      "repo": "lomot",
-      "title": "Łomot",
-      "icon": "🥊",
-      "url": "https://igordm0.github.io/lomot/",
-      "desc": "Bijatyka 3D w stylu anime na dachu bloku. Samo WASD albo strzałki, solo lub we dwóch na jednej klawiaturze.",
+      "repo": "sreken",
+      "title": "Sreken",
+      "icon": "🥋",
+      "url": "https://igordm0.github.io/sreken/",
+      "desc": "Anime boss rush 3D dla jednego gracza. Sześciu bossów, historia, ulepszenia i pieczęcie składane strzałkami.",
       "tags": [
         "gra"
       ],
-      "img": "https://igordm0.github.io/lomot/ikona.jpg",
-      "updated": "2026-12-23T19:35:00Z"
+      "img": "https://igordm0.github.io/sreken/ikona.jpg",
+      "updated": "2026-12-23T19:30:33Z"
     },
     {
       "repo": "glow",

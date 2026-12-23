@@ -1,0 +1,32 @@
+/* Sreken: dźwięk. Wszystko liczone na żywo: uderzenia, bębny taiko i struny w stylu shamisenu. */
+const dz=(()=>{
+  let ac=null,out=null,mus=null,noise=null,str=null,loud=true,beat=0,nextT=0,tryb=null;
+  const wake=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const lim=ac.createDynamicsCompressor();lim.threshold.value=-10;lim.ratio.value=8;out=ac.createGain();out.gain.value=loud?.9:0;mus=ac.createGain();mus.gain.value=.8;mus.connect(out);out.connect(lim).connect(ac.destination);
+      noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      // struna: krótki szum krążący w pętli, cichnie i ciemnieje
+      const sr=ac.sampleRate,f=220,N=Math.round(sr/f);str=ac.createBuffer(1,sr*1.1|0,sr);const s=str.getChannelData(0);for(let i=0;i<N;i++)s[i]=(Math.random()*2-1)*(i<N/2?1:.6);for(let i=N;i<s.length;i++)s[i]=(s[i-N]*.52+(s[i-N+1]||0)*.474)*.9985;for(let i=0;i<sr*.004;i++)s[i]+=(Math.random()*2-1)*.7}if(ac.state==='suspended')ac.resume()}catch{ac=null}};
+  const tone=(f,to,d,v,ty='sine',t=0,o2=out)=>{if(!ac)return;t=t||ac.currentTime;const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(o2);o.start(t);o.stop(t+d)};
+  const hiss=(f,q,d,v,ty='bandpass',t=0,to=0,o2=out)=>{if(!ac)return;t=t||ac.currentTime;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;b.type=ty;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+d);b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b).connect(g).connect(o2);s.start(t,R(.4),d)};
+  const struna=(n,v,t=0,d=.8,o2=mus)=>{if(!ac)return;t=t||ac.currentTime;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=str;s.playbackRate.setValueAtTime(2**((n+.35)/12),t);s.playbackRate.exponentialRampToValueAtTime(2**(n/12),t+.05);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(o2);s.start(t);s.stop(t+d)};
+  const taiko=(v,t,hi)=>{tone(hi?210:120,hi?95:46,hi?.16:.34,v,'sine',t,mus);hiss(hi?1500:500,.7,.05,v*.5,'bandpass',t,0,mus)};
+  const duck=(v,d)=>{if(ac&&mus){const t=ac.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setValueAtTime(v,t);mus.gain.linearRampToValueAtTime(.8,t+d)}};
+  /* skala in: 0 1 5 7 8 */
+  const SK=[0,1,5,7,8],nuta=(i,b)=>b+SK[((i%5)+5)%5]+12*Math.floor(i/5);
+  const RF=[[0,null,2,3,null,2,0,null,3,null,4,3,2,null,1,0],[5,4,3,null,4,3,2,null,3,2,1,null,0,null,1,2],[0,0,null,3,null,3,2,null,0,0,null,5,4,null,3,2],[7,null,6,5,null,3,null,4,5,null,3,2,null,1,0,null]];
+  setInterval(()=>{if(!ac||!loud||!tryb||document.hidden||tryb.stop){nextT=0;return}const st=60/tryb.bpm/4;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;while(nextT<ac.currentTime+.16){const i=beat%16,bar=beat>>4,t=nextT,k=tryb.k,B=tryb.b+[0,0,-4,-2][(bar>>1)%4],r=RF[(tryb.r+(bar>>2))%4];
+      if(k==='cisza'){if(i%8===0&&(bar+i/8)%3!==2)struna(nuta([0,3,2,4,1,5][(bar*2+i/8)%6],B),.2,t,1.4);if(i===0&&bar%4===0)taiko(.14,t)}
+      else{if(i===0||i===6||i===10)taiko(.42,t);if(i===4||i===12||(k>1&&i===14))taiko(.24,t,1);if(k>1&&i%4===2)taiko(.13,t,1);hiss(8200,1,.022,i%4===2?.06:.026,'highpass',t,0,mus);
+        const n=r[i];if(n!=null){struna(nuta(n,B),.3,t,.5);if(k>1)struna(nuta(n,B)+12,.13,t,.3)}if(i%2===0){const f=55*2**((B-3+(i===14?7:0))/12);tone(f,f,.12,.13,'sawtooth',t,mus);if(k>1)tone(f*1.5,f*1.5,.1,.05,'square',t,mus)}
+        if(k>1&&bar%2&&i%4===0){const f=440*2**((nuta(r[(i+8)%16]??2,B)-3)/12);tone(f,f*1.003,.24,.045,'triangle',t,mus)}}beat++;nextT+=st}},40);
+  const D={wake,get on(){return loud},set on(v){loud=v;if(out)out.gain.value=v?.9:0},
+    muzyka(k,o={}){tryb=k?{k,bpm:o.bpm||(k==='cisza'?72:148),b:o.b??0,r:o.r||0}:null;beat=0},faza(k){if(tryb)tryb.k=k},pauza(v){if(tryb)tryb.stop=v},duck,
+    bum(b,tx){const p=R(.94,1.08);hiss(2600*p,.6,.05,.55,'highpass');hiss(900*p,.8,.1+b*.05,.6+b*.1);tone((190-b*22)*p,38,.12+b*.09,.75+b*.12);tone(420*p,90,.06,.24,'square');if(b>1){hiss(260,.6,.4,.5,'lowpass');tone(70,24,.5,.7);duck(.25,.5)}if(tx==='piorun'){hiss(5200,2,.14,.2);tone(1900,240,.09,.08,'sawtooth')}if(tx==='plomien')hiss(700,.4,.28,.2,'bandpass',0,200)},
+    rytm(n){struna(nuta(5+Math.min(n,14),0),.5,0,.5,out);tone(1400,2100,.05,.06,'triangle')},
+    swist:b=>hiss(b?500:1300,1.4,b?.2:.11,b?.22:.12,'bandpass',0,b?1600:3200),blok(){tone(700,300,.06,.16,'square');hiss(2400,3,.07,.3);tone(160,90,.07,.3)},
+    paruj(){[1320,1980,2640].forEach((f,i)=>tone(f,f*.99,.5-i*.08,.14,'triangle'));hiss(6000,2,.2,.35);tone(220,60,.16,.4)},unik(){hiss(900,1,.3,.24,'bandpass',0,5000);tone(600,1500,.22,.08,'triangle')},
+    ting(k){const f={m:1760,h:1320,l:990,x:330}[k]||1400;if(k==='x'){tone(f,f*.7,.3,.2,'sawtooth');tone(f*1.41,f,.3,.1,'square')}else{tone(f,f,.24,.13,'triangle');tone(f*2.01,f*2,.12,.05,'sine')}},
+    boli(){tone(230,60,.2,.6,'square');hiss(500,.6,.2,.5,'lowpass');duck(.4,.5)},upadek(){tone(100,32,.24,.6);hiss(300,.7,.18,.4)},huk(){tone(120,20,1,1);hiss(400,.5,.8,.7,'lowpass');hiss(2400,.5,.2,.4);duck(.1,1.2)},grzmot(){hiss(220,.5,1.6,.3,'lowpass',0,60);tone(60,28,1.2,.25)},
+    pek(){[660,520,390].forEach((f,i)=>tone(f,f*.5,.35,.16,'square',ac&&ac.currentTime+i*.03));hiss(3500,.7,.35,.5);duck(.15,1)},pieczec(i){struna([0,5,7,12,17,19][i%6],.6,0,.6,out);hiss(3000,2,.08,.2);tone(180+i*40,90,.14,.3)},zle(){tone(200,120,.18,.2,'sawtooth')},
+    ladunek(d=.7){hiss(300,1,d,.24,'bandpass',0,5200);tone(90,900,d,.13,'sawtooth')},ryk(){tone(90,42,.9,.5,'sawtooth');tone(133,50,.9,.3,'square');hiss(500,.6,.9,.6,'lowpass',0,140);duck(.1,1.2)},
+    klik(){struna(12,.3,0,.2,out)},ok(){struna(12,.45,0,.4,out);if(ac)struna(19,.45,ac.currentTime+.08,.6,out)},lek(){[0,4,7,12].forEach((n,i)=>ac&&tone(523*2**(n/12),523*2**(n/12),.25,.08,'triangle',ac.currentTime+i*.06))},
+    gong(){[98,147,196,294].forEach(f=>tone(f,f*.99,1.8,.13,'triangle'));hiss(1200,.6,.5,.12)},wygrana(){[0,5,7,12,17,19,24].forEach((n,i)=>ac&&struna(n,.5,ac.currentTime+i*.1,1.2,out));if(ac)for(let i=0;i<4;i++)taiko(.5,ac.currentTime+i*.11)},kra(){tone(700,420,.13,.12,'sawtooth');if(ac)tone(660,400,.16,.11,'sawtooth',ac.currentTime+.17)},pisz:()=>tone(R(500,640),500,.025,.02,'square'),krok:()=>hiss(R(300,520),1,.05,.09)};return D})();
