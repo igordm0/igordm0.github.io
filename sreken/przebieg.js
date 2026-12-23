@@ -1,6 +1,6 @@
 /* Sreken: przebieg gry. Menu, dialogi, lekcja, rozdziały, ognisko, zakończenie, klawisze. */
 class Stop extends Error{}
-function zegar(d){Z=Z.filter(z=>{if(z.v!==wersja){z.no(new Stop);return false}if(z.f?z.f():(z.t-=d)<=0){z.ok();return false}return true})}
+function zegar(d){Z=Z.filter(z=>{if(z.v!==wersja){z.no(new Stop);return false}if(z.f?z.f(d):(z.t-=d)<=0){z.ok();return false}return true})}
 const czekaj=t=>new Promise((ok,no)=>Z.push({t,ok,no,v:wersja})),az=f=>new Promise((ok,no)=>Z.push({f,ok,no,v:wersja}));
 const EKR=['dialog','plansza','wynik','ulepsz','zdobycz','smierc','tytul','panel','pomin'],czysto=()=>{for(const q of EKR)$(q).hidden=true;$('piecz').hidden=$('duel').hidden=true;$('hud').hidden=$('boss').hidden=true;$('rada').className='';krzyk('');hint=null;piecz=null;duel=null;cine=null;kamera=null;sprzatnij();slow=1;slowT=0;stop=0;ink.seq=[];paused=false;dz.pauza(false);uiH=null;OG.g.visible=KRUK.g.visible=false;rytm=0;$('pad').hidden=false};
 const nowaStat=()=>stat={t0:rt,idl:0,par:0,unik:0,boli:0,zlam:0,tech:0,dmg:0,czas:0};
@@ -13,13 +13,13 @@ async function dialog(L){const e=$('dialog');for(const[k,t,m]of L){let n=0,ok=fa
   e.hidden=true;uiH=null;kamera=null}
 async function plansza(a,b,t,s){const e=$('plansza');e.querySelector('h2').textContent=a||'';e.querySelector('h3').textContent=b||'';e.querySelector('p').textContent=t||'';e.classList.toggle('dluga',!!t);e.hidden=false;if(t)await gora(.8);else await czekaj(s||1.9);e.hidden=true}
 function pierscienie(n=ileTech()-1){const r=RIG.haru?.ring;if(!r)return;r.forEach((q,i)=>{const on=i<n;q.m.uniforms.c.value.set(on?TECH[i+1].c:'#8a7a62');q.gu.value=on?.35:0})}
-async function bieg(x){H.cel=x;H.wolno=1;let kr=0;await az(()=>{if((kr-=.016)<0&&Math.abs(H.vx)>2){kr=.24;dz.krok();dust(H.x,1,1)}return Math.abs(H.x-x)<.14});H.cel=null;H.wolno=0;H.vx=0}
+async function bieg(x){H.cel=x;H.wolno=1;let kr=0;await az(d=>{if((kr-=d)<0&&Math.abs(H.vx)>2){kr=.24;dz.krok();dust(H.x,1,1)}return Math.abs(H.x-x)<.14});H.cel=null;H.wolno=0;H.vx=0}
 function ustaw(id,hx=-1.9,bx=2.3){H=mkH(hx);B=id?mkB(id,bx):null;pierscienie();if(B){if(B.rig.plaszcz)B.rig.plaszcz(true);if(B.rig.znak)B.rig.znak.value=0;if(B.rig.zar)B.rig.zar.value=.15}else for(const k in RIG)if(k!=='haru')RIG[k].show(false);cp.x=cp.tx=hx+1}
 
 /* ================= lekcja u mistrza ================= */
 function atakuj(id,k){B.plan={id,k};B.i=-1;B.st='free';B.lim=0;nastepny(B)}
 async function lekcja(){ph='walka';nowaStat();B.dummy=2;B.eqM=1e9;H.dummy=1;$('hud').hidden=false;$('pomin').hidden=false;dz.muzyka('walka',{bpm:112,b:-3,r:0});let pomin=false;$('pomin').onclick=()=>{pomin=true};lekcja.pomin=()=>pomin=true;
-  const cel=async(k,t,ile,ok,atk)=>{let n=-1;const s0=ok();let przerwa=.5;await az(()=>{const c=Math.min(ile,ok()-s0);if(c!==n){n=c;pokazRade(k,`${t} <em>${c}/${ile}</em>`,1);if(c>0)dz.ok()}if(atk&&!B.plan&&B.st==='free'&&H.st!=='down'&&(przerwa-=.016)<0&&c<ile){przerwa=.8;atakuj(atk[0],atk[1])}return pomin||c>=ile});if(!pomin){napis('Dobrze!');await czekaj(.7)}};
+  const cel=async(k,t,ile,ok,atk)=>{let n=-1;const s0=ok();let przerwa=.5;await az(d=>{const c=Math.min(ile,ok()-s0);if(c!==n){n=c;pokazRade(k,`${t} <em>${c}/${ile}</em>`,1);if(c>0)dz.ok()}if(atk&&!B.plan&&B.st==='free'&&H.st!=='down'&&(przerwa-=d)<0&&c<ile){przerwa=.8;atakuj(atk[0],atk[1])}return pomin||c>=ile});if(!pomin){napis('Dobrze!');await czekaj(.7)}};
   const W=(t,p,l)=>({k:'w',t,p,l}),S=(p,o)=>({k:'s',p,d:.3,a:[.05,.15],r:2.6,dmg:0,l:'m',kb:2,big:1,go:9,...o}),O={k:'o',t:.55,p:null};
   if(!pomin)await cel(['→','→','→','→'],'bij, gdy złoty pierścień ściśnie się na pięści',3,()=>stat.idl);
   if(!pomin)await cel(['←'],'stuknij w tył tuż przed ciosem, a go odbijesz',2,()=>stat.par,['lm',[W(.85,'wPc','m'),S('sPc',{}),O]]);
@@ -42,7 +42,7 @@ async function zdobycz(i){const T=TECH[i+1],e=$('zdobycz');for(let k=0;k<26;k++)
 async function ognisko(i){czysto();ph='scena';ustawArene(i);LI.amb.value.multiply(new T3.Color('#a79ac0'));LI.rimC.value.set('#ff9a4a');LI.rimK.value=.8;hemi.intensity*=.5;key.intensity*=.45;key.color.set('#ffb070');ustaw(null,-1.05);H.face=1;H.poza=PZ.siad;H.rig.face('calm');OG.g.position.set(.05,0,.15);OG.g.visible=true;KRUK.g.position.set(1.25,0,.1);KRUK.g.rotation.y=PI;KRUK.g.visible=true;kamera={x:.05,dx:.2,w:4.2,z:4.9,y:1.05,ty:.75,k:8};cp.x=0;dz.muzyka('cisza',{b:0,bpm:64});await zaslona(false);
   if(HIS.r[i].og)await dialog(HIS.r[i].og);kamera={x:.05,dx:.2,w:4.2,z:4.9,y:1.05,ty:.75};
   const pula=Object.keys(ULEP).filter(k=>U(k)<ULEP[k].max),L=[];while(L.length<3&&pula.length)L.push(pula.splice(Math.floor(Math.random()*pula.length),1)[0]);const e=$('ulepsz'),ul=e.querySelector('ul');let w=1,ok=false;const r=()=>[...ul.children].forEach((q,j)=>q.setAttribute('aria-pressed',j===w));ul.innerHTML=L.map((k,j)=>`<button id="ul${j}"><b>${ULEP[k].n}</b><span>${ULEP[k].o}</span><small>${U(k)?`Masz ${U(k)} z ${ULEP[k].max}`:'Nowe'}</small></button>`).join('');[...ul.children].forEach((q,j)=>q.onclick=()=>{if(w===j)ok=true;w=j;r();dz.klik()});r();e.hidden=false;const t=rt;uiH=d=>{if(rt-t<.35)return;if(d==='l')w=(w+L.length-1)%L.length;else if(d==='r')w=(w+1)%L.length;else if(d==='u')ok=true;r();dz.klik()};await az(()=>ok);uiH=null;P.ulep[L[w]]=U(L[w])+1;P.czeka=0;zapisz();dz.lek();e.hidden=true;
-  await czekaj(.35);H.poza=null;await czekaj(.45);kamera={x:1.5,dx:0,w:6,z:6,y:1.2,ty:1};KRUK.fly=1;let x=1.25;const lot=bieg(9.5);await az(()=>{x+=.05;KRUK.g.rotation.y=0;KRUK.g.position.set(x,Math.min(2.6,(x-1.25)*.7),.1);return x>5.5});KRUK.fly=0;KRUK.g.visible=false;await zaslona(true);H.x=9.5;await lot}
+  await czekaj(.35);H.poza=null;await czekaj(.45);kamera={x:1.5,dx:0,w:6,z:6,y:1.2,ty:1};KRUK.fly=1;let x=1.25;const lot=bieg(9.5);lot.catch(()=>{});await az(d=>{x+=3*d;KRUK.g.rotation.y=0;KRUK.g.position.set(x,Math.min(2.6,(x-1.25)*.7),.1);return x>5.5});KRUK.fly=0;KRUK.g.visible=false;await zaslona(true);H.x=9.5;await lot}
 
 /* ================= rozdziały ================= */
 async function rozdzial(i,powt){czysto();const id=KOL[i],h=HIS.r[i];ph='scena';ustawArene(i);ustaw(id,-8.5,2.3);cp.x=cp.tx=-3;kamera={x:-1.5,dx:0,w:6.6,z:6.6,y:1.25,ty:1.05};dz.muzyka('cisza',{b:BOSS[id].muz.b});for(const k of['haru',id])for(const m of['calm','shout','hurt'])pic(k,m);if(!powt){$('zaslona').className='zas stale';await plansza(h.tyt,ARENY[i].n)}await zaslona(false);
