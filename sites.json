@@ -2,16 +2,16 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
-      "repo": "wyplata",
+      "repo": "mcdwyplata",
       "title": "Wypłata z McDonald's",
       "icon": "🍔",
-      "url": "https://igordm0.github.io/wyplata/",
+      "url": "https://igordm0.github.io/mcdwyplata/",
       "desc": "Mapa świata: ile zarabia się w McDonald's, co z tego zostaje, ile pracuje się na najtańsze PS5 i jaki jest internet.",
       "tags": [
         "mapa",
         "statystyki"
       ],
-      "img": "https://igordm0.github.io/wyplata/og.jpg",
+      "img": "https://igordm0.github.io/mcdwyplata/og.jpg",
       "updated": "2026-12-24T15:06:54Z"
     },
     {
