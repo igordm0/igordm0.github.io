@@ -76,7 +76,7 @@ export function policz({ csfloat, skinport_sprzedaz, skinport_oferty, marketcsgo
   for (const h of skinport_sprzedaz) {
     const n = h.market_hash_name, c = C.get(n);
     if (h.version || !c || !(c.min_price >= 50) || !(h.last_90_days.volume >= 12) || !(h.last_30_days.volume >= 3)) continue;
-    const k = katalog[n] || [n.startsWith('Sticker |') ? 'Naklejki' : n.startsWith('Charm |') ? 'Breloki' : 'Inne', null, ''];
+    const k = katalog[n] || [/^Sticker \|/.test(n) ? 'Naklejki' : /^(Souvenir )?Charm \|/.test(n) ? 'Breloki' : 'Inne', null, ''];
     const okna = [h.last_24_hours, h.last_7_days, h.last_30_days, h.last_90_days], o = O.get(n) || {}, b = B.get(n), a = A.get(n);
     // Zlecenie kupna wyższe od najtańszej oferty na tym samym rynku to błąd albo stary wpis
     const bidOk = b && +b.price > 0 && (!a || +b.price <= +a.price * 1.03);
@@ -151,7 +151,6 @@ async function start() {
     if (wl.length >= 7) { x.sp = wl; x.spz = 1; } else x.sp = [x.med[3], x.med[2], x.med[1], x.med[0]].filter((y) => y != null);
     if (x._i) obrazy[x.n] = x._i; delete x._i;
   }
-  if (existsSync(`${STARE}/rynek.json`)) cpSync(`${STARE}/rynek.json`, `${NOWE}/rynek.json`); // PRZEJŚCIOWO: poprzednia wersja strony
   S.forEach((s, i) => writeFileSync(`${NOWE}/s/${i}.json`, JSON.stringify(s)));
   writeFileSync(`${NOWE}/obrazy.json`, JSON.stringify(obrazy));
   writeFileSync(`${NOWE}/${PLIK}`, JSON.stringify({ v: 2, meta: { t: teraz.toISOString(), od: sm.od || dzien, usd, usdData, zrodla }, skiny: W }));

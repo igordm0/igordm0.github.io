@@ -3,233 +3,363 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Perełki – łowca okazji na skiny CS2</title>
-<meta name="description" content="Aktualne ceny, sprzedaż i historia skinów CS2 od 2013 roku oraz ocena sprawdzona wstecz.">
-<meta property="og:title" content="Perełki"><meta property="og:description" content="Łowca okazji na skiny CS2 z oceną sprawdzoną wstecz."><meta property="og:image" content="https://igordm0.github.io/perelki/og.png">
+<title>Perełki – terminal skinów CS2</title>
+<meta name="description" content="Terminal skinów CS2: ceny ofertowe i skupu, płynność, ocena sprawdzona na niewidzianych danych.">
+<meta name="theme-color" content="#0B0E14">
+<meta property="og:title" content="Perełki"><meta property="og:description" content="Terminal skinów CS2: Ask, Bid, płynność i uczciwy backtest."><meta property="og:image" content="https://igordm0.github.io/perelki/og.png">
 <link rel="icon" href="ikona.png"><link rel="apple-touch-icon" href="ikona.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#181611);--ink:light-dark(#191610,#f6f1e4);--dim:light-dark(#665f50,#b3aa95);--line:light-dark(#e2ddcf,#38332a);--soft:light-dark(#f6f3ea,#23201a);--y:#ffd400;--yk:#191610;--up:light-dark(#00705a,#4fd1b0);--dn:light-dark(#b3261e,#ff8f84);--bar:light-dark(#d5cfbd,#4a4436)}
+:root{color-scheme:dark;--bg:#0B0E14;--card:#141923;--line:#232A38;--up2:#1B2230;--ink:#E8ECF4;--dim:#98A3B8;--em:#2ED39A;--am:#F5B83D;--co:#FF7A6B;--bl:#7FA8E8;--num:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.04;margin:0;font-weight:700;text-wrap:balance}
-h2{font-size:26px;line-height:1.15;margin:0 0 10px}h3{font-size:18px;line-height:1.2;margin:0}
-p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+html{scrollbar-color:#38435a var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body.stop{overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.2}h1{font-size:26px}h2{font-size:18px}h3{font-size:15px}
+p{margin:0 0 10px;max-width:72ch}a{color:inherit;text-underline-offset:3px}
 button,input,select{font:inherit;color:inherit}
-button,.btn{cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:none;border-radius:4px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:500}
-button:hover,.btn:hover{border-color:var(--ink)}
-input,select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:8px 10px;width:100%;font-size:16px}
-input[type=range]{padding:0;accent-color:var(--ink);border:0;background:none}
-[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
-:focus-visible{outline:3px solid #2a6cff;outline-offset:2px}[hidden]{display:none!important}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}.dim{color:var(--dim)}.s{font-size:14px}.up{color:var(--up)}.dn{color:var(--dn)}
+button,.btn{cursor:pointer;min-height:38px;padding:6px 12px;border:1px solid var(--line);background:var(--card);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:500;white-space:nowrap}
+button:hover,.btn:hover{border-color:#4a5874}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{min-height:38px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px;width:100%}
+input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--em);margin:0}
+:focus-visible{outline:2px solid var(--bl);outline-offset:2px}[hidden]{display:none!important}
+.n{font-family:var(--num);font-weight:600}.dim{color:var(--dim)}.s{font-size:13px}.em{color:var(--em)}.am{color:var(--am)}.co{color:var(--co)}
+.wrap{max-width:1560px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;border-radius:0;background:none;color:var(--dim);padding:6px 11px}.seg button+button{border-left:1px solid var(--line)}
+.seg [aria-pressed=true]{background:var(--up2);color:var(--ink);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-header{background:var(--y);color:var(--yk)}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-block:10px}
-.logo{font:700 24px "Barlow Semi Condensed",sans-serif;text-decoration:none;margin-right:auto}
-nav{display:flex;flex-wrap:wrap}nav a{padding:10px 12px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
-nav a:hover,nav a[aria-current]{border-color:var(--yk)}
-@media(max-width:560px){nav{width:100%;margin:0 -10px;justify-content:space-between;width:calc(100% + 20px)}nav a{padding:10px 8px;font-size:15px}}
+/* HUD */
+#hud{position:sticky;top:0;z-index:20;background:#0B0E14f2;border-bottom:1px solid var(--line)}
+#hud .wrap{display:grid;grid-template-columns:auto auto minmax(160px,1fr) auto auto auto;gap:14px;align-items:center;padding-block:8px}
+.logo{font:700 19px var(--num);text-decoration:none;color:var(--em)}
+#tabs{display:flex}#tabs a{padding:8px 12px;text-decoration:none;color:var(--dim);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+#tabs a:hover{color:var(--ink)}#tabs a[aria-current]{color:var(--ink);border-color:var(--em)}
+.szuk{position:relative}.szuk kbd{position:absolute;right:9px;top:8px;border:1px solid var(--line);border-radius:4px;padding:0 7px;font:13px/20px var(--num);color:var(--dim);pointer-events:none}
+.szuk input:focus+kbd{display:none}
+#swiez{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;min-height:38px;text-align:left}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--dim);flex:none}.dot.g{background:var(--em)}.dot.y{background:var(--am)}.dot.r{background:var(--co)}
+#swiez span{line-height:1.2}
+#ilep{text-align:center;line-height:1.1}#ilep b{font:700 20px var(--num);color:var(--em);display:block}
+@media(max-width:1180px){#hud .wrap{grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 14px}#tabs{order:5;grid-column:1/-1;margin:0 -8px -8px;overflow-x:auto}.szuk{order:4;grid-column:1/-1}}
+@media(max-width:480px){#tabs a{padding:9px 8px;font-size:14px}#swiez .dl,#swiez br{display:none}#wiek{font-size:13px}.logo{font-size:17px}#hud .seg button{padding:6px 8px}#swiez{gap:6px}#hud .wrap{column-gap:10px}}
 
-.hero{background:var(--y);color:var(--yk);padding:18px 0 34px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:34px;align-items:center}
-.hero p{font-size:18px;margin:14px 0 0}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.trio button{display:block;text-align:left;border:0;background:#191610;color:#f6f1e4;padding:14px;border-radius:4px;border-bottom:5px solid var(--r)}
-.trio img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}.trio h3{font-size:17px;min-height:2.4em}
-.trio .num{font-size:26px;font-weight:700;line-height:1.2}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
-@media(max-width:520px){.trio{grid-template-columns:minmax(0,1fr)}.trio button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 14px;align-items:center;padding:10px 14px}.trio img{grid-row:1/5}.trio h3{min-height:0}}
+.baner{border:1px solid;border-radius:8px;padding:11px 14px;margin:12px 0}.baner.r{border-color:var(--co);background:#2a1715}.baner.y{border-color:#7a5d20;background:#231c0e}
+.baner p:last-child{margin:0}.baner code{font-size:13px;overflow-wrap:anywhere}
 
-.modes{display:flex;flex-wrap:wrap;gap:8px;padding:26px 0 6px}
-.hint{margin:6px 0 14px}
-.filt{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr;gap:12px;align-items:end;padding-bottom:16px}
-.filt label{font-size:14px;font-weight:600;display:block}.filt label>*{margin-top:4px;font-weight:400}
-@media(max-width:860px){.filt{grid-template-columns:1fr 1fr}.filt label:first-child{grid-column:1/-1}}
-.lst{border-top:2px solid var(--ink)}
-.rw,.hd{display:grid;grid-template-columns:52px 84px minmax(0,1fr) 104px 92px 96px 108px 48px;gap:14px;align-items:center}
-.hd{font-size:14px;color:var(--dim);padding:8px 0}
-.rw{border-top:1px solid var(--line);padding:8px 0;position:relative}
-.rw:hover{background:var(--soft)}
-.rw a.nm{text-decoration:none;font-weight:600}.rw a.nm::after{content:"";position:absolute;inset:0}
-.rw img{width:84px;height:62px;object-fit:contain}
-.sc{font:700 24px "Barlow Semi Condensed",Barlow,sans-serif;text-align:center;padding:9px 0;border-radius:4px;background:var(--soft)}
-.sc.hi{background:var(--y);color:var(--yk)}.sc.lo{color:var(--dn)}
-.r{text-align:right}.rw .num{font-size:19px;font-weight:600}
-.star{position:relative;z-index:1;border:0;padding:0;width:44px;justify-content:center;font-size:22px;line-height:1}
-.star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}.star.on svg{fill:var(--y);stroke:var(--ink)}
-.rw .l{display:none}
-@media(max-width:860px){.hd{display:none}.rw{grid-template-columns:72px minmax(0,1fr) 44px;gap:2px 12px;padding:14px 0}.rw img{width:72px;height:54px;grid-row:1;grid-column:1}.rw .t{grid-row:1;grid-column:2}.rw .star{grid-row:1;grid-column:3}.rw .sc{grid-row:2/4;grid-column:1;align-self:center}.rw .meta{display:flex!important;flex-wrap:wrap;gap:4px 18px;grid-column:2/4;text-align:left}.rw .meta .r{text-align:left}.rw .l{display:block;font-size:13px;color:var(--dim)}.rw .sp{display:none}}
-.rw .meta{display:contents}
-.more{margin:18px auto 50px;display:flex}
-.msg{background:var(--soft);padding:16px 18px;border-radius:4px;margin:18px 0}
+/* RADAR */
+.pas{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px 0 10px}
+.pas label.p{font-size:13px;color:var(--dim)}.pas label.p>*{display:block;margin-top:3px;color:var(--ink);font-size:15px}
+.pas label.c{display:flex;gap:8px;align-items:center;min-height:38px}
+.opis{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:8px}.opis p{margin:0}
+table{border-collapse:collapse;width:100%}
+#rad th{position:sticky;top:var(--hh,56px);z-index:5;background:var(--card);font-size:13px;font-weight:500;color:var(--dim);padding:0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+#rad th button{border:0;background:none;padding:0 8px;width:100%;justify-content:flex-end;font-weight:500;min-height:36px;border-radius:0}#rad th.l button{justify-content:flex-start}
+#rad th[aria-sort] button{color:var(--ink)}#rad th>span{padding:0 8px}
+#rad td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;height:50px}
+#rad td.l,#rad th.l{text-align:left}#rad tbody tr{cursor:pointer}#rad tbody tr:hover,#rad tr.on{background:var(--up2)}
+#rad tr.on td:first-child{box-shadow:inset 3px 0 var(--em)}
+#rad .im{width:62px;padding-right:0}.im img,.im i{display:block;width:54px;height:40px;object-fit:contain}
+#rad .nz{white-space:normal;min-width:190px;line-height:1.25}.nz a{text-decoration:none;font-weight:600}.nz a:hover{text-decoration:underline}
+.zu{display:inline-block;font:600 12px/17px var(--num);padding:0 6px;border-radius:4px;border:1px solid;margin-right:6px}
+.FN{color:#7cc7ff}.MW{color:#9fb0ff}.FT{color:#cfa8ff}.WW{color:#d9b088}.BS{color:#a9b3c6}.ST{color:#ff9d57}
+.big{font:600 16px var(--num)}
+.sc{display:grid;grid-template-columns:26px 72px;gap:8px;align-items:center;justify-content:end}.sc b{font:700 17px var(--num)}
+.tor{height:7px;background:var(--line);border-radius:4px;overflow:hidden}.tor i{display:block;height:100%;border-radius:4px}
+.fl{display:inline-flex;gap:3px;vertical-align:middle}.fl svg{width:17px;height:17px}
+.gw{border:0;background:none;padding:0;width:38px}.gw svg{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.7}.gw.on svg{fill:var(--am);stroke:var(--am)}
+.pusto{padding:34px 18px;text-align:center}.pusto p{margin-inline:auto}
+@media(max-width:1330px){.h1{display:none}}@media(max-width:1130px){.h2{display:none}}
+@media(max-width:820px){#rad thead{display:none}#rad,#rad tbody{display:block}#rad tbody tr{display:grid;grid-template-columns:58px minmax(0,1fr) auto 36px;gap:2px 10px;padding:9px 8px;border-bottom:1px solid var(--line);align-items:center}#rad td{display:none;padding:0;border:0;height:auto}#rad .im,#rad .nz,#rad .m{display:block}#rad .im{grid-row:1/3;width:58px}#rad .nz{min-width:0}#rad .mg{grid-column:4;grid-row:1/3}#rad .ma{grid-column:3}#rad .ms{grid-column:3;grid-row:2}#rad .mm{display:block;grid-column:2;grid-row:2;text-align:left;font-size:13px;white-space:normal}#rad tr.on td:first-child{box-shadow:none}.sc{grid-template-columns:24px 48px}}
+@media(min-width:821px){#rad .mm{display:none}}
 
-.ih{background:#191610;color:#f6f1e4;border-bottom:6px solid var(--r)}
-.ih .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:center;padding-block:22px}
-.ih img{width:100%;max-height:270px;object-fit:contain}.ih .dim{color:#b3aa95}.ih button,.ih .btn{border-color:#5b5444}.ih button:hover,.ih .btn:hover{border-color:#fff}
-.ih .big{font:700 44px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:14px 0 2px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-@media(max-width:760px){.ih .wrap{grid-template-columns:minmax(0,1fr)}.ih img{max-height:190px;order:-1}}
-.sec{padding:30px 0 6px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:26px}}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 26px;border-top:2px solid var(--ink);padding-top:14px}
-.facts b{display:block;font:700 28px/1.15 "Barlow Semi Condensed"}
-.comp{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:2px 12px;margin-bottom:12px}
-.track{grid-column:1/-1;height:10px;background:var(--soft);border-radius:2px;overflow:hidden}.track i{display:block;height:100%;background:var(--y);border-right:2px solid var(--ink)}
-table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:9px 6px;border-top:1px solid var(--line)}th{font-size:14px;color:var(--dim);font-weight:500;border:0}th:first-child,td:first-child{text-align:left}
-.rng{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.rng button{min-height:40px;padding:4px 12px}
-.ch{width:100%;display:block;touch-action:pan-y}.ch text{fill:var(--dim);font:13px Barlow,sans-serif}
-.rd{min-height:26px;font-weight:600}
-.yr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;padding:9px 0;border-top:1px solid var(--line);align-items:center}
-.br{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px;align-items:center;height:20px;font-size:14px}
-.br div{position:relative;height:14px;background:var(--soft)}.br i{position:absolute;top:0;bottom:0}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:10px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
-.frm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.frm label{font-size:14px;font-weight:600}
-@media(max-width:480px){.frm{grid-template-columns:1fr 1fr}}
-footer{background:var(--soft);margin-top:44px;padding:24px 0 34px;font-size:14px;color:var(--dim)}
+/* DRAWER */
+#cien{position:fixed;inset:0;background:#05070bb8;z-index:29}
+#drw{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);z-index:30;background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;animation:wj .16s ease-out}
+@keyframes wj{from{transform:translateX(32px);opacity:.3}}
+.dh{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line);border-top:3px solid var(--rz);padding:8px 14px;display:flex;gap:8px;align-items:center}.dh h2{flex:1;font-size:17px}.dh button{width:38px;padding:0}
+.db{padding:14px;display:grid;gap:14px}
+.db .card{padding:14px}.db h3{margin-bottom:10px}
+.gl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center}.gl img,.gl>i{width:100%;height:126px;object-fit:contain}
+@media(max-width:480px){.gl{grid-template-columns:110px minmax(0,1fr)}.gl img,.gl>i{height:84px}}
+.ceny{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.ceny>div{padding:11px 12px;border-left:1px solid var(--line)}.ceny>div:first-child{border:0}.ceny b{display:block;font:700 20px/1.25 var(--num)}.ceny span{font-size:13px;color:var(--dim);display:block;line-height:1.3}
+.db .card.ceny{padding:0}
+@media(max-width:520px){.ceny{grid-template-columns:1fr 1fr}.ceny>div:nth-child(odd){border-left:0}.ceny>div:nth-child(n+3){border-top:1px solid var(--line)}}
+.sub{display:grid;grid-template-columns:132px minmax(0,1fr) 30px;gap:6px 12px;align-items:center}.sub b{text-align:right;font-family:var(--num)}
+.ost{display:grid;gap:7px;margin:0;padding:0;list-style:none}.ost li{display:grid;grid-template-columns:20px 1fr;gap:9px}.ost svg{width:18px;height:18px;margin-top:2px}
+.wn{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:6px}.wn button{min-height:34px;padding:4px 10px}
+.rd{min-height:22px;font-size:13px;margin:0}.ch{display:block;width:100%;touch-action:pan-y}.ch text{fill:var(--dim);font:12px var(--num)}
+.kal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kal label,.lab{font-size:13px;color:var(--dim)}.kal input{margin-top:3px;color:var(--ink);font-size:16px}
+.wyn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;margin-top:12px}.wyn>*{padding:7px 0;border-top:1px solid var(--line)}.wyn .n{text-align:right;font-size:16px}
+.t2 td,.t2 th{text-align:right;padding:7px 8px;border-top:1px solid var(--line)}.t2 th{color:var(--dim);font-weight:500;font-size:13px;border-top:0}.t2 td:first-child,.t2 th:first-child{text-align:left;padding-left:0}
+.ln{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ln a{min-height:44px}.ln .g{background:var(--em);color:#06150f;border-color:var(--em);font-weight:600}
+
+/* PORTFOLIO, BACKTEST */
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.kpi .card{padding:14px 16px}.kpi b{display:block;font:700 27px/1.2 var(--num)}.kpi span{color:var(--dim);font-size:13px}
+@media(max-width:820px){.kpi{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}}
+.blok{padding:16px;margin-bottom:14px}.blok>h2{margin-bottom:6px}.prz{overflow-x:auto}
+.dwa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:980px){.dwa{grid-template-columns:minmax(0,1fr)}}
+.rk{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.t2 input{width:110px;text-align:right}
+tr.cel td{background:#12291f}
+.lg{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:13px;margin:6px 0 8px}.lg i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:4px}
+.sl{display:grid;grid-template-columns:62px minmax(0,1fr) 56px;gap:10px;align-items:center;margin-bottom:5px;font-size:14px}.sl div{height:15px;background:var(--bg);position:relative}.sl i{position:absolute;top:0;bottom:0}.sl b{text-align:right;font-family:var(--num)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0 40px;font-size:13px;color:var(--dim)}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="#okazje">Perełki</a><nav aria-label="Główne"><a href="#okazje">Okazje</a><a href="#test">Test wstecz</a><a href="#moje">Moje</a><a href="#zasady">Zasady</a></nav></div></header>
-<main id="v"><div class="wrap"><p style="padding:60px 0">Pobieram aktualne ceny…</p></div></main>
-<footer><div class="wrap"><p id="stan"></p><p>Ceny: CSFloat i Skinport. Historia: ceny ze Steam Market do czerwca 2026 (zbiór open-data-benchmarks). Obrazki i nazwy: Steam, ByMykel/CSGO-API. Kurs: NBP. Strona nie jest powiązana z Valve.</p><p>To narzędzie do porównywania danych, a nie porada inwestycyjna. Skiny mogą mocno stracić na wartości po jednej aktualizacji gry.</p></div></footer>
+<header id="hud"><div class="wrap">
+  <a class="logo" href="#radar">Perełki</a>
+  <nav id="tabs" aria-label="Zakładki"><a href="#radar">Radar okazji</a><a href="#portfolio">Portfolio i obserwowane</a><a href="#backtest">Backtest</a></nav>
+  <div class="szuk"><input id="q" type="search" placeholder="Szukaj skina, np. ak printstream ft" aria-label="Szukaj skina" autocomplete="off"><kbd>/</kbd></div>
+  <button id="swiez" aria-label="Stan danych"><i class="dot"></i><span><b class="n" id="wiek">…</b><br><span class="s dim dl" id="godz"></span></span></button>
+  <div id="ilep"><b>–</b><span class="s dim">perełek</span></div>
+  <div class="seg" role="group" aria-label="Waluta"><button data-wal="PLN">PLN</button><button data-wal="USD">USD</button></div>
+</div></header>
+<div class="wrap"><div id="ban" aria-live="polite"></div><main id="v"><p style="padding:60px 0" class="dim">Pobieram ceny…</p></main></div>
+<footer><div class="wrap"><p id="stop"></p><p>Ask: CSFloat. Bid: zlecenia kupna z Market.CSGO. Sprzedaż: Skinport. Historia do czerwca 2026: Steam Market (zbiór open-data-benchmarks). Obrazki i nazwy: Steam, ByMykel/CSGO-API. Kurs: NBP. Strona nie jest powiązana z Valve ani z żadnym z tych rynków.</p><p>To narzędzie do porównywania danych, a nie porada inwestycyjna. Jedna aktualizacja gry potrafi wywrócić ceny.</p></div></footer>
+<div id="cien" hidden></div><aside id="drw" role="dialog" aria-modal="true" aria-labelledby="dt" tabindex="-1" hidden></aside>
+
 <script>
 {
-const DANE='https://raw.githubusercontent.com/igordm0/igordm0.github.io/perelki-dane/';
-const FEE0=4.5,WEAR={'Factory New':'FN','Minimal Wear':'MW','Field-Tested':'FT','Well-Worn':'WW','Battle-Scarred':'BS'};
-const V=document.getElementById('v'),$=(s,r=document)=>r.querySelector(s);
+const DANE='https://raw.githubusercontent.com/igordm0/igordm0.github.io/perelki-dane/',AKCJE='https://github.com/igordm0/igordm0.github.io/actions/workflows/perelki.yml';
+/* f = jaka część ceny zostaje po opłatach */
+const RYNKI={cs:{n:'CSFloat',f:.98*.975,o:'2% od sprzedaży i do 2,5% za wypłatę'},sp:{n:'Skinport',f:.92,o:'8% od sprzedaży, wypłata 0%'},mc:{n:'Market.CSGO',f:.95*.95,o:'5% od sprzedaży i 5% za wypłatę'},st:{n:'Steam',f:1/1.15,o:'kupujący dopłaca 15%, więc zostaje ok. 87% ceny. Pieniądze zostają w portfelu Steam'}};
+const BIDF=RYNKI.mc.f,ZUZ={'Factory New':'FN','Minimal Wear':'MW','Field-Tested':'FT','Well-Worn':'WW','Battle-Scarred':'BS'};
+const SUBN=['Trend ceny','Spadek wolumenu','Dyskonto','Płynność'];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],V=$('#v'),DR=$('#drw');
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ls=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},zap=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch{}};
+const ls=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+let zapisOk=true;const zap=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch{zapisOk=false;baner()}};
 const T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc=s=>{let c=~0;for(const b of new TextEncoder().encode(s))c=T[(c^b)&255]^(c>>>8);return(~c)>>>0};
-let D,I={},U=4,ID=new Map(),gw=ls('perelki.gwiazdki',{}),kup=ls('perelki.zakupy',[]),fee=ls('perelki.prowizja',FEE0);
-let F={m:'perly',q:'',max:2000,k:'',v:10,s:'p',...ls('perelki.filtry',{}),q:'',n:40};
-const nf=(x,d=0)=>x.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
-const zl=d=>d==null?'–':nf(d*U,d*U<100?2:0)+'\u00a0zł',us=d=>d==null?'–':'$'+d.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const pc=(x,plus=1)=>x==null?'–':(plus&&Math.round(x*100)>0?'+':'')+nf(Math.round(x*100)).replace('-','−')+'%';
-const kl=x=>x>0.004?'up':x<-0.004?'dn':'';
-const M0=2013*12+7,mies=i=>{const m=M0+i;return new Date(Math.floor(m/12),m%12,1).toLocaleDateString('pl-PL',{month:'long',year:'numeric'})};
-const img=(x,w=256)=>I[x.n]?`<img src="https://community.akamai.steamstatic.com/economy/image/${esc(I[x.n])}/${w}fx${w}f" alt="" loading="lazy">`:'<span></span>';
-const kol=x=>/^#[0-9a-f]{6}$/i.test(x.r||'')?x.r:'#8a8470';
-const nazwa=n=>{const m=n.match(/^(.*?)(?: \((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\))?$/);return[m[1],m[2]||'']};
-const gwiazda=x=>`<button class="star ${gw[x.n]!==undefined?'on':''}" data-g="${x.id}" aria-label="${gw[x.n]!==undefined?'Usuń z obserwowanych':'Obserwuj'}" aria-pressed="false" style="background:none!important;color:inherit!important"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button>`;
-const pewne=x=>x.d90[1]>=45&&x.o<=.35;
-const perla=x=>x.p>=80&&x.o>=.03&&x.e>-.3&&pewne(x);
+let D=null,M=null,ID=new Map(),NZ=new Map(),I={},U=4,wal=ls('perelki.waluta','PLN'),plat=ls('perelki.rynek','cs'),gw=ls('perelki.gwiazdki',{}),kup=ls('perelki.zakupy',[]);
+if(!RYNKI[plat])plat='cs';if(wal!=='USD')wal='PLN';
+const F={m:'perly',max:2000,k:'',v:0,ryz:true,s:'score',d:-1,...ls('perelki.radar',{})};let ILE=80,LISTA=[],q='',otw=null,skadFocus=null;
 
-function spark(a){if(!a||a.filter(x=>x!=null).length<4)return'';const v=a.filter(x=>x!=null),lo=Math.min(...v),hi=Math.max(...v),h=hi-lo||1;let p='',up=0;a.forEach((x,i)=>{if(x==null){up=0;return}p+=`${up?'L':'M'}${(i/(a.length-1)*104+2).toFixed(1)} ${(34-(x-lo)/h*30).toFixed(1)}`;up=1});return`<svg viewBox="0 0 108 38" width="108" height="38" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`}
+/* ---------- Liczby ---------- */
+const nf=(x,d=0)=>x.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const K=()=>wal==='PLN'?U:1;
+const cena=(d,zn)=>{if(d==null||!isFinite(d))return'–';const x=d*K(),a=Math.abs(x),c=a<100?2:0,p=zn&&x>0?'+':'';return wal==='PLN'?p+nf(x,c)+'\u00a0zł':(x<0?'−':p)+'$'+a.toLocaleString('en-US',{minimumFractionDigits:c,maximumFractionDigits:c})};
+const pc=(x,zn=1,d=0)=>x==null||!isFinite(x)?'–':(zn&&+(x*100).toFixed(d)>0?'+':'')+nf(+(x*100).toFixed(d),d)+'%';
+const kl=(x,p=.005)=>x>p?'em':x<-p?'co':'dim';
+const li=v=>{const n=parseFloat(String(v).replace(/[\s\u00a0]/g,'').replace(',','.'));return n>=0&&isFinite(n)?n:0};
+const poz=n=>`${nf(n)} ${n===1?'pozycja':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'pozycje':'pozycji'}`;
+const barwa=s=>s>=80?'var(--em)':s>=40?'var(--bl)':s>=20?'var(--am)':'var(--co)';
+const nazwa=n=>{const m=n.match(/^(.*?)(?: \((Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\))?$/);let a=m[1],st=/StatTrak™ /.test(a);return{a:a.replace('StatTrak™ ',''),z:ZUZ[m[2]]||'',pz:m[2]||'',st}};
+const odzn=x=>`${x.N.z?`<span class="zu ${x.N.z}" title="${x.N.pz}">${x.N.z}</span>`:''}${x.N.st?'<span class="zu ST" title="StatTrak">ST</span>':''}`;
+const obr=(x,w)=>I[x.n]?`<img src="https://community.akamai.steamstatic.com/economy/image/${esc(I[x.n])}/${w}fx${w}f" alt="" loading="lazy">`:'<i></i>';
+const kol=x=>/^#[0-9a-f]{6}$/i.test(x.r||'')?x.r:'#4a5874';
+const wyjscie=x=>x.bid?x.bid*BIDF/x.ask-1:null;
+const ma=(x,f)=>x.fl.includes(f);
+const perla=x=>x.score>=95&&x.disc>=.08&&x.vol[1]>=10&&!ma(x,'pump')&&!ma(x,'tanio')&&wyjscie(x)!=null&&wyjscie(x)>=-.12;
+const ryzyko=x=>ma(x,'pump')||ma(x,'plynnosc')||ma(x,'tanio');
 
-const TRYB={perly:['Perełki','Ocena co najmniej 80, cena o 3% lub więcej poniżej typowej i minimum 45 sprzedaży w 90 dni. Pomijam skiny, które mocno spadły od szczytu z 2026 roku.'],ocena:['Najlepsza ocena','Skiny broni z oceną sprawdzoną na danych od 2015 roku. Cena nie musi być dziś obniżona.'],tanio:['Tańsze niż zwykle','Najniższa oferta na CSFloat jest wyraźnie poniżej typowej. To sygnał z dziś, nie sprawdzony wstecz. Przed zakupem obejrzyj float i naklejki.'],wszystko:['Wszystkie','Każda pozycja z regularną sprzedażą, także noże, rękawice, skrzynki i naklejki.']};
-const SORT={p:['Ocena',(a,b)=>(b.p||0)-(a.p||0)||b.o-a.o],o:['Najbardziej przecenione',(a,b)=>b.o-a.o],v:['Najwięcej sprzedaży',(a,b)=>b.d30[1]-a.d30[1]],c:['Cena rosnąco',(a,b)=>a.cf-b.cf],C:['Cena malejąco',(a,b)=>b.cf-a.cf]};
-function wybrane(){const q=F.q.toLowerCase().split(/\s+/).filter(Boolean);
-  return D.w.filter(x=>(q.length?true:F.m==='perly'?perla(x):F.m==='ocena'?x.p:F.m==='tanio'?x.o>=.08&&pewne(x)&&x.cf>=1:true)&&(q.length||x.cf*U<=F.max&&x.d30[1]>=F.v)&&(!F.k||x.k===F.k)&&q.every(w=>x.l.includes(w))).sort(SORT[F.s][1])}
-const wiersz=x=>{const[a,w]=nazwa(x.n);return`<div class="rw"><div class="sc ${x.p>=80?'hi':x.p<30?'lo':''}" title="Ocena">${x.p||'–'}</div>${img(x)}<div class="t"><a class="nm" href="#s-${x.id}">${esc(a)}</a><br><span class="dim s">${esc(w||x.k)}</span></div><div class="meta"><div class="r"><span class="l">CSFloat</span><span class="num">${zl(x.cf)}</span></div><div class="r"><span class="l">do typowej</span><span class="num ${kl(x.o)}">${pc(-x.o)}</span></div><div class="r"><span class="l">sprzedaż 30 dni</span><span class="num">${nf(x.d30[1])}</span></div></div><div class="sp">${spark(x.s)}</div>${gwiazda(x)}</div>`};
-const naglowek='<div class="hd"><span>Ocena</span><span></span><span>Skin</span><span class="r">CSFloat</span><span class="r">Do typowej</span><span class="r">Sprzedaż 30 dni</span><span>Steam, 3 lata</span><span></span></div>';
-function lista(){const w=wybrane();$('#ile').textContent=`Wyników: ${nf(w.length)}${F.q.trim()?' w całej bazie, bez limitu ceny i sprzedaży':''}`;$('#lst').innerHTML=w.length?naglowek+w.slice(0,F.n).map(wiersz).join(''):'<div class="msg">Nic nie pasuje. Podnieś cenę, zmniejsz minimalną sprzedaż albo wybierz „Najlepsza ocena”.</div>';$('#wiecej').hidden=w.length<=F.n;const{q,n,...z}=F;zap('perelki.filtry',z)}
-function okazje(){
-  const P=D.w.filter(x=>perla(x)&&x.cf*U<=F.max).sort((a,b)=>b.p+b.o*100-a.p-a.o*100),top=P.slice(0,3),K=[...new Set(D.w.map(x=>x.k))].sort((a,b)=>a.localeCompare(b,'pl'));
-  V.innerHTML=`<div class="hero"><div class="wrap"><div><h1>${P.length?`${P.length} ${P.length===1?'perełka':P.length%10>1&&P.length%10<5&&(P.length%100<12||P.length%100>14)?'perełki':'perełek'} do ${nf(F.max)} zł`:'Dziś nie ma perełek w tej cenie'}</h1><p>Skiny, które dziś są tańsze niż zwykle i mają cechy, po których od 2015 roku ceny częściej rosły.</p></div><div class="trio">${top.map(x=>{const[a,w]=nazwa(x.n);return`<button data-go="s-${x.id}" style="--r:${kol(x)}">${img(x)}<h3>${esc(a)}</h3><span class="s">${esc(w)}</span><div class="num">${zl(x.cf)}</div><span class="s">ocena ${x.p}, ${pc(x.o,0)} taniej</span></button>`}).join('')}</div></div></div>
-  <div class="wrap"><div class="modes">${Object.entries(TRYB).map(([k,[t]])=>`<button data-m="${k}" aria-pressed="${F.m===k}">${t}</button>`).join('')}</div><p class="hint dim" id="hint">${TRYB[F.m][1]}</p>
-  <div class="filt"><label>Szukaj<input id="fq" type="search" placeholder="np. ak printstream" value="${esc(F.q)}"></label><label>Cena do <span id="fm">${nf(F.max)} zł</span><input id="fmax" type="range" min="0" max="100" value="${Math.round(Math.log(F.max/10)/Math.log(5000)*100)}"></label><label>Rodzaj<select id="fk"><option value="">Wszystkie</option>${K.map(k=>`<option ${k===F.k?'selected':''}>${esc(k)}</option>`).join('')}</select></label><label>Min. sprzedaż 30 dni<select id="fv">${[3,10,20,50,100].map(v=>`<option ${v===F.v?'selected':''}>${v}</option>`).join('')}</select></label><label>Sortuj<select id="fs">${Object.entries(SORT).map(([k,[t]])=>`<option value="${k}" ${k===F.s?'selected':''}>${t}</option>`).join('')}</select></label></div>
-  <p class="s dim" id="ile" role="status"></p><div class="lst" id="lst"></div><button class="more" id="wiecej">Pokaż więcej</button></div>`;
-  lista()}
+const IK={pump:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>',plynnosc:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11zM4 4l16 16"/>',tanio:'<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>',wolumen:'<path d="M5 20v-5M10 20v-8M15 20V9M20 20V3"/>',bezbid:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',luka:'<path d="M3 12h4M10 12h1M13 12h1M17 12h4"/>',bezhistorii:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const OST={pump:['co','Możliwy pump',x=>`Cena jest wyraźnie wyżej niż mediana z 90 dni, a w tygodniu sprzedało się tylko ${x.vol[1]} szt. W teście takie skoki kończyły się typowo stratą ok. ${Math.abs(Math.round(TE?.pump_te??22))}% po roku.`],plynnosc:['am','Niska płynność',x=>`${x.vol[1]} sprzedaży w 7 dni. Mediana bywa przypadkowa, a sprzedaż może potrwać.`],tanio:['co','Podejrzanie tanio',()=>'Oferta jest ponad 35% poniżej typowej. Zwykle to błąd wyceny typowej albo wada konkretnej sztuki.'],wolumen:['am','Nagły wzrost sprzedaży',()=>'W 30 dni sprzedaje się dużo szybciej niż w całych 90 dniach. Coś się dzieje, sprawdź wiadomości o grze.'],bezbid:['am','Brak zlecenia kupna',()=>'Nie ma wiarygodnego Bida, więc nie wiem, za ile da się sprzedać od ręki.'],luka:['dim','Luka w historii',()=>'Od połowy czerwca do początku ostatnich 90 dni nie mam cen. Ocena tej luki nie używa.'],bezhistorii:['dim','Bez wieloletniej historii',()=>'Zbiór z lat 2013–2026 nie obejmuje tej pozycji. Ocena używa tylko ostatnich 90 dni.']};
+let TE=null;
+const ikona=f=>`<svg viewBox="0 0 24 24" fill="none" stroke="var(--${OST[f][0]})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${OST[f][1]}"><title>${OST[f][1]}</title>${IK[f]}</svg>`;
+const ikony=x=>x.fl.filter(f=>f!=='bezhistorii').map(ikona).join('');
+const gwiazda=x=>`<button class="gw ${gw[x.n]!==undefined?'on':''}" data-gw="${x.id}" aria-label="${gw[x.n]!==undefined?'Przestań obserwować':'Obserwuj'}"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg></button>`;
+function iskra(x){const a=x.sp;if(!a||a.length<2)return'';const lo=Math.min(...a),h=Math.max(...a)-lo||1,w=96,p=a.map((y,i)=>`${i?'L':'M'}${(2+i/(a.length-1)*(w-4)).toFixed(1)} ${(27-(y-lo)/h*22).toFixed(1)}`).join('');return`<svg width="${w}" height="32" viewBox="0 0 ${w} 32" aria-hidden="true"><path d="${p}" fill="none" stroke="var(--${a.at(-1)>=a[0]?'em':'co'})" stroke-width="1.8" ${x.spz?'':'stroke-dasharray="4 3"'} stroke-linejoin="round"/></svg>`}
 
-/* ---------- Skin ---------- */
-const shard={};const wez=(u)=>shard[u]||=fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete shard[u];throw e});
-async function skin(id){
-  const x=ID.get(+id);if(!x){V.innerHTML='<div class="wrap"><div class="msg">Tego skina nie ma teraz w danych. Mógł mieć za mało sprzedaży. <a href="#okazje">Wróć do okazji</a></div></div>';return}
-  const[a,w]=nazwa(x.n),e=encodeURIComponent(x.n);
-  const C=x.p?[['Cena wobec ostatnich 12 miesięcy','Wyżej niż u reszty = mocny kurs',x.c[0]],['Zmiana ceny przez ostatni rok','Silniejszy wzrost niż u reszty',x.c[1]],['Spadek liczby sprzedaży','Liczy się podwójnie. Nagły skok sprzedaży wypadał najgorzej',x.c[2]]]:null;
-  const ost=[];if(x.o>.35)ost.push('Oferta jest podejrzanie tania. Typowa cena może być tu źle oszacowana.');if(x.e<-.3)ost.push(`Od szczytu z pierwszej połowy 2026 cena spadła szacunkowo o ${pc(-x.e,0)}.`);if(x.d90[1]<45)ost.push(`Tylko ${x.d90[1]} sprzedaży w 90 dni. Mediana może być przypadkowa, a sprzedaż potrwa.`);if(x.m>.25)ost.push('Cena mocno skoczyła w ostatnim miesiącu. Po skokach często przychodzi cofnięcie.');if(x.v>.6)ost.push('Sprzedaż wyraźnie przyspieszyła. W teście wstecz to był zły znak.');if(x.q>3000)ost.push(`Na CSFloat wisi ${nf(x.q)} ofert, więc trudno o szybki wzrost.`);
-  V.innerHTML=`<div class="ih" style="--r:${kol(x)}"><div class="wrap"><div><h1>${esc(a)}</h1><p class="dim" style="margin:6px 0 0">${esc([w,x.k].filter(Boolean).join(', '))}</p><div class="big">${zl(x.cf)}</div><span class="dim">${us(x.cf)}, najtańsza z ${nf(x.q)} ofert na CSFloat</span>
-  <div class="acts"><a class="btn" href="https://csfloat.com/search?market_hash_name=${e}&sort_by=lowest_price" target="_blank" rel="noopener">Oferty na CSFloat</a><a class="btn" href="${/^https:\/\/skinport\.com\//.test(x.su)?esc(x.su):'https://skinport.com'}" target="_blank" rel="noopener">Skinport</a><a class="btn" href="https://steamcommunity.com/market/listings/730/${e}" target="_blank" rel="noopener">Steam</a><button data-obs="${x.id}">${gw[x.n]!==undefined?'Przestań obserwować':'Obserwuj'}</button></div></div>${img(x,512)}</div></div>
-  <div class="wrap">${ost.length?`<div class="msg"><b>Uważaj</b><br>${ost.map(esc).join('<br>')}</div>`:''}
-  <section class="sec two"><div><h2>${x.p?`Ocena ${x.p} na 100`:'Bez oceny'}</h2>${C?`<p class="dim">Lepiej niż ${x.p}% ocenianych skinów. Trzy składniki, każdy w porównaniu z resztą rynku:</p>${C.map(([t,o,v])=>`<div class="comp"><b>${t}</b><b class="r">${v}</b><span class="dim s" style="grid-column:1/-1">${o}</span><div class="track"><i style="width:${v}%"></i></div></div>`).join('')}`:`<p>Oceniam tylko skiny broni od ok. ${nf(4*U)} zł, które mają długą historię i regularną sprzedaż. Dla pozostałych nie mam jak sprawdzić wstecz, czy sygnały działały, więc pokazuję same liczby.</p>`}</div>
-  <div><h2>Sprzedaż na Skinporcie</h2><table><tr><th>Okres</th><th>Sztuk</th><th>Na dzień</th><th>Mediana ceny</th></tr>${[['24 godziny',x.d1,1],['7 dni',x.d7,7],['30 dni',x.d30,30],['90 dni',x.d90,90]].map(([t,d,n])=>`<tr><td>${t}</td><td>${nf(d[1])}</td><td>${nf(d[1]/n,1)}</td><td>${zl(d[0])}</td></tr>`).join('')}</table><p class="s dim" style="margin-top:10px">W 90 dni sprzedawał się od ${zl(x.lo)} do ${zl(x.hi)}. Tempo sprzedaży wobec średniej z 90 dni: ${pc(x.v)}.${x.so?` Najtańsza oferta na Skinporcie: ${zl(x.so)}.`:''}</p><p class="s dim">Typowa najniższa cena na CSFloat dla takich danych to ok. ${zl(x.f)}, więc dzisiejsza oferta jest ${Math.abs(x.o)<.005?'typowa':x.o>0?`o ${pc(x.o,0)} niższa`:`o ${pc(-x.o,0)} wyższa`}.</p></div></section>
-  <section class="sec"><h2>Historia ceny i sprzedaży</h2><div id="hist"><p class="dim">Pobieram historię…</p></div></section>
-  <section class="sec"><h2>Policz zakup</h2><div class="frm"><label>Cena zakupu, zł<input id="kc" inputmode="decimal" value="${(x.cf*U).toFixed(2).replace('.',',')}"></label><label>Sztuk<input id="ks" inputmode="numeric" value="1"></label><label>Opłaty przy sprzedaży, %<input id="kf" inputmode="decimal" value="${String(fee).replace('.',',')}"></label></div><div id="kw"></div><div class="acts" style="margin-top:0"><button id="kb" data-kup="${x.id}">Zapisz jako mój zakup</button><span id="ki" role="status" style="align-self:center"></span></div></section></div>`;
-  licz(x);
-  const nr=crc(x.n)%64;const[h,s]=await Promise.all([x.z?wez(`h/${nr}.json`).catch(()=>null):null,wez(DANE+`s/${nr}.json`).catch(()=>null)]);
-  if(!$('#hist')||location.hash!=='#s-'+id)return;historia(x,h?.[x.n],s?.[x.n]||[],x.z&&!h)}
-const li=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return n>=0?n:0};
-function licz(x){const c=li($('#kc').value),s=Math.max(1,Math.round(li($('#ks').value))),f=Math.min(50,li($('#kf').value));fee=f;zap('perelki.prowizja',f);
-  const zero=c/(1-f/100),h=x.h,z=r=>zl(c*s*r/U);
-  $('#kw').innerHTML=`<div class="facts"><div><b>${zl(zero/U)}</b>cena sprzedaży, przy której wychodzisz na zero</div><div><b>${pc(c?zero/c-1:0)}</b>tyle musi wzrosnąć cena, żeby pokryć opłaty</div>${h?`<div><b>${pc(h[1],0)}</b>rocznych okresów w historii tego skina kończyło się na plusie</div><div><b class="${kl(h[2])}">${z(h[2]).replace('-','−')}</b>typowy wynik po roku w przeszłości (${pc(h[2])})</div><div><b class="dn">${z(h[3]).replace('-','−')}</b>najgorszy rok (${pc(h[3])})</div>`:''}</div>${h?`<p class="s dim" style="margin-top:12px">Wyniki roczne liczę z ${h[0]} startów co miesiąc, na cenach ze Steam i z opłatą 4,5%. Okresy nakładają się na siebie. To przeszłość, nie prognoza.</p>`:'<p></p>'}`}
+/* ---------- Stan danych ---------- */
+let bladPob=null;
+function stan(){
+  if(!M)return;const min=Math.max(0,(Date.now()-new Date(M.t))/6e4),k=M.blad||min>360?'r':min>100||Object.values(M.zrodla).some(z=>!z.ok)?'y':'g';
+  $('.dot').className='dot '+k;$('#wiek').textContent=min<1.5?'przed chwilą':min<60?`${Math.round(min)} min temu`:min<1440?`${Math.floor(min/60)} h ${Math.round(min%60)} min temu`:`${Math.floor(min/1440)} ${min<2880?'dzień':'dni'} temu`;
+  $('#godz').textContent=new Date(M.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if(stan.k!==k){stan.k=k;baner()}}
+const ZN={csfloat:'CSFloat (Ask)',skinport_sprzedaz:'Skinport (sprzedaż)',skinport_oferty:'Skinport (oferty)',marketcsgo_bid:'Market.CSGO (Bid)',marketcsgo_ask:'Market.CSGO (oferty)',nbp:'NBP (kurs)'};
+function baner(){
+  let h='';const st=o=>`<div class="baner ${o[0]}"><p><b>${o[1]}</b></p>${o[2]}</div>`;
+  if(bladPob)h+=st(['r','Nie udało się odświeżyć cen',`<p>${D?'Widzisz ceny z ostatniego udanego pobrania.':''} <code>${esc(bladPob)}</code></p>`]);
+  if(M){const min=(Date.now()-new Date(M.t))/6e4,zle=Object.entries(M.zrodla).filter(([,z])=>!z.ok);
+    if(M.blad)h+=st(['r','Ostatnie pobranie cen się nie udało',`<p>Próba z ${new Date(M.blad.t).toLocaleString('pl-PL')}. <code>${esc(M.blad.opis)}</code></p><p>Widzisz starsze ceny. Sprawdź je przed zakupem.</p>`]);
+    else if(min>360)h+=st(['r','Te ceny są nieaktualne',`<p>Mają ponad ${Math.floor(min/60)} h. Automat na GitHubie się nie uruchomił. Możesz go włączyć ręcznie: <a href="${AKCJE}" target="_blank" rel="noopener">otwórz Perelki w Actions</a> i wybierz „Run workflow”.</p>`]);
+    if(zle.length&&!M.blad)h+=st(['y','Część źródeł nie odpowiedziała',`<p>${zle.map(([n,z])=>`${ZN[n]||esc(n)}: <code>${esc(z.blad)}</code>`).join('; ')}. Brakujące wartości są oznaczone kreską.</p>`])}
+  if(!zapisOk)h+=st(['y','Przeglądarka nie zapisuje danych','<p>Zakupy i obserwowane znikną po zamknięciu strony. Zrób eksport w zakładce Portfolio.</p>']);
+  $('#ban').innerHTML=h}
+async function json(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),25e3);try{const r=await fetch(u,{...o,signal:c.signal});if(!r.ok)throw Error(`HTTP ${r.status} – ${u}`);const x=await r.text();try{return JSON.parse(x)}catch{throw Error(`Plik nie jest poprawnym JSON-em (${x.length} znaków) – ${u}`)}}catch(e){throw e.name==='AbortError'?Error(`Brak odpowiedzi przez 25 s – ${u}`):e instanceof TypeError?Error(`Brak połączenia – ${u}`):e}finally{clearTimeout(t)}}
+async function wczytaj(){
+  const j=await json(DANE+'rynek-v2.json',{cache:'no-cache'});
+  if(j.v!==2||!Array.isArray(j.skiny)||j.skiny.length<100||!(j.meta?.usd>1))throw Error(`Nieoczekiwany format danych: wersja ${j.v}, pozycji ${j.skiny?.length??0}, kurs ${j.meta?.usd}`);
+  if(M&&j.meta.t===M.t&&!j.meta.blad===!M.blad)return false;
+  D=j.skiny.filter(x=>x.ask>0&&x.med?.[2]>0);M=j.meta;U=M.usd;ID=new Map();NZ=new Map();
+  for(const x of D){x.id=crc(x.n);x.N=nazwa(x.n);x.l=(x.n.replace(/[★™|()]/g,' ')+' '+x.N.z+' '+x.k).toLowerCase();x.d7=x.vol[1]?x.med[1]/x.med[2]-1:null;x.d30=x.med[2]/x.med[3]-1;x.wy=wyjscie(x);ID.set(x.id,x);NZ.set(x.n,x)}
+  $('#ilep b').textContent=D.filter(perla).length;
+  $('#stop').innerHTML=`Kurs NBP z ${esc(M.usdData||'?')}: 1 USD = ${nf(U,4)} zł. Pozycji: ${nf(D.length)}. Źródła: ${Object.entries(M.zrodla).map(([n,z])=>`${ZN[n]||esc(n)} <span class="${z.ok?'em':'co'}">${z.ok?'działa':'błąd'}</span>`).join(', ')}.`;
+  return true}
 
-function wykres(el,pts,o){ // pts:[{x,y,v,t}]
-  const W=Math.max(300,el.clientWidth),H=o.h||320,vh=o.vol?62:0,L=62,B=24,ph=H-B-vh-12,ys=pts.filter(p=>p.y!=null).map(p=>p.y);if(!ys.length)return;
-  let lo=Math.min(...ys),hi=Math.max(...ys);const d=(hi-lo)||hi*.1||1;lo=Math.max(0,lo-d*.08);hi+=d*.08;const st=[1,2,2.5,5,10].map(m=>m*10**Math.floor(Math.log10((hi-lo)/4))).find(s=>(hi-lo)/s<=5);
-  const x0=pts[0].x,x1=pts.at(-1).x,X=v=>L+(v-x0)/((x1-x0)||1)*(W-L-8),Y=v=>8+(hi-v)/(hi-lo)*ph,mv=Math.max(1,...pts.map(p=>p.v||0));let g='',p='',up=0;
-  for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)g+=`<line x1="${L}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end">${nf(t,st<1?2:st<10&&st%1?1:0)}</text>`;
-  const bw=Math.max(1,(W-L)/pts.length*.7);if(vh)for(const q of pts)if(q.v)g+=`<rect x="${(X(q.x)-bw/2).toFixed(1)}" y="${(H-B-q.v/mv*(vh-6)).toFixed(1)}" width="${bw.toFixed(1)}" height="${(q.v/mv*(vh-6)).toFixed(1)}" fill="var(--bar)"/>`;
-  for(const q of pts){if(q.y==null){up=0;continue}p+=`${up?'L':'M'}${X(q.x).toFixed(1)} ${Y(q.y).toFixed(1)}`;up=1}
-  let last=-99;for(const q of pts)if(q.l&&X(q.x)-last>54&&X(q.x)<W-20){g+=`<text x="${X(q.x)}" y="${H-5}" text-anchor="middle">${q.l}</text>`;last=X(q.x)}
-  el.innerHTML=`<svg class="ch" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(o.a)}">${g}<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><g class="k" visibility="hidden"><line y1="8" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle r="5.5" fill="var(--y)" stroke="var(--ink)" stroke-width="2"/></g></svg>`;
-  const S=$('svg',el),K=$('.k',S),ok=pts.filter(q=>q.y!=null),pokaz=i=>{const q=ok[i];K.setAttribute('visibility','visible');K.firstChild.setAttribute('x1',X(q.x));K.firstChild.setAttribute('x2',X(q.x));K.lastChild.setAttribute('cx',X(q.x));K.lastChild.setAttribute('cy',Y(q.y));o.r(q)};
-  S.onpointermove=S.onpointerdown=e=>{const b=S.getBoundingClientRect(),m=(e.clientX-b.left)*W/b.width;let j=0;ok.forEach((q,i)=>{if(Math.abs(X(q.x)-m)<Math.abs(X(ok[j].x)-m))j=i});pokaz(j)};S.onpointerleave=()=>{K.setAttribute('visibility','hidden');o.r(null)};o.r(null)}
-let zr=0;
-function historia(x,h,s,blad){
-  const el=$('#hist');let html='';
-  if(h)html+=`<div class="rng" id="rg">${[[12,'1 rok'],[36,'3 lata'],[60,'5 lat'],[0,'Całość']].map(([n,t])=>`<button data-rg="${n}" aria-pressed="${n===zr}">${t}</button>`).join('')}</div><p class="rd" id="rd"></p><div id="c1"></div><p class="s dim">Miesięczna mediana cen na Steam Market w zł po dzisiejszym kursie, słupki to liczba sprzedaży. Ostatni miesiąc to połowa czerwca 2026. Na Steamie ceny są zwykle wyższe niż na CSFloat.</p>
-  <div class="facts" style="margin:18px 0"><div><b class="${kl(x.z[0])}">${pc(x.z[0])}</b>przez rok do maja 2026</div><div><b class="${kl(x.z[1])}">${pc(x.z[1])}</b>przez 3 lata</div><div><b class="${kl(x.z[2])}">${pc(x.z[2])}</b>przez 5 lat</div></div>
-  <h3 style="margin:26px 0 8px">Gdybym kupił w innym momencie</h3><label class="s" for="kiedy">Miesiąc zakupu</label><input id="kiedy" type="range" min="0"><div id="kw2"></div>`;
-  else html+=`<div class="msg">${blad?'Nie udało się pobrać historii. Odśwież stronę.':'Dla tej pozycji nie mam wieloletniej historii. Zbiór obejmuje część skinów broni, bez noży, rękawic, skrzynek i naklejek.'}</div>`;
-  html+=`<h3 style="margin:26px 0 8px">Najniższa oferta na CSFloat, dzień po dniu</h3>${s.length>1?'<p class="rd" id="rd2"></p><div id="c2"></div>':`<p class="dim">Zbieram ją codziennie od ${new Date(D.od+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})}. Wykres pojawi się od drugiego dnia.</p>`}`;
-  el.innerHTML=html;
-  const rys=()=>{if(h&&$('#c1')){const[i0,p,v]=h;let P=p.map((y,i)=>({x:i0+i,y:y==null?null:y*U,v:v[i],t:mies(i0+i),l:(M0+i0+i)%12===0?String((M0+i0+i)/12):''}));if(zr)P=P.slice(-zr-1);if(zr===12)P.forEach(q=>q.l=mies(q.x).split(' ')[0].slice(0,3));wykres($('#c1'),P,{vol:1,a:'Cena i liczba sprzedaży na Steam',r:q=>$('#rd').textContent=q?`${q.t}: ${nf(q.y,q.y<100?2:0)} zł${q.v?`, sprzedaż ${nf(q.v)}`:''}`:'Dotknij wykresu, żeby odczytać miesiąc'})}
-    if(s.length>1&&$('#c2'))wykres($('#c2'),s.map(e=>({x:Date.parse(e[0]),y:e[1]*U,t:e[0],q:e[2],l:e[0].slice(8)+'.'+e[0].slice(5,7)})),{h:220,a:'Najniższa oferta na CSFloat',r:q=>$('#rd2').textContent=q?`${q.t}: ${nf(q.y,2)} zł, ofert ${nf(q.q)}`:'Dotknij wykresu, żeby odczytać dzień'})};
-  rys();historia.rys=rys;
-  if(h){const[i0,p]=h,K=$('#kiedy'),n=p.length-1;K.max=Math.max(0,n-1);K.value=Math.max(0,n-37);const f=()=>{let i=+K.value;while(i<n&&p[i]==null)i++;const wy=m=>{const q=p[i+m];return i+m<=n&&q!=null?q/p[i]*(1-fee/100)-1:null};K.setAttribute('aria-valuetext',mies(i0+i));
-    $('#kw2').innerHTML=`<p style="margin:6px 0 12px"><b>${mies(i0+i)}</b>, cena ${zl(p[i])}. Po odjęciu ${nf(fee,fee%1?1:0)}% opłat:</p><div class="facts">${[[6,'po pół roku'],[12,'po roku'],[36,'po 3 latach'],[n-i,'do czerwca 2026']].map(([m,t])=>{const r=wy(m);return`<div><b class="${kl(r)}">${r==null?'–':pc(r)}</b>${t}</div>`}).join('')}</div>`};K.oninput=f;f()}}
+/* ---------- Radar ---------- */
+const TRY={perly:['Perełki','Score od 95, co najmniej 8% poniżej typowej ceny, minimum 10 sprzedaży w tydzień i najwyżej 12% straty przy natychmiastowej odsprzedaży.'],tanie:['Poniżej typowej','Najtańsza oferta co najmniej 8% poniżej typowej. To sygnał z dziś, nie da się go sprawdzić wstecz.'],bid:['Najmniejsze ryzyko wyjścia','Pozycje, na których natychmiastowa sprzedaż do zlecenia kupna kosztuje najmniej.'],wszystko:['Wszystkie','Każda pozycja z regularną sprzedażą.']};
+const KOL=[['l im','',''],['l','Skin','n'],['','Ask','ask','Najtańsza oferta na CSFloat'],['','Bid','bid','Najwyższe zlecenie kupna na Market.CSGO, przed opłatami'],['h1','Od ręki','wy','Wynik, gdy kupisz po Ask i od razu sprzedasz do Bida po opłatach Market.CSGO'],['h2','Mediana 7d','m7','Mediana sprzedaży na Skinporcie z 7 dni'],['','7d','d7','Mediana z 7 dni wobec mediany z 30 dni'],['h2','30d','d30','Mediana z 30 dni wobec mediany z 90 dni'],['h1','Wykres','','Linia ciągła: własna historia 30 dni. Przerywana: przybliżenie z median 90, 30, 7 i 1 dnia'],['','Sprzedaż 24h / 7d','v7','Liczba sprzedaży na Skinporcie'],['','Do typowej','disc','Najtańsza oferta wobec typowej najniższej ceny'],['','Score','score','Ocena 0–100'],['h2','','',''],['','','','']];
+const WAR={n:x=>x.N.a,ask:x=>x.ask,bid:x=>x.bid,wy:x=>x.wy,m7:x=>x.vol[1]?x.med[1]:null,d7:x=>x.d7,d30:x=>x.d30,v7:x=>x.vol[1],disc:x=>x.disc,score:x=>x.score};
+function wybierz(){
+  const sl=q.toLowerCase().split(/\s+/).filter(Boolean),f=WAR[F.s]||WAR.score;
+  LISTA=D.filter(x=>sl.length?sl.every(w=>x.l.includes(w)):(F.m==='perly'?perla(x):F.m==='tanie'?x.disc>=.08:F.m==='bid'?x.wy!=null&&x.vol[1]>=5:true)&&x.ask*U<=F.max&&(!F.k||x.k===F.k)&&x.vol[1]>=F.v&&(!F.ryz||!ryzyko(x)));
+  LISTA.sort((a,b)=>{const p=f(a),r=f(b);if(p==null||r==null)return(p==null)-(r==null);return(typeof p==='string'?p.localeCompare(r,'pl'):p-r)*F.d||(b.score||0)-(a.score||0)})}
+const wiersz=x=>`<tr data-id="${x.id}"${otw===x.id?' class="on"':''}><td class="l im">${obr(x,96)}</td><td class="l nz"><a href="#s-${x.id}">${esc(x.N.a)}</a><br>${odzn(x)}<span class="s dim">${esc(x.k)}</span></td><td class="m ma big">${cena(x.ask)}</td><td class="n dim">${cena(x.bid)}</td><td class="h1 n ${kl(x.wy)}">${pc(x.wy)}</td><td class="h2 n">${x.vol[1]?cena(x.med[1]):'–'}</td><td class="n ${kl(x.d7)}">${pc(x.d7)}</td><td class="h2 n ${kl(x.d30)}">${pc(x.d30)}</td><td class="h1">${iskra(x)}</td><td class="n">${x.vol[0]} / ${x.vol[1]}</td><td class="n ${kl(x.disc)}">${pc(-x.disc)}</td><td class="m ms"><span class="sc"><b>${x.score||'–'}</b><span class="tor"><i style="width:${x.score||0}%;background:${barwa(x.score)}"></i></span></span></td><td class="h2"><span class="fl">${ikony(x)}</span></td><td class="m mg">${gwiazda(x)}</td><td class="mm dim">Bid ${cena(x.bid)} <span class="${kl(x.d7)}">7d ${pc(x.d7)}</span> ${x.vol[1]}/tydz. <span class="fl">${ikony(x)}</span></td></tr>`;
+function tabela(){
+  wybierz();const t=$('#rad');if(!t)return;
+  $('#ilew').textContent=q?`${poz(LISTA.length)} w całej bazie, filtry pominięte`:poz(LISTA.length);
+  $('thead',t).innerHTML='<tr>'+KOL.map(([c,l,k,o])=>`<th class="${c}" scope="col"${F.s===k&&k?` aria-sort="${F.d<0?'descending':'ascending'}"`:''} title="${esc(o)}">${k?`<button data-sort="${k}">${l}${F.s===k?(F.d<0?' ↓':' ↑'):''}</button>`:`<span>${l}</span>`}</th>`).join('')+'</tr>';
+  $('tbody',t).innerHTML=LISTA.slice(0,ILE).map(wiersz).join('');$('#pusto').hidden=!!LISTA.length;t.hidden=!LISTA.length;$('#dalej').hidden=LISTA.length<=ILE;
+  zap('perelki.radar',F)}
+const obs=new IntersectionObserver(e=>{if(e[0].isIntersecting&&LISTA.length>ILE){const od=ILE;ILE+=80;$('#rad tbody').insertAdjacentHTML('beforeend',LISTA.slice(od,ILE).map(wiersz).join(''));$('#dalej').hidden=LISTA.length<=ILE}},{rootMargin:'600px'});
+function radar(){
+  const Kt=[...new Set(D.map(x=>x.k))].sort((a,b)=>a.localeCompare(b,'pl')),CE=[25,50,100,200,500,1000,2000,5000,1e9];
+  V.innerHTML=`<h1 hidden>Radar okazji</h1><div class="pas"><div class="seg" role="group" aria-label="Widok" style="flex-wrap:wrap">${Object.entries(TRY).map(([k,[l]])=>`<button data-try="${k}" aria-pressed="${F.m===k}">${l}</button>`).join('')}</div>
+  <label class="p">Cena do<select id="fm">${CE.map(c=>`<option value="${c}" ${c===F.max?'selected':''}>${c===1e9?'bez limitu':cenaL(c)}</option>`).join('')}</select></label><label class="p">Rodzaj<select id="fk"><option value="">Wszystkie</option>${Kt.map(k=>`<option ${k===F.k?'selected':''}>${esc(k)}</option>`).join('')}</select></label><label class="p">Sprzedaż w 7 dni<select id="fv">${[0,5,10,25,50,100].map(v=>`<option value="${v}" ${v===F.v?'selected':''}>${v?'od '+v:'dowolna'}</option>`).join('')}</select></label><label class="c"><input type="checkbox" id="fr" ${F.ryz?'checked':''}>Ukryj pump i małą płynność</label></div>
+  <div class="opis"><p id="opist">${TRY[F.m][1]}</p><p id="ilew" role="status"></p></div>
+  <div class="card"><table id="rad"><thead></thead><tbody></tbody></table><div class="pusto" id="pusto" hidden><p>Nic nie pasuje do filtrów. Podnieś limit ceny, zmniejsz wymaganą sprzedaż albo wybierz „Wszystkie”.</p><button id="reset">Wyczyść filtry</button></div></div><div id="dalej" style="height:40px"></div>`;
+  tabela();obs.disconnect();obs.observe($('#dalej'))}
+const cenaL=c=>wal==='PLN'?nf(c)+' zł':'$'+nf(Math.round(c/U));
 
-/* ---------- Test ---------- */
-let TH=12;
-async function test(){
-  const t=await wez('test.json').catch(()=>null);if(!t){V.innerHTML='<div class="wrap"><div class="msg">Nie udało się pobrać testu. Odśwież stronę.</div></div>';return}if(location.hash!=='#test')return;
-  const h=t.h[TH],S=[['ocena','10% z najwyższą oceną','var(--y)'],['rynek','Cały rynek','var(--ink)'],['dolek','10% najmocniej przecenionych','var(--bar)']],m=Math.max(...S.flatMap(([k])=>h[k].map(Math.abs))),pr=x=>(x>0?'+':'')+nf(x,1).replace('-','−')+'%';
-  const slupek=(v,c)=>`<div class="br"><div><i style="background:${c};${v>=0?`left:50%;width:${v/m*50}%`:`right:50%;width:${-v/m*50}%`};outline:1px solid var(--ink)"></i></div><span class="r">${pr(v)}</span></div>`,gorzej=h.lata.filter((_,i)=>h.ocena[i]<h.rynek[i]),dm=Math.max(...h.decyle.map(Math.abs)),okr={6:'pół roku',12:'rok',24:'2 lata'}[TH];
-  V.innerHTML=`<div class="hero"><div class="wrap" style="display:block"><h1>Najwyżej oceniane skiny dawały ${pr(h.sr.ocena)} po ${okr==='rok'?'roku':okr==='pół roku'?'pół roku':'2 latach'}. Cały rynek ${pr(h.sr.rynek)}.</h1><p>Średnia z typowych wyników po odjęciu 4,5% opłat. ${h.plusall}% wybranych skinów kończyło na plusie, na całym rynku ${h.plusrynek}%.</p></div></div>
-  <div class="wrap"><section class="sec"><div class="rng">${[[6,'Trzymam pół roku'],[12,'Trzymam rok'],[24,'Trzymam 2 lata']].map(([n,l])=>`<button data-th="${n}" aria-pressed="${n===TH}">${l}</button>`).join('')}</div><div class="two"><div><h2>Rok po roku</h2><p class="dim">Typowy (medianowy) wynik zakupów z danego roku. Ocena wypadła gorzej od rynku w latach: ${gorzej.join(', ')||'żadnym'}.</p><div class="key">${S.map(([,l,c])=>`<span><i style="background:${c};outline:1px solid var(--ink)"></i>${l}</span>`).join('')}</div>${h.lata.map((y,i)=>`<div class="yr"><b>${y}</b><div>${S.map(([k,,c])=>slupek(h[k][i],c)).join('')}</div></div>`).join('')}</div>
-  <div><h2>Im wyższa ocena, tym lepszy wynik</h2><p class="dim">Wszystkie skiny podzielone na 10 grup według oceny.</p>${h.decyle.map((v,i)=>`<div class="yr" style="grid-template-columns:74px minmax(0,1fr)"><span>${i*10+1}–${i*10+10}</span><div class="br"><div><i style="background:${i>7?'var(--y)':'var(--bar)'};${v>=0?`left:40%;width:${v/dm*60}%`:`right:60%;width:${-v/dm*40}%`}"></i></div><span class="r">${pr(v)}</span></div></div>`).reverse().join('')}
-  <h2 style="margin-top:34px">Co z tego wynika</h2><p><b>Dołki to pułapka.</b> Skiny po największych spadkach dawały ${pr(h.sr.dolek)}, czyli gorzej niż przypadkowy wybór.</p><p><b>Nagły ruch to zły znak.</b> Skiny, w których sprzedaż skoczyła najmocniej, dawały ${pr(h.sr.skok)}. Często są to świeże premiery, które potem tanieją.</p><p><b>Przewaga nie jest gwarancją.</b> ${100-h.plusall}% wybranych skinów i tak przyniosło stratę.</p></div></div></section>
-  <section class="sec"><h2>Jak liczyłem</h2><p>${nf(t.n)} miesięcznych pomiarów dla ${nf(t.skiny)} skinów broni ze Steam Market, od 2015 do maja 2026. Tylko ceny od 5 dolarów i co najmniej 30 sprzedaży miesięcznie.</p><p>Sygnały wybrałem, patrząc na te same dane, na których je tu pokazuję. Działały jednak osobno w latach 2015–2020 i 2021–2025. Na przyszłych danych przewaga będzie najpewniej mniejsza.</p><p>Test używa cen ze Steama i sprzedaży z 3 i 12 miesięcy. Bieżąca ocena musi korzystać ze sprzedaży na Skinporcie z 30 i 90 dni, więc jest przybliżeniem tej z testu.</p></section></div>`}
+/* ---------- Karta skina ---------- */
+const pam={};const plik=u=>pam[u]||=json(u).catch(e=>{delete pam[u];throw e});
+let zak=ls('perelki.zakres','90'),typ='linia',HIS=null;
+async function karta(id,fok){
+  const x=ID.get(id);otw=id;$$('#rad tr.on').forEach(t=>t.classList.remove('on'));$(`#rad tr[data-id="${id}"]`)?.classList.add('on');
+  if(!fok||DR.hidden)skadFocus=skadFocus||document.activeElement;DR.hidden=false;$('#cien').hidden=false;document.body.classList.add('stop');DR.scrollTop=0;HIS=null;
+  if(!x){DR.innerHTML='<div class="dh"><h2 id="dt">Brak pozycji</h2><button data-zam aria-label="Zamknij">✕</button></div><div class="db"><p>Tego skina nie ma w bieżących danych. Mógł mieć za mało sprzedaży w ostatnich 90 dniach.</p></div>';DR.focus();return}
+  const e=encodeURIComponent(x.n),i=LISTA.indexOf(x),sp=x.bid?x.bid/x.ask-1:null;
+  DR.innerHTML=`<div class="dh" style="--rz:${kol(x)}"><h2 id="dt">${esc(x.N.a)}</h2><button data-krok="-1" aria-label="Poprzedni na liście" ${i>0?'':'disabled'}>↑</button><button data-krok="1" aria-label="Następny na liście" ${i>=0&&i<LISTA.length-1?'':'disabled'}>↓</button>${gwiazda(x)}<button data-zam aria-label="Zamknij kartę">✕</button></div>
+  <div class="db"><div class="gl">${obr(x,360)}<div>${odzn(x)}<span class="dim">${esc([x.N.pz,x.k].filter(Boolean).join(', '))}</span><div class="sc" style="grid-template-columns:auto 1fr;gap:12px;margin-top:8px"><b style="font-size:36px;color:${barwa(x.score)}">${x.score||'–'}</b><span><span class="s dim">${x.score?`Score: wyżej niż ${x.score}% pozycji`:'Za mało sprzedaży na ocenę'}</span>${x.score?`<span class="tor" style="display:block;margin-top:4px"><i style="width:${x.score}%;background:${barwa(x.score)}"></i></span>`:''}</span></div></div></div>
+  <div class="ln"><a class="btn g" href="https://csfloat.com/search?market_hash_name=${e}&sort_by=lowest_price" target="_blank" rel="noopener">CSFloat</a><a class="btn" href="https://steamcommunity.com/market/listings/730/${e}" target="_blank" rel="noopener">Steam Market</a><a class="btn" href="${/^https:\/\/skinport\.com\//.test(x.su)?esc(x.su):'https://skinport.com'}" target="_blank" rel="noopener">Skinport</a></div>
+  <div class="card ceny"><div><span>Ask, CSFloat</span><b>${cena(x.ask)}</b><span>${poz(x.q).replace(/pozycj.*/,'ofert')}</span></div><div><span>Bid, Market.CSGO</span><b>${cena(x.bid)}</b><span>${sp==null?'brak zleceń':`${pc(sp)} do Ask`}</span></div><div><span>Mediana 24h</span><b>${x.vol[0]?cena(x.med[0]):'–'}</b><span>${x.vol[0]} sprzedaży</span></div><div><span>Mediana 7d</span><b>${x.vol[1]?cena(x.med[1]):'–'}</b><span>${x.vol[1]} sprzedaży</span></div></div>
+  <ul class="ost">${x.fl.map(f=>`<li>${ikona(f)}<span><b class="${OST[f][0]==='dim'?'':OST[f][0]}">${OST[f][1]}.</b> ${esc(OST[f][2](x))}</span></li>`).join('')}</ul>
+  ${x.sub?`<section class="card"><h3>Z czego wynika score</h3><div class="sub">${x.sub.map((s,j)=>`<span>${SUBN[j]}</span><span class="tor"><i style="width:${s}%;background:${barwa(s)}"></i></span><b>${s}</b>`).join('')}</div><p class="s dim" style="margin:10px 0 0">Każdy pasek to miejsce wśród ocenianych pozycji. Mediana 30 dni jest ${pc(x.d30)} wobec 90 dni, oferta ${x.disc>=0?pc(x.disc,0)+' poniżej':pc(-x.disc,0)+' powyżej'} typowej (${cena(x.typ)}).</p></section>`:''}
+  <section class="card"><div class="wn"><div class="seg" role="group" aria-label="Zakres">${[['7','7D'],['30','30D'],['90','90D'],['365','1R'],['0','ALL']].map(([k,l])=>`<button data-zak="${k}" aria-pressed="${k===zak}">${l}</button>`).join('')}</div><div class="seg" role="group" aria-label="Typ wykresu"><button data-typ="linia" aria-pressed="true">Linia</button><button data-typ="swiece" aria-pressed="false" disabled title="Świece pojawią się po 5 dniach zbierania cen">Świece</button></div></div><p class="rd" id="rd" aria-live="off"></p><div id="wyk" style="min-height:270px"><p class="dim">Pobieram historię…</p></div><div class="lg" id="leg"></div></section>
+  <section class="card"><h3>Gdybym kupił dziś</h3><div class="kal"><label>Kwota, ${wal==='PLN'?'zł':'$'}<input id="kk" inputmode="decimal"></label><label>Sztuk<input id="ks" inputmode="numeric" value="1"></label><label>Cena za sztukę<input id="kc" inputmode="decimal" value="${(x.ask*K()).toFixed(2).replace('.',',')}"></label></div><p class="lab" style="margin:12px 0 4px">Gdzie sprzedam</p><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(RYNKI).map(([k,r])=>`<button data-plat="${k}" aria-pressed="${k===plat}">${r.n}</button>`).join('')}</div><p class="s dim" id="plo" style="margin:6px 0 0"></p><div class="wyn" id="kw"></div><div class="rk" style="margin-top:12px"><button data-kup="${x.id}">Dodaj do portfolio</button><span id="ki" role="status"></span></div></section>
+  <section class="card"><h3>Sprzedaż na Skinporcie</h3><table class="t2"><tr><th>Okres</th><th>Sztuk</th><th>Na dzień</th><th>Mediana</th></tr>${[['24 godziny',0,1],['7 dni',1,7],['30 dni',2,30],['90 dni',3,90]].map(([t,j,d])=>`<tr><td>${t}</td><td class="n">${nf(x.vol[j])}</td><td class="n">${nf(x.vol[j]/d,1)}</td><td class="n">${x.vol[j]?cena(x.med[j]):'–'}</td></tr>`).join('')}</table><p class="s dim" style="margin:10px 0 0">Zakres cen z 90 dni: ${cena(x.lo)} – ${cena(x.hi)}.${x.sm?` Najtańsza oferta na Skinporcie: ${cena(x.sm)}.`:''}</p></section></div>`;
+  $('#kk').value=(x.ask*K()).toFixed(2).replace('.',',');licz();if(!fok)DR.focus({preventScroll:true});
+  const nr=crc(x.n)%64,b=[];const[h,s]=await Promise.all([ma(x,'luka')?plik(`h/${nr}.json`).catch(e=>{b.push(e.message);return null}):null,plik(DANE+`s/${nr}.json`).catch(e=>{b.push(e.message);return null})]);
+  if(otw!==id)return;HIS={x,h:h?.[x.n]||null,s:s?.[x.n]||[],b};typ='linia';const sw=$('[data-typ=swiece]');if(sw)sw.disabled=HIS.s.filter(e=>e.length>8).length<5;licz();rysuj()}
+function zamknij(){if(DR.hidden)return;DR.hidden=true;$('#cien').hidden=true;document.body.classList.remove('stop');otw=null;$$('#rad tr.on').forEach(t=>t.classList.remove('on'));const f=skadFocus;skadFocus=null;if(f?.isConnected)f.focus({preventScroll:true})}
 
-/* ---------- Moje ---------- */
-function moje(){
-  const N=new Map(D.w.map(x=>[x.n,x])),g=Object.keys(gw),K=kup.map((k,i)=>({...k,i,x:N.get(k.n)})),kw=K.filter(k=>k.x),wl=kw.reduce((s,k)=>s+k.c*k.s,0),te=kw.reduce((s,k)=>s+k.x.cf*U*(1-fee/100)*k.s,0);
-  V.innerHTML=`<div class="wrap"><section class="sec"><h1>Moje skiny</h1><p class="dim" style="margin-top:10px">Zapisane tylko w tej przeglądarce. Nikt inny ich nie widzi.</p>${K.length?`<div class="facts" style="margin:18px 0"><div><b>${nf(wl)} zł</b>wydane</div><div><b>${nf(te)} zł</b>dziś po opłatach ${nf(fee,fee%1?1:0)}%</div><div><b class="${kl(wl?te/wl-1:0)}">${(te-wl>0?'+':'')+nf(te-wl).replace('-','−')} zł</b>wynik (${pc(wl?te/wl-1:0)})</div></div>${kw.length<K.length?`<p class="s dim">Suma nie obejmuje pozycji bez aktualnej ceny (${K.length-kw.length}).</p>`:''}<div style="overflow-x:auto"><table><tr><th>Zakup</th><th>Sztuk</th><th>Kupione po</th><th>Dziś</th><th>Wynik</th><th></th></tr>${K.map(k=>{const r=k.x&&k.c?k.x.cf*U*(1-fee/100)/k.c-1:null;return`<tr><td>${k.x?`<a href="#s-${k.x.id}">${esc(k.n)}</a>`:esc(k.n)}</td><td>${k.s}</td><td>${nf(k.c,2)} zł</td><td>${k.x?zl(k.x.cf):'brak'}</td><td class="${kl(r)}">${pc(r)}</td><td><button data-us="${k.i}" aria-label="Usuń zakup ${esc(k.n)}">×</button></td></tr>`}).join('')}</table></div>`:'<div class="msg">Nie masz jeszcze zapisanych zakupów. Otwórz dowolny skin i w sekcji „Policz zakup” wybierz „Zapisz jako mój zakup”.</div>'}</section>
-  <section class="sec"><h2>Obserwowane</h2>${g.length?`<p class="dim">Wpisz cenę, przy której chcesz kupić. Podświetlę skin, gdy najtańsza oferta spadnie do tego poziomu.</p><div style="overflow-x:auto"><table><tr><th>Skin</th><th>Ocena</th><th>CSFloat</th><th>Chcę kupić za, zł</th><th></th></tr>${g.map((n,i)=>{const x=N.get(n),ok=x&&gw[n]>0&&x.cf*U<=gw[n];return`<tr${ok?' style="background:var(--y);color:var(--yk)"':''}><td>${x?`<a href="#s-${x.id}">${esc(n)}</a>`:esc(n)}${ok?'<br><b>Cena osiągnięta</b>':''}</td><td>${x?.p||'–'}</td><td>${x?zl(x.cf):'brak'}</td><td><input data-cel="${i}" inputmode="decimal" aria-label="Cena docelowa ${esc(n)}" style="width:110px;color:var(--ink)" value="${gw[n]?String(gw[n]).replace('.',','):''}"></td><td><button data-ug="${i}" aria-label="Usuń ${esc(n)}">×</button></td></tr>`}).join('')}</table></div>`:'<div class="msg">Kliknij gwiazdkę przy skinie na liście okazji, żeby tu trafił.</div>'}</section>
-  <section class="sec"><div class="acts"><button id="exp">Zapisz kopię do pliku</button><button id="imp">Wczytaj kopię</button><input type="file" id="plik" accept=".json" hidden><span id="mi" role="status" style="align-self:center"></span></div></section></div>`}
-function zasady(){V.innerHTML=`<div class="wrap"><section class="sec"><h1>Jak to działa</h1></section><div class="two"><section class="sec"><h2>Skąd biorę liczby</h2><p><b>Co godzinę</b> pobieram najniższe oferty z CSFloat oraz statystyki prawdziwych sprzedaży ze Skinportu. Pokazuję pozycje, które mają co najmniej 12 sprzedaży w 90 dni i kosztują minimum pół dolara.</p><p><b>Historia od 2013 roku</b> pochodzi ze Steam Market i kończy się w połowie czerwca 2026. Od ${esc(D.od)} zapisuję własną, codzienną historię cen z CSFloat.</p><h2 style="margin-top:28px">Co znaczy ocena</h2><p>To miejsce skina w stawce: 90 oznacza, że wypada lepiej niż 90% ocenianych. Składa się z siły ceny wobec ostatnich miesięcy, zmiany przez rok i spadku liczby sprzedaży, który liczy się podwójnie.</p></section><section class="sec"><h2>Co znaczy „do typowej”</h2><p>Sprawdzam, ile zwykle wynosi najtańsza oferta na CSFloat wobec sprzedaży na Skinporcie, osobno dla rodzaju skina i przedziału ceny. Minus oznacza, że dzisiejsza oferta jest tańsza.</p><h2 style="margin-top:28px">Czego strona nie wie</h2><p><b>Float, wzór i naklejki.</b> Najtańsza sztuka często ma najgorszy float w swojej kategorii. Zawsze otwórz ofertę przed zakupem.</p><p><b>Aktualizacje Valve.</b> Zmiana kontraktów wymiany albo dropu skrzynek potrafi w jeden dzień wywrócić ceny.</p><p><b>Czy uda Ci się szybko sprzedać.</b> Liczba sprzedaży ze Skinportu mówi tylko o jednym rynku.</p><p><b>Dopplery i inne wersje.</b> Pomijam statystyki pojedynczych faz, bo CSFloat podaje jedną cenę dla wszystkich.</p><p><b>Lipiec–wrzesień 2026.</b> Dla tych miesięcy nie mam cen. Przyjmuję równą linię między czerwcem a ostatnimi 90 dniami, więc ocena świeżych skoków i spadków jest przybliżona.</p></section></div></div>`}
+/* ---------- Kalkulator ---------- */
+function licz(z){
+  const x=ID.get(otw);if(!x||!$('#kc'))return;const c=li($('#kc').value)/K(),f=RYNKI[plat].f;let n=Math.max(0,Math.floor(li($('#ks').value)));
+  if(z==='kk'){n=c?Math.floor(li($('#kk').value)/K()/c+1e-9):0;$('#ks').value=n}else $('#kk').value=(n*c*K()).toFixed(2).replace('.',',');
+  const koszt=n*c,zero=c/f,ath=HIS?.x===x&&HIS.h?Math.max(...HIS.h[1].filter(y=>y!=null)):null,w=(l,p,ff,o)=>{const r=p*ff*n-koszt;return`<span>${l}${o?`<br><span class="s dim">${o}</span>`:''}</span><span class="n">${cena(p)}</span><span class="n ${kl(r,0)}">${cena(r,1)}<br><span class="s">${pc(koszt?r/koszt:null)}</span></span>`};
+  $('#plo').textContent=`Opłaty: ${RYNKI[plat].o}.`;
+  $('#kw').innerHTML=n?`<span><b>Wychodzisz na zero przy cenie</b><br><span class="s dim">cena sprzedaży jednej sztuki, wydajesz ${cena(koszt)}</span></span><span class="n am">${cena(zero)}</span><span class="n am">${pc(c?zero/c-1:null,1,1)}</span>${x.bid?w('Sprzedaż od ręki do Bida',x.bid,BIDF,'Market.CSGO, z jego opłatami'):''}${w('Powrót do mediany 90 dni',x.med[3]*x.rt,f,'przeliczone na najniższą ofertę')}${ath?w('Powrót do ATH na Steamie',ath,RYNKI.st.f,'najwyższa mediana miesięczna, pieniądze w portfelu Steam'):''}`:'<span>Za tę kwotę nie kupisz ani jednej sztuki.</span><span></span><span></span>'}
 
-function trasa(){const h=location.hash.slice(1)||'okazje';document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(h.startsWith('s-'))skin(h.slice(2));else({test,moje,zasady}[h]||okazje)();scrollTo(0,h==='okazje'?trasa.y||0:0)}
-addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;const d=a.dataset;
-  if(!location.hash||location.hash==='#okazje')trasa.y=scrollY;
-  if(d.go)location.hash=d.go;
-  else if(d.m){F.m=d.m;F.n=40;F.s={tanio:'o',wszystko:'v'}[d.m]||'p';$('#fs').value=F.s;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===a));$('#hint').textContent=TRYB[d.m][1];lista()}
-  else if(d.g||d.obs){const x=ID.get(+(d.g||d.obs));if(gw[x.n]!==undefined)delete gw[x.n];else gw[x.n]=0;zap('perelki.gwiazdki',gw);if(d.g){a.classList.toggle('on');a.setAttribute('aria-label',gw[x.n]!==undefined?'Usuń z obserwowanych':'Obserwuj')}else a.textContent=gw[x.n]!==undefined?'Przestań obserwować':'Obserwuj'}
-  else if(a.id==='wiecej'){F.n+=40;lista()}
-  else if(d.rg!==undefined){zr=+d.rg;document.querySelectorAll('[data-rg]').forEach(b=>b.setAttribute('aria-pressed',b===a));historia.rys()}
-  else if(d.th){TH=+d.th;const y=scrollY;test().then(()=>scrollTo(0,y))}
-  else if(d.kup){const x=ID.get(+d.kup);kup.push({n:x.n,c:li($('#kc').value),s:Math.max(1,Math.round(li($('#ks').value))),d:new Date().toLocaleDateString('sv-SE')});zap('perelki.zakupy',kup);$('#ki').innerHTML='Zapisano. <a href="#moje">Zobacz moje skiny</a>'}
-  else if(d.us){kup.splice(+d.us,1);zap('perelki.zakupy',kup);moje()}
-  else if(d.ug){delete gw[Object.keys(gw)[+d.ug]];zap('perelki.gwiazdki',gw);moje()}
-  else if(a.id==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({gw,kup},null,1)],{type:'application/json'}));l.download='perelki-kopia.json';l.click()}
+/* ---------- Wykres ---------- */
+const DZ=864e5,KON=Date.UTC(2026,5,15),dt=(t,o)=>new Date(t).toLocaleDateString('pl-PL',o||{day:'numeric',month:'short',year:'numeric'});
+function rysuj(){
+  const el=$('#wyk');if(!el||!HIS)return;const{x,h,s,b}=HIS,teraz=+new Date(M.t),k=K(),dni=+zak;
+  const steam=h?h[1].map((y,i)=>{const m=7+h[0]+i;return{t:Math.min(Date.UTC(2013,m,15),KON),y:y==null?null:y*k,v:h[2][i]==null?null:h[2][i]/30.4}}).filter(p=>p.y!=null):[];
+  const wl=s.map(e=>({t:Date.parse(e[0]+'T12:00Z'),y:e[1]*k,o:(e[8]??e[1])*k,hi:(e[9]??e[1])*k,lo:(e[10]??e[1])*k,b:e[5]?e[5]*k:null,v:e.length>7?e[7]:null,d:e[0]}));
+  const kr=[[90,30,3],[30,7,2],[7,1,1],[1,0,0]].map(([a,c,j])=>({a:teraz-a*DZ,b:teraz-c*DZ,y:x.vol[j]?x.med[j]*k:null,v:Math.max(0,x.vol[j]-(j?x.vol[j-1]:0))/(a-c),n:['24 godzin','7 dni','30 dni','90 dni'][j]})).filter(p=>p.y);
+  const t1=teraz+(dni&&dni<366?dni*.02:8)*DZ,t0=dni?teraz-dni*DZ:Math.min(steam[0]?.t??Infinity,teraz-90*DZ),dl=dni===0||dni===365,ST=dl?steam.filter(p=>p.t>=t0-31*DZ):[],WL=wl.filter(p=>p.t>=t0&&p.t<=t1),KR=kr.filter(p=>p.b>t0);
+  const W=Math.max(280,el.clientWidth),H=280,L=54,R=8,B=22,VH=52,PH=H-B-VH-14,X=t=>L+(Math.max(t,t0)-t0)/(t1-t0)*(W-L-R),ys=[...ST.map(p=>p.y),...WL.flatMap(p=>typ==='swiece'?[p.hi,p.lo]:[p.y,p.b??p.y]),...KR.map(p=>p.y)];
+  let lo=Math.min(...ys),hi=Math.max(...ys);const z=(hi-lo)||hi*.1;lo=Math.max(0,lo-z*.1);hi+=z*.1;const Y=v=>8+(hi-v)/(hi-lo)*PH,st=[1,2,2.5,5,10].map(m=>m*10**Math.floor(Math.log10((hi-lo)/4))).find(q=>(hi-lo)/q<=5)||hi,mv=Math.max(.1,...ST.map(p=>p.v||0),...KR.map(p=>p.v)),vh=v=>v/mv*(VH-6),yb=H-B;let g='';
+  for(let y=Math.ceil(lo/st)*st;y<=hi;y+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-7}" y="${Y(y)+4}" text-anchor="end">${nf(y,st<1?2:st%1?1:0)}</text>`;
+  if(dl&&ST.length){const a=X(KON),c=X(teraz-90*DZ);g+=`<defs><pattern id="ks0" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="7" stroke="#6b5521" stroke-width="2"/></pattern></defs><rect x="${a}" y="8" width="${Math.max(2,c-a)}" height="${yb-8}" fill="url(#ks0)" stroke="var(--am)" stroke-dasharray="4 4" stroke-opacity=".7"/>${c-a>66?`<text x="${(a+c)/2}" y="24" text-anchor="middle" style="fill:var(--am)">luka danych</text>`:''}`}
+  const bw=Math.max(1,(W-L-R)/((t1-t0)/(30.4*DZ))*.7);for(const p of ST)if(p.v)g+=`<rect x="${(X(p.t)-bw/2).toFixed(1)}" y="${(yb-vh(p.v)).toFixed(1)}" width="${bw.toFixed(1)}" height="${vh(p.v).toFixed(1)}" fill="#3a4a68"/>`;
+  for(const p of KR)g+=`<rect x="${X(p.a).toFixed(1)}" y="${(yb-vh(p.v)).toFixed(1)}" width="${Math.max(1.5,X(p.b)-X(p.a)-1).toFixed(1)}" height="${vh(p.v).toFixed(1)}" fill="#24604c"/>`;
+  const pth=a=>a.map((p,i)=>`${i?'L':'M'}${X(p.t).toFixed(1)} ${Y(p.y).toFixed(1)}`).join('');
+  if(ST.length)g+=`<path d="${pth(ST)}" fill="none" stroke="var(--bl)" stroke-width="1.8" stroke-linejoin="round"/>`;
+  for(const p of KR)g+=`<line x1="${X(p.a)}" x2="${Math.max(X(p.b),X(p.a)+3)}" y1="${Y(p.y)}" y2="${Y(p.y)}" stroke="var(--em)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if(typ==='swiece'){const cw=Math.min(12,Math.max(2,(W-L-R)/((t1-t0)/DZ)*.6));for(const p of WL){const u=p.y>=p.o;g+=`<g stroke="var(--${u?'em':'co'})" fill="var(--${u?'em':'co'})"><line x1="${X(p.t)}" x2="${X(p.t)}" y1="${Y(p.hi)}" y2="${Y(p.lo)}"/><rect x="${X(p.t)-cw/2}" y="${Y(Math.max(p.y,p.o))}" width="${cw}" height="${Math.max(1.5,Math.abs(Y(p.y)-Y(p.o)))}"/></g>`}}
+  else{const Bd=WL.filter(p=>p.b).map(p=>({t:p.t,y:p.b}));if(Bd.length>1)g+=`<path d="${pth(Bd)}" fill="none" stroke="var(--am)" stroke-width="1.6"/>`;if(WL.length>1)g+=`<path d="${pth(WL)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;const o=WL.at(-1);if(o)g+=`<circle cx="${X(o.t)}" cy="${Y(o.y)}" r="4" fill="var(--ink)"/>${o.b?`<circle cx="${X(o.t)}" cy="${Y(o.b)}" r="4" fill="var(--am)"/>`:''}`}
+  const nt=Math.max(2,Math.floor((W-L)/90));for(let i=0;i<=nt;i++){const t=t0+(t1-t0)*i/nt,xx=X(t);g+=`<text x="${xx}" y="${H-5}" text-anchor="${i?i===nt?'end':'middle':'start'}">${dt(t,dni===0?{year:'numeric'}:dni===365?{month:'short',year:'2-digit'}:{day:'numeric',month:'short'})}</text>`}
+  el.innerHTML=`<svg class="ch" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Wykres ceny i sprzedaży">${g}<line id="kur" y1="8" y2="${yb}" stroke="var(--dim)" stroke-dasharray="3 3" visibility="hidden"/></svg>`;
+  $('#leg').innerHTML=(ST.length?'<span><i style="background:var(--bl)"></i>Steam, mediana miesięczna</span>':'')+'<span><i style="background:repeating-linear-gradient(90deg,var(--em) 0 5px,transparent 5px 8px)"></i>Skinport, mediana okresu</span><span><i style="background:var(--ink)"></i>Ask</span><span><i style="background:var(--am)"></i>Bid</span>'+`<span class="dim">Słupki: sprzedaż na dzień.${ST.length?' Steam to inny rynek, zwykle droższy, więc nie porównuj poziomów wprost.':''}${wl.length<7?` Własną historię zbieram od ${dt(Date.parse(M.od+'T12:00Z'))}.`:''}${dl&&!h&&!b.length?' Starszej historii tej pozycji nie mam.':''}</span>`+(b.length?`<span class="co">Nie pobrano części historii: ${esc(b.join('; '))}</span>`:'');
+  const S=$('svg',el),rd=$('#rd'),opis='Najedź na wykres albo go dotknij, żeby odczytać wartości';rd.textContent=opis;
+  S.onpointermove=S.onpointerdown=e=>{const r=S.getBoundingClientRect(),t=t0+((e.clientX-r.left)*W/r.width-L)/(W-L-R)*(t1-t0);if(t<t0||t>t1)return;const c=$('#kur');c.setAttribute('visibility','visible');c.setAttribute('x1',X(t));c.setAttribute('x2',X(t));const w=WL.find(p=>Math.abs(p.t-t)<DZ*.6),kk=KR.find(p=>t>=p.a&&t<=p.b),c2=y=>cena(y/k);
+    if(w)rd.textContent=`${dt(w.t)}: Ask ${c2(w.y)}${w.b?`, Bid ${c2(w.b)}`:''}${w.v!=null?`, sprzedaż 24h: ${w.v}`:''}${typ==='swiece'?`, zakres ${c2(w.lo)}–${c2(w.hi)}`:''}`;
+    else if(kk)rd.textContent=`Mediana z ${kk.n}: ${c2(kk.y)}, ok. ${nf(kk.v,1)} sprzedaży dziennie w tym odcinku`;
+    else if(ST.length&&t<=KON+15*DZ){const p=ST.reduce((a,c)=>Math.abs(c.t-t)<Math.abs(a.t-t)?c:a);rd.textContent=`${dt(p.t,{month:'long',year:'numeric'})}, Steam: ${c2(p.y)}${p.v?`, ok. ${nf(p.v,1)} sprzedaży dziennie`:''}`}
+    else rd.textContent=dl&&ST.length?'Luka danych: z tego okresu nie mam cen':opis};
+  S.onpointerleave=()=>{$('#kur').setAttribute('visibility','hidden');rd.textContent=opis}}
+
+/* ---------- Portfolio ---------- */
+function portfolio(){
+  const f=RYNKI[plat].f,P=kup.map((k,i)=>({...k,i,x:NZ.get(k.n)})),z=P.filter(p=>p.x),wl=z.reduce((s,p)=>s+p.c*p.s,0)/U,te=z.reduce((s,p)=>s+p.x.ask*f*p.s,0),rk=z.reduce((s,p)=>s+(p.x.bid||0)*BIDF*p.s,0),G=Object.keys(gw),alert=n=>{const x=NZ.get(n);return x&&gw[n]>0&&x.ask*U<=gw[n]},al=G.filter(alert).length,w=te-wl;
+  V.innerHTML=`<h1 hidden>Portfolio i obserwowane</h1><div class="kpi"><div class="card"><span>Zainwestowano</span><b>${cena(wl)}</b><span>${poz(P.length)}${z.length<P.length?`, bez ceny: ${P.length-z.length} (poza sumą)`:''}</span></div><div class="card"><span>Wartość po opłatach</span><b>${cena(te)}</b><span>od ręki do Bida: ${cena(rk)}</span></div><div class="card"><span>Zysk / strata</span><b class="${kl(w,0)}">${cena(w,1)}</b><span class="${kl(w,0)}">${pc(wl?w/wl:null,1,1)}</span></div><div class="card"><span>Alerty cenowe</span><b class="${al?'em':''}">${al}</b><span>z ${G.length} obserwowanych</span></div></div>
+  <section class="card blok"><div class="wn"><h2>Zakupy</h2><div class="rk"><span class="s dim">Sprzedaż na</span><div class="seg" role="group">${Object.entries(RYNKI).map(([k,r])=>`<button data-plat="${k}" aria-pressed="${k===plat}">${r.n}</button>`).join('')}</div></div></div>${P.length?`<div class="prz"><table class="t2"><tr><th>Skin</th><th>Data</th><th>Sztuk</th><th>Kupno</th><th>Ask</th><th>Bid</th><th>Próg zera</th><th>Wynik</th><th></th></tr>${P.map(p=>{const r=p.x?(p.x.ask*f*U-p.c)*p.s/U:null;return`<tr><td>${p.x?`<a href="#s-${p.x.id}">${esc(p.n)}</a>`:`${esc(p.n)}<br><span class="s am">brak w bieżących danych</span>`}</td><td class="dim">${esc(p.d||'–')}</td><td class="n">${p.s}</td><td class="n">${cena(p.c/U)}</td><td class="n">${cena(p.x?.ask)}</td><td class="n">${cena(p.x?.bid)}</td><td class="n am">${cena(p.c/U/f)}</td><td class="n ${kl(r,0)}">${cena(r,1)}<br><span class="s">${pc(p.x&&p.c?p.x.ask*f*U/p.c-1:null)}</span></td><td><button data-us="${p.i}" aria-label="Usuń zakup ${esc(p.n)}">✕</button></td></tr>`}).join('')}</table></div><p class="s dim" style="margin:10px 0 0">Wartość liczę z najtańszej oferty (Ask) po opłatach wybranego rynku. Kupno zapisuję w złotych, więc w widoku USD przeliczam je po dzisiejszym kursie.</p>`:'<p class="dim">Nie masz jeszcze zakupów. Otwórz skin w Radarze i wybierz „Dodaj do portfolio”.</p>'}</section>
+  <section class="card blok"><h2>Obserwowane</h2>${G.length?`<p class="s dim">Wpisz cenę, przy której chcesz kupić. Alert zobaczysz tutaj, gdy Ask spadnie do tego poziomu.</p><div class="prz"><table class="t2"><tr><th>Skin</th><th>Score</th><th>Ask</th><th>Bid</th><th>7d</th><th>Chcę kupić za, zł</th><th></th></tr>${G.map((n,i)=>{const x=NZ.get(n);return`<tr${alert(n)?' class="cel"':''}><td>${x?`<a href="#s-${x.id}">${esc(n)}</a>`:esc(n)}${alert(n)?'<br><b class="s em">Cena osiągnięta</b>':''}</td><td class="n">${x?.score||'–'}</td><td class="n">${cena(x?.ask)}</td><td class="n">${cena(x?.bid)}</td><td class="n ${kl(x?.d7)}">${pc(x?.d7)}</td><td><input data-cel="${i}" inputmode="decimal" aria-label="Cena docelowa ${esc(n)}" value="${gw[n]?String(gw[n]).replace('.',','):''}"></td><td><button data-ug="${i}" aria-label="Przestań obserwować ${esc(n)}">✕</button></td></tr>`}).join('')}</table></div>`:'<p class="dim">Kliknij gwiazdkę przy skinie w Radarze, żeby go tu dodać.</p>'}</section>
+  <section class="card blok"><h2>Kopia zapasowa</h2><p class="dim">Zakupy i obserwowane są tylko w tej przeglądarce. Eksportuj je przed czyszczeniem danych albo zmianą telefonu.</p><div class="rk"><button id="exp">Eksportuj JSON</button><button id="imp">Importuj JSON</button><input type="file" id="plik" accept=".json,application/json" hidden><span id="mi" role="status"></span></div></section>`}
+
+/* ---------- Backtest ---------- */
+let OK='te';
+function backtest(){
+  if(!TE){V.innerHTML='<p style="padding:40px 0" class="dim">Pobieram wyniki testu…</p>';plik('test.json').then(j=>{TE=j;if(location.hash==='#backtest')backtest()}).catch(e=>{V.innerHTML=`<div class="baner r"><p><b>Nie udało się pobrać backtestu</b></p><p><code>${esc(e.message)}</code></p></div>`});return}
+  const S=[['ocena','Najwyższe 10% oceny','var(--em)'],['rynek','Cały rynek','var(--ink)'],['najgorsze','Najniższe 10% oceny','var(--am)'],['dolki','10% najmocniej przecenionych','var(--co)']],p1=x=>(x>0?'+':'')+nf(x,1)+'%',o=TE[OK],kr=k=>TE.te[k].krzywa.find(z=>z[0]==='2025-10')[1],mx=Math.max(...o.decyle.map(Math.abs)),neg=Math.max(0,...o.decyle.map(x=>-x)),zer=neg/(neg+Math.max(0,...o.decyle))*100||0,sk=100/(neg+Math.max(0,...o.decyle));
+  V.innerHTML=`<div style="padding:18px 0 14px"><h1>Na niewidzianych latach ocena ledwo wygrywa z rynkiem: ${p1(TE.te.ocena.med)} wobec ${p1(TE.te.rynek.med)}</h1><p class="dim" style="margin-top:8px">Wagi dobrałem tylko na danych do końca 2022. Potem sprawdziłem je na zakupach od stycznia 2023 do maja 2025, sprzedanych po roku. Każdy wynik jest po odjęciu 4,5% opłat.</p></div><div class="baner y"><p><b>Nie traktuj score jako dowodu na zysk</b></p><p>Do października 2025 portfel z najwyższą oceną był wart ${nf(kr('ocena'),2)}, a cały rynek ${nf(kr('rynek'),2)}, czyli ocena przegrywała. Wyszła na prowadzenie w jednym miesiącu, w listopadzie 2025, gdy ceny wielu skinów gwałtownie skoczyły.</p></div>
+  <div class="kpi"><div class="card"><span>Win rate, test</span><b class="em">${TE.te.ocena.win}%</b><span>cały rynek: ${TE.te.rynek.win}%</span></div><div class="card"><span>Typowy wynik po roku, test</span><b class="em">${p1(TE.te.ocena.med)}</b><span>cały rynek: ${p1(TE.te.rynek.med)}</span></div><div class="card"><span>Max drawdown portfela, test</span><b class="co">${p1(TE.te.ocena.mdd)}</b><span>cały rynek: ${p1(TE.te.rynek.mdd)}</span></div><div class="card"><span>Spadek typowej pozycji po drodze</span><b class="co">${p1(TE.te.ocena.poz)}</b><span>od szczytu do dołka w roku trzymania</span></div></div>
+  <section class="card blok"><div class="wn"><h2>Strategie</h2><div class="seg" role="group"><button data-ok="te" aria-pressed="${OK==='te'}">Test 2023–2026</button><button data-ok="tr" aria-pressed="${OK==='tr'}">Kalibracja 2015–2022</button></div></div><div class="prz"><table class="t2"><tr><th>Co kupowałem</th><th>Transakcji</th><th>Win rate</th><th>Typowy wynik</th><th>Średni wynik</th><th>Strata ponad 30%</th><th>Max drawdown</th></tr>${S.map(([k,l])=>`<tr><td>${l}</td><td class="n">${nf(o[k].n)}</td><td class="n">${o[k].win}%</td><td class="n ${kl(o[k].med)}">${p1(o[k].med)}</td><td class="n ${kl(o[k].sr)}">${p1(o[k].sr)}</td><td class="n">${o[k].zla}%</td><td class="n co">${p1(o[k].mdd)}</td></tr>`).join('')}</table></div><p class="s dim" style="margin:10px 0 0">Średnią mocno zawyża kilka skinów, które wzrosły wielokrotnie w latach 2025–2026. Typowy wynik (mediana) lepiej mówi, czego się spodziewać.</p></section>
+  <div class="dwa"><section class="card blok"><h2>Wartość portfela</h2><p class="s dim">Start = 1. Co miesiąc równa transza, każda trzymana rok. Skala logarytmiczna.</p><div class="lg">${S.map(([,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div><div id="kap"></div></section>
+  <section class="card blok"><h2>Wynik według oceny</h2><p class="s dim">Typowy wynik po roku w dziesięciu grupach od najsłabszej do najlepszej oceny.</p>${o.decyle.map((v,i)=>`<div class="sl"><span>${i*10+1}–${i*10+10}</span><div><i style="background:${i===9?'var(--em)':'#3a4a68'};${v>=0?`left:${zer}%;width:${v*sk}%`:`left:${zer+v*sk}%;width:${-v*sk}%`}"></i></div><b class="${kl(v)}">${p1(v)}</b></div>`).reverse().join('')}</section></div>
+  <div class="dwa"><section class="card blok"><h2>Rok po roku</h2><div class="prz"><table class="t2"><tr><th>Rok zakupu</th><th>Najwyższa ocena</th><th>Rynek</th><th>Różnica</th></tr>${TE.lata.map(([y,a,r])=>`<tr><td>${y} <span class="s dim">${y<2022?'kalibracja':y===2022?'przerwa':'test'}</span></td><td class="n ${kl(a)}">${p1(a)}</td><td class="n ${kl(r)}">${p1(r)}</td><td class="n ${kl(a-r)}">${nf(a-r,1)}</td></tr>`).join('')}</table></div><p class="s dim" style="margin:10px 0 0">Zakupy z 2022 pomijam po obu stronach, bo ich sprzedaż wypada już w okresie testu.</p></section>
+  <section class="card blok"><h2>Co z tego wynika</h2><p><b>Score pomaga odsiewać, ale nie zarabia sam.</b> W teście ${100-TE.te.ocena.win}% najlepiej ocenianych zakupów i tak przyniosło stratę, a rosnący rynek dał większość zarobku.</p><p><b>Anty-pump działa.</b> Skok ceny o ponad 40% w miesiąc przy małym wolumenie kończył się typowo wynikiem ${p1(TE.pump_te)} po roku. Pozostałe mało płynne skiny: ${p1(TE.maly_te)}.</p><p><b>Łapanie dołków wypadało najgorzej.</b> Typowy wynik w teście: ${p1(TE.te.dolki.med)}.</p><h2 style="margin:18px 0 6px">Ograniczenia</h2><p>Dyskonta nie da się sprawdzić wstecz, bo nie mam historii ofert. Ma w score stałe 25%, a test obejmuje pozostałe trzy składniki.</p><p>Test używa miesięcznych danych ze Steama i skinów broni od 5 dolarów. Ocena na żywo liczy to samo na sprzedaży ze Skinportu, także dla noży i naklejek, których test nie obejmował.</p><p>Poprzednia wersja oceny, oparta na 12 miesiącach, nie przeszła tego testu (przewaga ok. 1 pkt), dlatego ją zastąpiłem. Okres testowy obejrzałem więc dwa razy, co może lekko zawyżać wynik.</p></section></div>`;
+  kapital(S,o)}
+function kapital(S,o){const el=$('#kap');if(!el)return;const W=Math.max(280,el.clientWidth),H=290,L=40,B=22,A=S.map(([k,,c])=>[o[k].krzywa,c]),al=A.flatMap(([a])=>a.map(p=>p[1])),lo=Math.log(Math.min(...al)*.93),hi=Math.log(Math.max(...al)*1.07),N=A[0][0].length,X=i=>L+i/(N-1)*(W-L-8),Y=v=>8+(hi-Math.log(v))/(hi-lo)*(H-B-8);let g='';
+  for(const v of[.25,.5,.75,1,1.5,2,3,4,6])if(Math.log(v)>lo&&Math.log(v)<hi)g+=`<line x1="${L}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${v===1?' stroke-width="2"':''}/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${nf(v,v%1?v*10%1?2:1:0)}</text>`;
+  let last=-99;A[0][0].forEach((p,i)=>{if(p[0].endsWith('-01')&&X(i)-last>44&&X(i)<W-20){g+=`<text x="${X(i)}" y="${H-5}" text-anchor="middle">${p[0].slice(0,4)}</text>`;last=X(i)}});
+  for(const[a,c]of[...A].reverse())g+=`<path d="${a.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="${c}" stroke-width="2"/>`;
+  el.innerHTML=`<svg class="ch" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Wartość portfela w czasie: ${S.map(([k,l])=>`${l} ${nf(o[k].krzywa.at(-1)[1],2)}`).join(', ')}">${g}</svg>`}
+
+/* ---------- Nawigacja i zdarzenia ---------- */
+let widok='';
+const ekran=()=>({radar,portfolio,backtest}[widok]());
+function trasa(){
+  const h=location.hash.slice(1),m=h.match(/^s-(\d+)$/),w=['radar','portfolio','backtest'].includes(h)?h:m?(widok||'radar'):'radar';
+  if(w!==widok){widok=w;ILE=80;ekran();if(!m)scrollTo(0,0)}
+  $$('#tabs a').forEach(a=>a.getAttribute('href')==='#'+widok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(m)karta(+m[1]);else zamknij()}
+const doWidoku=()=>{history.replaceState(null,'','#'+widok);zamknij();if(widok==='portfolio')ekran()};
+const krok=n=>{const i=LISTA.findIndex(x=>x.id===otw),x=LISTA[i+n];if(i<0||!x)return;while(LISTA.indexOf(x)>=ILE){ILE+=80;tabela()}history.replaceState(null,'','#s-'+x.id);karta(x.id,true);$(`#rad tr[data-id="${x.id}"]`)?.scrollIntoView({block:'nearest'})};
+const waluta=()=>$$('[data-wal]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wal===wal));
+addEventListener('click',e=>{
+  if(e.target.id==='cien')return doWidoku();
+  const a=e.target.closest('a,button');if(!a){const t=e.target.closest('#rad tr[data-id]');if(t&&!getSelection().toString()){skadFocus=$('a',t);location.hash='s-'+t.dataset.id}return}
+  const d=a.dataset;if(a.tagName==='A'){if(a.closest('#rad'))skadFocus=a;return}
+  if(d.zam!==undefined)doWidoku();
+  else if(d.krok)krok(+d.krok);
+  else if(d.gw){const x=ID.get(+d.gw);if(gw[x.n]!==undefined)delete gw[x.n];else gw[x.n]=0;zap('perelki.gwiazdki',gw);$$(`[data-gw="${d.gw}"]`).forEach(b=>{b.classList.toggle('on',gw[x.n]!==undefined);b.setAttribute('aria-label',gw[x.n]!==undefined?'Przestań obserwować':'Obserwuj')})}
+  else if(d.wal){wal=d.wal;zap('perelki.waluta',wal);waluta();if(D){const y=scrollY;ekran();scrollTo(0,y);if(otw)karta(otw,true)}}
+  else if(d.try){F.m=d.try;ILE=80;[F.s,F.d]={tanie:['disc',-1],bid:['wy',-1]}[d.try]||['score',-1];q='';$('#q').value='';$$('[data-try]').forEach(b=>b.setAttribute('aria-pressed',b===a));$('#opist').textContent=TRY[F.m][1];tabela()}
+  else if(d.sort){if(F.s===d.sort)F.d*=-1;else{F.s=d.sort;F.d=d.sort==='n'?1:-1}ILE=80;tabela();$(`[data-sort="${d.sort}"]`).focus()}
+  else if(d.zak){zak=d.zak;zap('perelki.zakres',zak);$$('[data-zak]').forEach(b=>b.setAttribute('aria-pressed',b===a));rysuj()}
+  else if(d.typ){typ=d.typ;$$('[data-typ]').forEach(b=>b.setAttribute('aria-pressed',b===a));rysuj()}
+  else if(d.plat){plat=d.plat;zap('perelki.rynek',plat);$$('[data-plat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.plat===plat));if(otw)licz();else if(widok==='portfolio')ekran()}
+  else if(d.kup){const x=ID.get(+d.kup),s=Math.floor(li($('#ks').value)),c=li($('#kc').value)/K()*U;if(!s||!c){$('#ki').textContent='Podaj cenę i liczbę sztuk.';return}kup.push({n:x.n,c:Math.round(c*100)/100,s,d:new Date().toLocaleDateString('sv-SE')});zap('perelki.zakupy',kup);$('#ki').innerHTML='<span class="em">Dodano.</span> <a href="#portfolio">Zobacz portfolio</a>'}
+  else if(d.us!==undefined){kup.splice(+d.us,1);zap('perelki.zakupy',kup);portfolio()}
+  else if(d.ug!==undefined){delete gw[Object.keys(gw)[+d.ug]];zap('perelki.gwiazdki',gw);portfolio()}
+  else if(d.ok){OK=d.ok;const y=scrollY;backtest();scrollTo(0,y)}
+  else if(a.id==='reset'){Object.assign(F,{m:'wszystko',max:1e9,k:'',v:0,ryz:false,s:'score',d:-1});q='';$('#q').value='';radar()}
+  else if(a.id==='swiez')odswiez(true);
+  else if(a.id==='ponow')start();
+  else if(a.id==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({wersja:2,data:new Date().toISOString(),gw,kup},null,1)],{type:'application/json'}));l.download=`perelki-portfolio-${new Date().toLocaleDateString('sv-SE')}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2e3);$('#mi').textContent='Zapisano plik.'}
   else if(a.id==='imp')$('#plik').click()});
-addEventListener('input',e=>{const i=e.target.id;if(i==='fq'){F.q=e.target.value;F.n=40;lista()}else if(i==='fmax'){const v=10*5000**(e.target.value/100),z=10**Math.floor(Math.log10(v)-1);F.max=Math.round(v/z)*z;$('#fm').textContent=nf(F.max)+' zł';lista()}
-  else if(['kc','ks','kf'].includes(i))licz(ID.get(+location.hash.slice(3)))});
-addEventListener('change',async e=>{const t=e.target;if(t.id==='fk'){F.k=t.value;lista()}else if(t.id==='fv'){F.v=+t.value;lista()}else if(t.id==='fs'){F.s=t.value;lista()}else if(t.dataset.cel){gw[Object.keys(gw)[+t.dataset.cel]]=li(t.value);zap('perelki.gwiazdki',gw);moje()}
-  else if(t.id==='plik')try{const j=JSON.parse(await t.files[0].text());for(const[k,v]of Object.entries(j.gw))gw[k]=+v||0;for(const k of j.kup)if(typeof k.n==='string'&&+k.c>=0&&+k.s>0&&!kup.some(z=>z.n===k.n&&z.c===+k.c&&z.d===k.d&&z.s===+k.s))kup.push({n:k.n,c:+k.c,s:Math.round(+k.s)||1,d:String(k.d||'')});zap('perelki.gwiazdki',gw);zap('perelki.zakupy',kup);moje();$('#mi').textContent='Wczytano kopię.'}catch{$('#mi').textContent='To nie jest kopia z tej strony.'}});
+addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();ILE=80;if(!D)return;if(widok!=='radar'){location.hash='radar'}else tabela()}else if(['kk','ks','kc'].includes(t.id))licz(t.id)});
+addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='fm')F.max=+t.value;else if(t.id==='fk')F.k=t.value;else if(t.id==='fv')F.v=+t.value;else if(t.id==='fr')F.ryz=t.checked;
+  else if(t.dataset.cel!==undefined){gw[Object.keys(gw)[+t.dataset.cel]]=li(t.value);zap('perelki.gwiazdki',gw);portfolio();return}
+  else if(t.id==='plik'){let w;try{const j=JSON.parse(await t.files[0].text()),nk=[],ng={};for(const[k,v]of Object.entries(j.gw||{}))ng[k]=+v>0?+v:0;for(const k of j.kup||[])if(typeof k.n==='string'&&+k.c>0&&+k.s>0&&!kup.some(z=>z.n===k.n&&z.c===+k.c&&z.s===+k.s&&z.d===k.d))nk.push({n:k.n,c:+k.c,s:Math.floor(+k.s)||1,d:/^\d{4}-\d\d-\d\d$/.test(k.d)?k.d:''});if(!j.gw&&!j.kup)throw 0;Object.assign(gw,ng);kup.push(...nk);zap('perelki.gwiazdki',gw);zap('perelki.zakupy',kup);w=`Wczytano. Nowe zakupy: ${nk.length}, obserwowane: ${Object.keys(ng).length}.`}catch{w='Ten plik nie jest eksportem z Perełek.'}portfolio();$('#mi').textContent=w;return}
+  else return;ILE=80;tabela()});
+addEventListener('keydown',e=>{const p=/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
+  if(e.key==='/'&&!p&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(otw)doWidoku();$('#q').focus();$('#q').select()}
+  else if(e.key==='Escape'){if(otw)doWidoku();else if(document.activeElement===$('#q')){$('#q').value='';q='';$('#q').blur();if(widok==='radar'&&D)tabela()}}
+  else if(otw&&!p&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&e.altKey){e.preventDefault();krok(e.key==='ArrowDown'?1:-1)}
+  else if(otw&&e.key==='Tab'){const f=$$('a[href],button:not(:disabled),input',DR).filter(z=>z.offsetParent);if(!f.length)return;if(e.shiftKey&&(document.activeElement===f[0]||document.activeElement===DR)){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
-addEventListener('hashchange',trasa);let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>historia.rys?.(),150)});
-async function start(){try{const r=await fetch(DANE+'rynek.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json()}catch{V.innerHTML='<div class="wrap"><div class="msg"><p>Nie udało się pobrać cen. Sprawdź internet.</p><button onclick="location.reload()">Spróbuj ponownie</button></div></div>';return}
-  U=D.usd;for(const x of D.w){x.id=crc(x.n);x.l=x.n.toLowerCase().replace('★ ','').replace('™','')+' '+(WEAR[nazwa(x.n)[1]]||'').toLowerCase();ID.set(x.id,x)}
-  const g=(Date.now()-new Date(D.t))/36e5;$('#stan').innerHTML=`<b${g>6?' class="dn"':''}>Ceny z ${new Date(D.t).toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}${g>6?'. Aktualizacja się spóźnia, sprawdź ceny przed zakupem':''}.</b> Kurs dolara ${nf(U,2)} zł. Pozycji: ${nf(D.w.length)}.`;
-  await Promise.race([fetch(DANE+'obrazy.json').then(r=>r.json()).then(j=>I=j).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);trasa()}
-start();
+addEventListener('hashchange',()=>D&&trasa());
+let rt;const wys=()=>document.documentElement.style.setProperty('--hh',$('#hud').offsetHeight-1+'px');addEventListener('resize',()=>{wys();clearTimeout(rt);rt=setTimeout(()=>{if(otw)rysuj();if(widok==='backtest'&&TE)kapital([['ocena','','var(--em)'],['rynek','','var(--ink)'],['najgorsze','','var(--am)'],['dolki','','var(--co)']],TE[OK])},150)});
+async function odswiez(recznie){try{const n=await wczytaj();bladPob=null;for(const k in pam)if(k.startsWith(DANE))delete pam[k];stan.k=null;stan();if(n&&!otw&&!/^(INPUT|SELECT)$/.test(document.activeElement?.tagName||'')){const y=scrollY;ekran();scrollTo(0,y)}else if(recznie&&!n){const w=$('#wiek');w.textContent='bez zmian';setTimeout(stan,1500)}}catch(e){bladPob=e.message;baner()}}
+async function start(){
+  waluta();wys();V.innerHTML='<p style="padding:60px 0" class="dim">Pobieram ceny…</p>';
+  try{await wczytaj()}catch(e){V.innerHTML=`<div class="baner r" style="margin-top:20px"><p><b>Nie mogę pobrać cen, więc nic nie pokazuję</b></p><p><code>${esc(e.message)}</code></p><p>Godzina próby: ${new Date().toLocaleString('pl-PL')}. Sprawdź internet i to, czy <a href="${AKCJE}" target="_blank" rel="noopener">ostatnie uruchomienie automatu</a> się udało.</p><button id="ponow">Spróbuj ponownie</button></div>`;$('.dot').className='dot r';$('#wiek').textContent='brak danych';return}
+  bladPob=null;stan();
+  await Promise.race([json(DANE+'obrazy.json').then(j=>{I=j}).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+  plik('test.json').then(j=>TE=j).catch(()=>{});widok='';trasa()}
+start();setInterval(stan,3e4);setInterval(()=>{if(!document.hidden&&D)odswiez()},3e5);
 }
 </script>
 </body>
