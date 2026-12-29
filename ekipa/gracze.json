@@ -1,0 +1,14 @@
+{
+  "_info": "Dopisz osobę do listy i zapisz, strona odświeży się sama. faceit: nick z FACEIT-a, albo null. lol: konta z tagiem, serwer EUNE albo EUW. recznie: elo na czas bez klucza FACEIT, potem można skasować.",
+  "gracze": [
+    {
+      "ksywa": "vvvelio",
+      "faceit": { "nick": "vvvelio", "recznie": { "elo": 1348, "lvl": 6, "kiedy": "2026-12-23" } },
+      "lol": [
+        { "nick": "vvv#velio", "serwer": "EUW" },
+        { "nick": "vvv#elio", "serwer": "EUNE" },
+        { "nick": "slodkakotka09#uwu", "serwer": "EUNE" }
+      ]
+    }
+  ]
+}

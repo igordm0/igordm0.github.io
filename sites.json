@@ -2,6 +2,18 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
+      "repo": "ekipa",
+      "title": "Ekipa",
+      "icon": "🏆",
+      "url": "https://igordm0.github.io/ekipa/",
+      "desc": "Rangi ekipy z FACEIT-a i LoL-a: kto jest najwyżej, kto rośnie, a kto spada. Dwie osoby porównasz obok siebie.",
+      "tags": [
+        "statystyki"
+      ],
+      "img": "https://igordm0.github.io/ekipa/ikona.png",
+      "updated": "2026-12-29T11:22:19Z"
+    },
+    {
       "repo": "trening",
       "title": "Plan treningowy",
       "icon": "🏋️",

@@ -1,0 +1,45 @@
+name: Ekipa
+on:
+  schedule:
+    - cron: '7,37 * * * *' # co 30 minut
+  push:
+    branches: [main]
+    paths: ['ekipa/gracze.json', 'ekipa/pobierz.mjs', '.github/workflows/ekipa.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write # zapis danych na gałąź ekipa-dane
+
+concurrency:
+  group: ekipa
+  cancel-in-progress: false
+
+jobs:
+  rangi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Pobierz rangi
+        run: |
+          mkdir -p /tmp/dane
+          git fetch -q --depth 1 origin ekipa-dane && git show FETCH_HEAD:dane.json > /tmp/stare.json || cp ekipa/dane.json /tmp/stare.json
+          node ekipa/pobierz.mjs /tmp/stare.json /tmp/dane/dane.json
+        env:
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+      # Osobna gałąź z jednym commitem: historia repo nie rośnie, a Pages nie buduje się co pół godziny.
+      - name: Zapisz dane
+        run: |
+          cd /tmp/dane
+          git init -q -b ekipa-dane
+          git config user.name "ekipa-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dane.json
+          git commit -qm "Rangi ekipy"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ekipa-dane
+        env:
+          GH_TOKEN: ${{ github.token }}

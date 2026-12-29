@@ -33,3 +33,11 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 - Portale do stron stoją w sali startowej
 - Gwiazdka przy nazwie strony przypina ją na górze listy
 - Sterowanie: `WASD` i spacja, mysz skręca, `E` wejdź na stronę z plakatu, `Esc` menu
+
+## Ekipa
+
+`ekipa/` to rangi znajomych z FACEIT-a i LoL-a. Automat (`.github/workflows/ekipa.yml`) co 30 minut pobiera je i zapisuje na gałęzi `ekipa-dane`, skąd czyta je strona.
+
+- **Nowa osoba**: dopisz ją do `ekipa/gracze.json`.
+- **Klucze**: Settings → Secrets and variables → Actions, sekrety `RIOT_API_KEY` i `FACEIT_API_KEY`. Nigdy nie wpisuj ich do plików.
+- **Od razu, bez czekania**: Actions → Ekipa → Run workflow.

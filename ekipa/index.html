@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ekipa</title>
+<meta name="description" content="Rangi ekipy z FACEIT-a i LoL-a w jednym miejscu.">
+<meta property="og:title" content="Ekipa">
+<meta property="og:description" content="Rangi ekipy z FACEIT-a i LoL-a w jednym miejscu.">
+<meta property="og:url" content="https://igordm0.github.io/ekipa/">
+<meta property="og:image" content="https://igordm0.github.io/ekipa/ikona.png">
+<link rel="icon" href="ikona.png"><link rel="apple-touch-icon" href="ikona.png">
+<meta name="theme-color" content="#0b1322">
+<style>
+:root{color-scheme:dark;--bg:#0b1322;--card:#131f35;--line:#283958;--txt:#f1ebdc;--mut:#a3b0c6;--c:#d3a94f;--up:#74d49a;--down:#f58d84}
+[data-m=cs]{--bg:#111;--card:#1c1b1a;--line:#383431;--txt:#f5f2ee;--mut:#b0a9a2;--c:#ff6b1a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:36px 28px 40px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px}
+h1{font-size:44px;line-height:1;letter-spacing:-.03em;font-weight:800}
+h2{font-size:26px;letter-spacing:-.02em;margin:52px 0 16px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.gry{display:flex;background:var(--card);border-radius:12px;padding:4px}
+.gry button{border:0;background:none;border-radius:9px;padding:10px 20px;min-height:44px;font-weight:700;color:var(--mut);cursor:pointer}
+.gry [aria-pressed=true]{background:var(--c);color:#14110b}
+#info{color:var(--mut);margin:14px 0 26px;max-width:75ch}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+li{background:var(--card);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px}
+li.lider{box-shadow:inset 0 0 0 2px var(--c)}
+.kto{display:flex;align-items:center;gap:14px;min-width:0}
+.av{width:60px;height:60px;border-radius:14px;flex:none;object-fit:cover;background:var(--line);display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--c)}
+.kto b{display:block;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.kto div span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.nr{margin-left:auto;align-self:flex-start;font-size:26px;font-weight:800;color:var(--mut)}
+.lider .nr{color:var(--c)}
+.ranga{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ranga small{font-size:18px;font-weight:600;color:var(--mut);letter-spacing:0}
+.zm{font-size:15px;margin-top:5px;color:var(--mut)}
+.up{color:var(--up)}.down{color:var(--down)}
+.licz{display:flex;flex-wrap:wrap;gap:8px 26px}
+.licz div{color:var(--mut);font-size:14px}.licz b{display:block;color:var(--txt);font-size:20px;font-variant-numeric:tabular-nums}
+.forma{letter-spacing:.18em}
+.inne{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;display:grid;gap:5px}
+.inne div{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}.inne span:last-child{text-align:right;color:var(--txt)}
+#por{background:var(--card);border-radius:18px;padding:22px;max-width:860px}
+.wyb{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;color:var(--mut)}
+select{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.para{display:grid;grid-template-columns:1fr 130px 1fr;gap:14px;align-items:baseline;margin-top:18px;font-size:22px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.para :first-child{text-align:right}.para span{font-size:14px;font-weight:400;text-align:center}.para .lep{color:var(--c)}
+footer{margin-top:60px;color:var(--mut);font-size:13px;display:grid;gap:8px;max-width:95ch}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:24px 16px}h1{font-size:36px}.gry{width:100%}.gry button{flex:1;padding:10px 6px}.para{grid-template-columns:1fr 84px 1fr;gap:8px;font-size:17px}}
+</style>
+</head>
+<body data-m="lol">
+<main>
+  <header><h1>Ekipa</h1>
+    <div class="gry" role="group" aria-label="Gra"><button data-g="cs">FACEIT CS2</button><button data-g="lol">League of Legends</button></div>
+  </header>
+  <p id="info" aria-live="polite">Wczytuję rangi…</p>
+  <ol id="lista"></ol>
+  <section id="sek" hidden><h2>Porównaj</h2><div id="por">
+    <div class="wyb"><select id="a" aria-label="Pierwsza osoba"></select>vs<select id="b" aria-label="Druga osoba"></select></div><div id="pary"></div></div></section>
+  <footer><p>Dane: FACEIT Data API i Riot Games API.</p>
+  <p lang="en">Ekipa is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></footer>
+</main>
+<script>
+'use strict';
+const ZRODLA=['https://raw.githubusercontent.com/igordm0/igordm0.github.io/ekipa-dane/dane.json','dane.json'];
+const $=id=>document.getElementById(id);
+// Nicki to cudze dane: w HTML zawsze przez e().
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D,G='lol';try{if(localStorage.getItem('ekipa')==='cs')G='cs'}catch(x){}
+const T={IRON:'Iron',BRONZE:'Bronze',SILVER:'Silver',GOLD:'Gold',PLATINUM:'Platinum',EMERALD:'Emerald',DIAMOND:'Diamond',MASTER:'Master',GRANDMASTER:'Grandmaster',CHALLENGER:'Challenger'};
+const KOL=Object.keys(T).slice(0,7),DYW={IV:0,III:1,II:2,I:3};
+const poz=r=>!r?-1:KOL.includes(r.tier)?KOL.indexOf(r.tier)*400+DYW[r.div]*100+r.lp:2800+r.lp;
+const nazwa=r=>(T[r.tier]||r.tier)+(KOL.includes(r.tier)?' '+r.div:'');
+const wr=r=>r&&r.w+r.l?Math.round(100*r.w/(r.w+r.l)):null;
+const prz=n=>n.toFixed(2).replace('.',',');
+const znak=(v,j='')=>(v>0?'+':v<0?'−':'')+Math.abs(v)+j;
+const data=(t,o)=>new Date(t).toLocaleString('pl-PL',o);
+function zmiana(id){
+  const h=D.historia[id]||[];if(h.length<2)return 0;
+  const gr=Date.now()-7*864e5,przed=h.filter(x=>x[0]<=gr).pop()||h[0];
+  return h[h.length-1][1]-przed[1];
+}
+function karta(o){
+  if(G==='cs'){
+    const f=o.faceit;if(!f)return null;
+    const k=D.konta[f.id]||{},r=k.elo?null:f.recznie;
+    return {o,poz:k.elo||(r?r.elo:-1),nick:f.nick,img:k.avatar,k,r,lvl:k.lvl||(r&&r.lvl),zm:k.elo?zmiana(f.id):0,j:' Elo',blad:k.blad,inne:[]};
+  }
+  const ks=o.lol.map(a=>({a,k:D.konta[a.id]||{}})).sort((x,y)=>poz(y.k.solo)-poz(x.k.solo));
+  if(!ks.length)return null;
+  const {a,k}=ks[0];
+  return {o,poz:poz(k.solo),nick:`${a.nick} (${a.serwer})`,k,blad:k.blad,zm:k.solo?zmiana(a.id):0,j:' LP',
+    img:k.ikona!=null?`https://ddragon.leagueoflegends.com/cdn/${D.ddragon}/img/profileicon/${k.ikona}.png`:'',
+    inne:[...(k.flex?[['Flex',k.flex]]:[]),...ks.slice(1).map(x=>[`${x.a.nick} (${x.a.serwer})`,x.k.solo,x.k.blad])]};
+}
+function html(x,i){
+  const {k}=x,ma=x.poz>=0;let ranga,l=[];
+  if(!ma)ranga=`<small>${e(x.blad||(k.ok?'Bez rangi':'Czeka na dane'))}</small>`;
+  else if(G==='cs'){ranga=`${x.poz} <small>Elo, poziom ${x.lvl}</small>`;
+    if(k.kd!=null)l.push([prz(k.kd),'K/D']);if(k.wr!=null)l.push([k.wr+'%','wygrane']);if(k.mecze!=null)l.push([k.mecze,'mecze']);
+    if(k.forma)l.push([k.forma,'ostatnie','forma']);
+  }else{ranga=`${e(nazwa(k.solo))} <small>${k.solo.lp} LP</small>`;l=[[wr(k.solo)+'%','wygrane'],[k.solo.w+k.solo.l,'gry w sezonie']]}
+  const zm=x.r?`Wpisane ręcznie ${data(x.r.kiedy,{day:'numeric',month:'long'})}`:ma&&x.blad?e(x.blad):x.zm?`<span class="${x.zm>0?'up':'down'}">${znak(x.zm,x.j)}</span> w ostatnich 7 dniach`:'';
+  const lit=e([...x.o.ksywa][0].toUpperCase());
+  return `<li class="${ma&&i===0?'lider':''}"><div class="kto">${x.img&&/^https:/.test(x.img)?`<img class="av" src="${e(x.img)}" alt="" data-l="${lit}">`:`<span class="av">${lit}</span>`}
+    <div><b>${e(x.o.ksywa)}</b><span>${e(x.nick)}</span></div>${ma?`<div class="nr">${i+1}</div>`:''}</div>
+    <div><div class="ranga">${ranga}</div>${zm?`<div class="zm">${zm}</div>`:''}</div>
+    ${l.length&&ma?`<div class="licz">${l.map(([v,n,c])=>`<div><b class="${c||''}">${e(v)}</b>${n}</div>`).join('')}</div>`:''}
+    ${x.inne.length?`<div class="inne">${x.inne.map(([n,r,b])=>`<div><span>${e(n)}</span><span>${e(r?`${nazwa(r)}, ${r.lp} LP`:b||'Bez rangi')}</span></div>`).join('')}</div>`:''}</li>`;
+}
+function rysuj(){
+  document.body.dataset.m=G;
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
+  const L=D.osoby.map(karta).filter(Boolean).sort((a,b)=>b.poz-a.poz||a.o.ksywa.localeCompare(b.o.ksywa,'pl'));
+  const s=D.stan[G==='cs'?'faceit':'lol'],czas=Math.max(0,...L.map(x=>x.k.ok||0));
+  const stan={'brak klucza':'Automat czeka na klucz API.','zły klucz':'Klucz API wygasł albo jest błędny.','awaria':'API chwilowo nie odpowiada.'}[s];
+  $('info').textContent=[G==='lol'&&'Kolejność według Solo/Duo, liczy się najlepsze konto.',czas&&`Dane z ${data(czas,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`,stan].filter(Boolean).join(' ');
+  $('lista').innerHTML=L.map(html).join('');
+  $('lista').querySelectorAll('img').forEach(i=>i.onerror=()=>{const z=document.createElement('span');z.className='av';z.textContent=i.dataset.l;i.replaceWith(z)});
+  pary(L.filter(x=>x.poz>=0));
+}
+function pary(L){
+  $('sek').hidden=L.length<2;if(L.length<2)return;
+  ['a','b'].forEach((id,i)=>{const s=$(id),v=s.value;s.innerHTML=L.map(x=>`<option>${e(x.o.ksywa)}</option>`).join('');s.value=L.some(x=>x.o.ksywa===v)?v:L[i].o.ksywa});
+  if($('a').value===$('b').value)$('b').value=L.find(x=>x.o.ksywa!==$('a').value).o.ksywa;
+  const A=L.find(x=>x.o.ksywa===$('a').value),B=L.find(x=>x.o.ksywa===$('b').value),pr=v=>v+'%';
+  const W=G==='cs'?[['Elo',x=>x.poz],['Poziom',x=>x.lvl],['K/D',x=>x.k.kd,prz],['Wygrane',x=>x.k.wr,pr],['Mecze',x=>x.k.mecze,0,1],['Ostatnie 7 dni',x=>x.r?null:x.zm,v=>znak(v)]]
+    :[['Solo/Duo',x=>x.poz,(v,x)=>`${nazwa(x.k.solo)}, ${x.k.solo.lp} LP`],['Wygrane',x=>wr(x.k.solo),pr],['Gry w sezonie',x=>x.k.solo.w+x.k.solo.l,0,1],['Ostatnie 7 dni',x=>x.zm,v=>znak(v,' LP')]];
+  $('pary').innerHTML=W.map(([n,f,fmt,bez])=>{const a=f(A),b=f(B);
+    const p=(v,o,x)=>`<div class="${!bez&&v!=null&&o!=null&&v>o?'lep':''}">${v==null?'–':e(fmt?fmt(v,x):v)}</div>`;
+    return a==null&&b==null?'':`<div class="para">${p(a,b,A)}<span>${n}</span>${p(b,a,B)}</div>`}).join('');
+}
+async function wczytaj(){
+  for(const u of ZRODLA){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;D=await r.json();rysuj();return}catch(x){console.error(x)}}
+  if(!D)$('info').textContent='Nie udało się wczytać rang. Odśwież stronę za chwilę.';
+}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;try{localStorage.setItem('ekipa',G)}catch(x){}if(D)rysuj()});
+$('a').onchange=$('b').onchange=rysuj;
+wczytaj();setInterval(()=>{if(!document.hidden&&!/^SELECT$/.test(document.activeElement.tagName))wczytaj()},3e5);
+</script>
+</body>
+</html>
