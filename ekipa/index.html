@@ -61,7 +61,7 @@ h2{font-size:30px;letter-spacing:-.02em;margin:68px 0 6px}
 .licz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px 12px}
 .licz div{color:var(--mut);font-size:13px}.licz b{display:block;color:var(--txt);font-size:19px;font-variant-numeric:tabular-nums}
 .dol{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px;font-size:14px;color:var(--mut)}
-.dol>div{display:flex;justify-content:space-between;align-items:center;gap:12px}.dol>div>span:last-child{text-align:right;color:var(--txt)}
+.dol>div:not(.odz){display:flex;justify-content:space-between;align-items:center;gap:12px}.dol>div>span:last-child{text-align:right;color:var(--txt)}
 .mainy{display:flex;gap:10px}.mainy figure{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--mut)}
 .mainy img{width:52px;height:52px;border-radius:12px;display:block;margin:0 auto 5px;background:var(--line)}
 .mainy b{display:block;color:var(--txt);font-size:13px;overflow-wrap:anywhere}
@@ -83,25 +83,55 @@ h2{font-size:30px;letter-spacing:-.02em;margin:68px 0 6px}
 .kiedy div.w{display:grid;grid-template-columns:110px 1fr 52px;gap:14px;align-items:center;margin-bottom:14px}
 .kiedy small{display:block;color:var(--mut);font-size:13px}.kiedy strong{text-align:right;font-variant-numeric:tabular-nums}
 .kiedy .pasek{height:14px;border-radius:7px}.kiedy .pasek i{border-radius:7px}.kiedy .naj{color:var(--c)}
+.zle strong{color:var(--down)}
+.wiecej,.link{display:inline-block;margin-top:18px;min-height:46px;border-radius:11px;border:1px solid var(--line);background:var(--card);padding:10px 20px;font-weight:700;text-decoration:none}
+.gm{list-style:none;padding:0}
+.gm li{display:grid;grid-template-columns:74px 170px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.gm .wy{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.gm b{display:block}.gm small{color:var(--mut);font-size:14px}
+.gm .kt{display:flex;flex-wrap:wrap;gap:8px 18px}.gm .kt>span{display:flex;align-items:center;gap:8px;font-size:15px}
+.gm .av,.gm .ch,.skl .av{width:34px;height:34px;border-radius:9px;font-size:15px;box-shadow:none}
+.gm .mv{font-size:14px;color:var(--mut);text-align:right}.gm .mv b{color:var(--c)}
+.skl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 40px}
+.skl h3,#profil h3{font-size:20px;margin-bottom:6px}
+.skl li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.skl ol{list-style:none;padding:0;display:block}
+.skl .dw{display:flex;gap:5px}.skl strong{font-size:22px}.skl small{grid-column:1/-1;color:var(--mut);font-size:14px}
+.odz{display:flex;flex-wrap:wrap;gap:5px;font-size:20px;line-height:1}
+.baner{position:relative;height:270px;margin:20px 0 0;border-radius:20px;background:var(--pod) center 22%/cover;overflow:hidden}
+.baner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,var(--bg))}
+.phead{position:relative;z-index:1;margin-top:-90px;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.phead .av{width:104px;height:104px;border-radius:20px;font-size:44px;box-shadow:0 0 0 4px var(--bg)}
+.phead h2{margin:0;font-size:40px;line-height:1.1}.phead p{color:var(--mut)}.phead .pr{margin-left:auto;display:flex;align-items:center;gap:16px}.phead .lvl{--card:var(--bg)}
+.pakcje{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px 56px;margin-top:44px}
+.pg .w{display:grid;grid-template-columns:130px 1fr 58px 58px;gap:12px;align-items:center;padding:9px 0}
+.pg .w small{color:var(--mut);font-size:13px;text-align:right}.pg .w strong{text-align:right;font-variant-numeric:tabular-nums}.pg .w>span:first-child{overflow-wrap:anywhere}
+.pg .cala{grid-column:1/-1}.pg .odzl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:2px 32px}.pg .odzl li{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:9px 0}.pg .odzl span{font-size:26px}.pg .odzl small{display:block;color:var(--mut)}.pg .odzl .nie{opacity:.55}.pg .odzl .nie span{filter:grayscale(1)}
 footer{margin-top:72px;color:var(--mut);font-size:13px;display:grid;gap:8px;max-width:95ch}
 [hidden]{display:none!important}
-@media(max-width:760px){.pas>div{flex-wrap:wrap;gap:4px 16px;padding:10px 16px}main{padding:0 16px 32px}html{scroll-padding-top:120px}nav{order:3;width:100%;justify-content:space-between;gap:10px}nav a{padding:6px 0}.gry{margin-left:auto}.gry button{padding:6px 12px}h2{margin-top:52px;font-size:26px}}
+@media(max-width:760px){.pas>div{flex-wrap:wrap;gap:4px 16px;padding:10px 16px}main{padding:0 16px 32px}html{scroll-padding-top:120px}nav{order:3;width:100%;justify-content:space-between;gap:10px}nav a{padding:6px 0}.gry{margin-left:auto}.gry button{padding:6px 12px}nav{overflow-x:auto;gap:18px!important;justify-content:flex-start!important;scrollbar-width:none}nav a{white-space:nowrap}.gm li{grid-template-columns:62px minmax(0,1fr);gap:8px 12px}.gm .kt,.gm .mv{grid-column:1/-1;text-align:left}.baner{height:200px}.phead{padding:0 6px;margin-top:-70px}.phead .av{width:80px;height:80px}.phead h2{font-size:30px}.phead .pr{margin:0;width:100%}.pg .w{grid-template-columns:104px 1fr 50px 50px;gap:9px}h2{margin-top:52px;font-size:26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body data-m="lol">
 <div class="pas"><div>
   <h1>Ekipa</h1>
-  <nav aria-label="Sekcje"><a href="#ranking">Ranking</a><a href="#duety">Duety</a><a href="#mapy">Mapy</a><a href="#kiedy">Kiedy gramy</a><a href="#rekordy">Rekordy</a></nav>
+  <nav aria-label="Sekcje"><a href="#ranking">Ranking</a><a href="#mecze">Mecze</a><a href="#duety">Duety</a><a href="#sklady">Składy</a><a href="#mapy">Mapy</a><a href="#kiedy">Kiedy gramy</a><a href="#rekordy">Rekordy</a><a href="#wstyd">Ściana wstydu</a></nav>
   <div class="gry" role="group" aria-label="Gra"><button data-g="cs">FACEIT</button><button data-g="lol">LoL</button></div>
 </div></div>
 <main>
+  <section id="profil" aria-label="Profil" hidden></section>
+  <div id="glowna">
   <section id="ranking" aria-label="Ranking"><p id="info" aria-live="polite">Wczytuję rangi…</p><ol id="lista"></ol></section>
-  <section id="duety"><h2>Duety</h2><p class="opis" id="duopis"></p><ol class="duo" id="duolista"></ol></section>
+  <section id="mecze"><h2>Ostatnie mecze</h2><p class="opis" id="meczopis"></p><ol class="gm" id="meczlista"></ol><button class="wiecej" id="meczwiecej">Pokaż więcej</button></section>
+  <section id="duety"><h2>Duety</h2><p class="opis" id="duopis"></p><ol class="duo" id="duolista"></ol><button class="wiecej" id="duowiecej">Pokaż wszystkie duety</button></section>
+  <section id="sklady"><h2>Najlepsze składy</h2><p class="opis">Które piątki, czwórki i trójki wygrywają najczęściej. Ostatnie 90 dni, im mniej meczów, tym więcej w tym przypadku.</p><div class="skl" id="skllista"></div></section>
   <section id="mapy"><h2>Mapy ekipy</h2><p class="opis">Wasze mecze razem wzięte i kto na danej mapie wygrywa najczęściej (od 10 meczów).</p><ul class="mapy" id="maplista"></ul></section>
   <section id="kiedy"><h2>Kiedy gramy najlepiej</h2><p class="opis">Procent wygranych z ostatnich 90 dni.</p><div class="kiedy" id="kiedylista"></div></section>
   <section id="rekordy"><h2>Rekordy ekipy</h2><p class="opis">Kto w czym rządzi. Tytuły przechodzą same, gdy ktoś kogoś przebije.</p><dl class="rek" id="rek"></dl></section>
-  <footer><p>Dane: FACEIT Data API i Riot Games API. Kliknięcie w kartę otwiera profil na FACEIT-cie albo OP.GG.</p>
+  <section id="wstyd"><h2>Ściana wstydu</h2><p class="opis" id="wstydopis"></p><dl class="rek zle" id="wst"></dl></section>
+  </div>
+  <footer><p>Dane: FACEIT Data API i Riot Games API. Kliknięcie w kartę otwiera profil gracza.</p>
   <p lang="en">Ekipa is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></footer>
 </main>
 <script>
@@ -189,12 +219,124 @@ function karta(x,i){
     if(k.flex)dol+=`<div><span>Flex</span><span>${e(nazwa(k.flex))}, ${k.flex.lp} LP</span></div>`;
     (x.inne||[]).forEach(q=>dol+=`<div><span>${e(q.a.nick)} (${e(q.a.serwer)})</span><span>${q.k.solo?e(nazwa(q.k.solo))+', '+q.k.solo.lp+' LP':'Bez rangi'}</span></div>`);
   }
+  const od=odzn(x.o.ksywa).filter(b=>b.jest);if(od.length)dol+=`<div class="odz">${od.map(b=>`<span role="img" title="${e(b.n)}" aria-label="${e(b.n)}">${b.i}</span>`).join('')}</div>`;
   const p=peak(x.o),zm=ma&&k.blad?e(k.blad):x.zm?`<span class="${x.zm>0?'up':'down'}">${znak(x.zm,x.j)}</span> w 7 dni`:'';
   return `<li class="${ma&&i===0?'lider':''}"${cs&&k.lvl?` style="--k:${kolor(k.lvl)}"`:''}><div class="art" ${x.art&&/^https:/.test(x.art)?`style="background-image:url('${encodeURI(x.art).replace(/['()]/g,'')}')"`:''}></div>
-  ${ma?`<div class="nr">${i+1}</div>`:''}<div class="tr"><div class="kto">${av(x)}<div><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.o.ksywa)}</a><span>${e(x.nick)}</span></div></div>
+  ${ma?`<div class="nr">${i+1}</div>`:''}<div class="tr"><div class="kto">${av(x)}<div><a href="${adres(x.o.ksywa)}">${e(x.o.ksywa)}</a><span>${e(x.nick)}</span></div></div>
   <div class="glowa"><div><div class="ranga">${ranga}</div>${zm?`<div class="zm">${zm}</div>`:''}${p?`<div class="zm">Peak ${e(p.txt)}${p.od?` (od ${data(p.od,{day:'numeric',month:'long'})})`:''}</div>`:''}</div>${znaczek(x)}</div>
   ${cel(x,i)}${l.length?`<div class="licz">${l.map(([v,n])=>`<div><b>${e(v)}</b>${n}</div>`).join('')}</div>`:''}${dol?`<div class="dol">${dol}</div>`:''}</div></li>`;
 }
+const adres=k=>'#gracz='+encodeURIComponent(k);
+const kto=n=>L.find(x=>x.o.ksywa===n);
+const mapaN=m=>m.charAt(0).toUpperCase()+m.slice(1);
+const pro=(w,g)=>Math.round(100*w/g);
+const ODZ={
+  'cs-as':['🎯','As','5 killi w jednej rundzie'],'cs-30':['💥','Rzeźnik','30 killi w jednym meczu'],'cs-seria':['🔥','Nie do zatrzymania','8 wygranych z rzędu'],
+  'cs-nocny':['🦉','Nocny marek','50 meczów po północy w 90 dni'],'cs-maraton':['🏃','Maraton','8 meczów w jeden dzień'],'cs-piatka':['🖐️','Pełny skład','Wygrana całą piątką z ekipy'],
+  'cs-duet':['🤝','Nierozłączni','50 meczów z jedną osobą w 90 dni'],'cs-500':['🎖️','Weteran','500 meczów na FACEIT-cie'],'cs-1000':['🏛️','Legenda','1000 meczów na FACEIT-cie'],'cs-lvl10':['👑','Dziesiątka','Poziom 10 na FACEIT-cie'],
+  'lol-penta':['⚔️','Pentakill','Pentakill w rankedzie'],'lol-czysto':['🛡️','Nieśmiertelny','Wygrany ranked bez zgonu'],'lol-20k':['💥','Maszyna','20 killi w jednym rankedzie'],'lol-500k':['❤️','Prawdziwa miłość','500 tys. punktów na jednej postaci'],
+  'lol-400':['🏃','Bez życia','400 gier Solo/Duo w sezonie'],'lol-emerald':['💚','Szmaragd','Emerald lub wyżej w Solo/Duo'],'lol-500lvl':['🏛️','Stary wyjadacz','Poziom konta 500'],
+};
+function odzn(k){const m=(D.odznaki||{})[k]||{};return Object.entries(ODZ).filter(([i])=>i.startsWith(G+'-')).map(([id,[i,n,o]])=>({i,n:n+(m[id]&&m[id].dop&&kto(m[id].dop)?` (${m[id].dop})`:''),o,jest:!!m[id]}))}
+
+/* mecze w jednym kształcie dla obu gier: {t,w,tyt,wynik,g:[{n,k,d,a,sila,ch}]} */
+let M=[];
+function zbierzMecze(){
+  if(G==='cs')M=(D.csMecze||[]).map(m=>({id:m.id,t:m.t,w:m.w,mapa:m.m,tyt:mapaN(m.m),wynik:m.s,g:Object.entries(m.g).map(([n,v])=>({n,k:v[0],d:v[1],a:v[2],adr:v[3],r:v[5],s:v[3]}))}));
+  else M=Object.entries(D.lolGry||{}).flatMap(([id,x])=>[1,0].map(w=>({id,t:x.t,w,tyt:'Ranked',wynik:w?'Wygrana':'Porażka',g:Object.entries(x.g).filter(([,v])=>v.w===w).map(([n,v])=>({n,...v,s:(v.k+v.a)/Math.max(1,v.d)}))})).filter(m=>m.g.length));
+  M=M.map(m=>({...m,g:m.g.filter(g=>kto(g.n)).sort((a,b)=>b.s-a.s)})).filter(m=>m.g.length).sort((a,b)=>b.t-a.t);
+}
+const ikona=ch=>`<img class="ch" src="${CD}rcp-be-lol-game-data/global/default/v1/champion-icons/${+ch}.png" alt="" loading="lazy">`;
+const kiedyB=t=>{const d=new Date(t),dz=x=>new Date(x).toDateString(),h=data(t,{hour:'2-digit',minute:'2-digit'});return (dz(t)===dz(Date.now())?'dziś':dz(t)===dz(Date.now()-864e5)?'wczoraj':data(t,{day:'numeric',month:'short'}))+', '+h};
+function wiersz(m,sam){
+  const g=sam?m.g.filter(x=>x.n===sam):m.g,naj=m.g[0],cs=G==='cs';
+  const zKim=sam?m.g.filter(x=>x.n!==sam).map(x=>x.n):[];
+  return `<li><span class="wy ${m.w?'up':'down'}">${cs?e(m.wynik):m.w?'W':'L'}</span><span><b>${cs?e(m.tyt):m.wynik}</b><small>${kiedyB(m.t)}</small></span>
+  <span class="kt">${g.map(x=>`<span>${!cs?ikona(x.ch):sam?'':av(kto(x.n))}<span>${sam?'':`<b>${e(x.n)}</b>`}${x.k}/${x.d}/${x.a}</span></span>`).join('')}</span>
+  <span class="mv">${sam?(zKim.length?'z: '+e(zKim.join(', ')):''):m.g.length>1?`najlepiej<b>${e(naj.n)}</b>`:cs?`${naj.adr} ADR`:`${prz(naj.s,1)} KDA`}</span></li>`;
+}
+let ileM=10,wszD=false;
+function mecze(){
+  sekcja('mecze',M.length);
+  $('meczopis').textContent=G==='cs'?'Każdy mecz, w którym grał ktoś z ekipy, z killami, zgonami i asystami. „Najlepiej” to najwyższe ADR z naszych.':'Ostatnie rankedy ekipy, z killami, zgonami i asystami.';
+  $('meczlista').innerHTML=M.slice(0,ileM).map(m=>wiersz(m)).join('');$('meczwiecej').hidden=M.length<=ileM;
+}
+function sklady(){
+  const cs=G==='cs',MIN={5:3,4:4,3:8},S={5:{},4:{},3:{}};
+  if(cs)M.forEach(m=>{const n=m.g.map(g=>g.n).sort();
+    for(let b=1;b<1<<n.length;b++){const q=n.filter((_,i)=>b>>i&1);if(!S[q.length])continue;const k=q.join('|'),x=S[q.length][k]=S[q.length][k]||{q,g:0,w:0,m:{}};x.g++;x.w+=m.w;const y=x.m[m.tyt]=x.m[m.tyt]||[0,0];y[0]++;y[1]+=m.w}});
+  const H=[5,4,3].map(n=>{const T=Object.values(S[n]).filter(x=>x.g>=MIN[n]).sort((a,b)=>b.w/b.g-a.w/a.g||b.g-a.g).slice(0,3);
+    return T.length?`<div><h3>${{5:'Piątki',4:'Czwórki',3:'Trójki'}[n]}</h3><ol>${T.map(x=>{const mp=Object.entries(x.m).filter(([,v])=>v[0]>2).sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0]||b[1][0]-a[1][0])[0];
+      return `<li><span class="dw">${x.q.map(k=>av(kto(k))).join('')}</span><strong class="${x.w*2>=x.g?'up':'down'}">${pro(x.w,x.g)}%</strong><small>${e(x.q.join(', '))}<br>${ile(x.g,'mecz','mecze','meczów')}${mp&&mp[1][1]?`, najlepiej na ${e(mp[0])} (${mp[1][1]} z ${mp[1][0]})`:''}</small></li>`}).join('')}</ol></div>`:''}).filter(Boolean);
+  sekcja('sklady',H.length);$('skllista').innerHTML=H.join('');
+}
+// Najdłuższa seria porażek w zebranych meczach.
+function seriaL(k){let n=0,m=0;M.forEach(x=>{if(!x.g.some(g=>g.n===k))return;n=x.w?0:n+1;m=Math.max(m,n)});return m}
+function wstyd(){
+  const cs=G==='cs',R=[],gry=M.flatMap(m=>m.g.map(g=>({...g,m}))),opis=x=>`${x.k}/${x.d}/${x.a}`;
+  const dod=(t,k,v)=>k&&kto(k)&&R.push([t,kto(k),v]);
+  const nmin=(A,f)=>A.filter(x=>f(x)!=null).sort((a,b)=>f(a)-f(b))[0];
+  const P=(((D.duety||{})[cs?'faceit':'lol']||{}).pary||[]).filter(p=>p[2]>=(cs?10:5)&&kto(p[0])&&kto(p[1])),pd=nmin(P,p=>p[3]/p[2]);
+  if(pd)R.push([`Najgorszy duet, ${pro(pd[3],pd[2])}% z ${pd[2]}`,kto(pd[0]),ile(pd[3],'wygrany','wygrane','wygranych'),`${pd[0]} i ${pd[1]}`]);
+  const s=L.map(x=>[x.o.ksywa,seriaL(x.o.ksywa)]).sort((a,b)=>b[1]-a[1])[0];if(s&&s[1]>1)dod('Najdłuższa seria porażek',s[0],s[1]+' z rzędu');
+  const zg=nmin(gry,x=>-x.d);if(zg)dod(`Najwięcej zgonów w meczu${cs?', '+zg.m.tyt:''}`,zg.n,ile(zg.d,'zgon','zgony','zgonów'));
+  const pelne=gry.filter(x=>cs?x.r>=16:x.k+x.a+x.d>=8),kd=nmin(pelne,x=>cs?x.k/Math.max(1,x.d):x.s);if(kd)dod(`Najgorszy mecz${cs?', '+kd.m.tyt:''}`,kd.n,opis(kd));
+  if(cs){
+    const ad=nmin(pelne,x=>x.adr);if(ad)dod(`Najniższe ADR w meczu, ${ad.m.tyt}`,ad.n,ad.adr+' ADR');
+    const mp=nmin(L.flatMap(x=>(x.k.mapy||[]).filter(m=>m.ile>=10).map(m=>({x,m}))),q=>q.m.wr);if(mp)dod(`Zakaz grania mapy ${mp.m.n}`,mp.x.o.ksywa,`${mp.m.wr}% z ${mp.m.ile}`);
+    const lo=nmin(M.filter(m=>!m.w&&/^\d+:\d+$/.test(m.wynik)),m=>{const [a,b]=m.wynik.split(':');return a-b});if(lo)R.push([`Największe lanie, ${lo.tyt}`,kto(lo.g[0].n),lo.wynik,lo.g.map(g=>g.n).join(', ')]);
+    const c=nmin(L.filter(x=>x.k.clutch!=null),x=>x.k.clutch);if(c)dod('Spanikuje w 1v1',c.o.ksywa,Math.round(c.k.clutch*100)+'%');
+    const en=nmin(L.filter(x=>x.k.entry!=null),x=>x.k.entry);if(en)dod('Wchodzi i umiera',en.o.ksywa,Math.round(en.k.entry*100)+'% entry');
+  }else{
+    const F=L.filter(x=>x.f&&x.f.ile>=10),z=nmin(F,x=>-x.f.zgony);if(z)dod('Najczęściej ginie',z.o.ksywa,prz(z.f.zgony,1)+' na grę');
+    const w=nmin(F,x=>x.f.w/x.f.ile);if(w)dod('Najgorsza forma',w.o.ksywa,`${w.f.w} z ${w.f.ile} wygranych`);
+    const v=nmin(F,x=>x.f.wiz);if(v)dod('Gra bez wardów',v.o.ksywa,prz(v.f.wiz)+' wizji na min');
+  }
+  $('wstydopis').textContent=`Odwrotność rekordów, na podstawie ${cs?'meczów z ostatnich 90 dni':'ostatnich 20 rankedów każdego'}.`;
+  sekcja('wstyd',R.length);$('wst').innerHTML=R.map(([t,x,v,n])=>`<div>${av(x)}<div><dt>${e(t)}</dt><dd>${e(n||x.o.ksywa)}</dd></div><strong>${e(v)}</strong></div>`).join('');
+}
+
+/* profil gracza: #gracz=Ksywa */
+const wybrany=()=>{const m=location.hash.match(/^#gracz=(.+)$/);if(!m)return null;try{return decodeURIComponent(m[1])}catch(x){return null}};
+let ktoryProfil=null,ilePM=10;
+function profil(){
+  const k=wybrany(),o=k&&D.osoby.find(q=>q.ksywa===k);
+  $('profil').hidden=!o;$('glowna').hidden=!!o;document.title=o?`${k} · Ekipa`:'Ekipa';
+  if(!o)return;
+  const x=kto(k),cs=G==='cs';
+  const url=g=>{const s=G;G=g;const y=osoba(o);G=s;return y&&y.url},f=url('cs'),l=url('lol');
+  const linki=`<div class="pakcje"><a class="link" href="#ranking">← Cała ekipa</a>${f?`<a class="link" href="${e(f)}" target="_blank" rel="noopener">Profil FACEIT</a>`:''}${l?`<a class="link" href="${e(l)}" target="_blank" rel="noopener">OP.GG</a>`:''}</div>`;
+  if(!x){$('profil').innerHTML=`${linki}<h2>${e(k)}</h2><p class="opis">Bez konta w tej grze.</p>`;return}
+  const ma=x.poz>=0,w=(n,szer,v,m,kl='')=>`<div class="w"><span>${n}</span><span class="pasek"><i style="width:${Math.max(2,Math.min(100,szer))}%"></i></span><strong class="${kl}">${v}</strong><small>${m}</small></div>`;
+  // na tle ekipy: miejsce w każdej statystyce
+  const pr=v=>Math.round(v*100)+'%',ST=cs?[['K/D',q=>q.k.kd,prz],['ADR',q=>q.k.adr,v=>prz(v,1)],['Headshoty',q=>q.k.hs,v=>v+'%'],['Wygrane',q=>q.k.wr,v=>v+'%'],['Clutche 1v1',q=>q.k.clutch,pr],['Entry',q=>q.k.entry,pr],['Flashe na rundę',q=>q.k.flash,prz],['Granaty na rundę',q=>q.k.util,v=>prz(v,1)]]
+    :[['Wygrane',q=>wr(q.k.solo),v=>v+'%'],['KDA',q=>q.f&&q.f.kda,prz],['CS na minutę',q=>q.f&&q.f.cs,v=>prz(v,1)],['Obrażenia na min',q=>q.f&&q.f.dmg,String],['Wizja na min',q=>q.f&&q.f.wiz,prz],['Zgony na grę',q=>q.f&&q.f.zgony,v=>prz(v,1),1]];
+  const T=ST.map(([n,fn,fm,mniej])=>{const v=fn(x);if(v==null)return null;const W=L.map(fn).filter(q=>q!=null),mi=W.filter(q=>mniej?q<v:q>v).length+1;return {n,v:fm(v),mi,z:W.length}}).filter(Boolean);
+  const naj=[...T].sort((a,b)=>a.mi-b.mi),mocne=naj.filter(t=>t.mi<=2).slice(0,3).map(t=>t.n),slabe=naj.filter(t=>t.mi>=t.z-1&&t.z>3).slice(-3).map(t=>t.n);
+  const tlo=T.length?`<div><h3>Na tle ekipy</h3><p class="opis">${[mocne.length&&'Mocne strony: '+mocne.join(', ')+'.',slabe.length&&'Do poprawy: '+slabe.join(', ')+'.'].filter(Boolean).join(' ')||'Równo w środku stawki.'}</p>${T.map(t=>w(t.n,100*(t.z-t.mi+1)/t.z,t.v,`${t.mi}. z ${t.z}`,t.mi===1?'up':t.mi===t.z?'down':'')).join('')}</div>`:'';
+  const moje=M.filter(m=>m.g.some(g=>g.n===k));
+  let srodek='';
+  if(cs){const mp=(x.k.mapy||[]).filter(m=>m.ile>=3).sort((a,b)=>b.wr-a.wr||b.ile-a.ile);if(mp.length)srodek=`<div><h3>Mapy</h3><p class="opis">Procent wygranych z całej kariery.</p>${mp.map(m=>w(e(m.n),m.wr,m.wr+'%','z '+(+m.ile),m.wr>=50?'up':'down')).join('')}</div>`}
+  else{const C={};moje.forEach(m=>{const g=m.g.find(q=>q.n===k),c=C[g.ch]=C[g.ch]||{ch:g.ch,g:0,w:0,ka:0,d:0};c.g++;c.w+=m.w;c.ka+=g.k+g.a;c.d+=g.d});
+    const W=Object.values(C).sort((a,b)=>b.g-a.g||b.w-a.w).slice(0,8);if(W.length)srodek=`<div><h3>Czym gra</h3><p class="opis">Postacie z ostatnich ${moje.length} rankedów.</p>${W.map(c=>w(e((D.nazwy||{})[c.ch]||'Postać'),pro(c.w,c.g),pro(c.w,c.g)+'%','z '+c.g,c.w*2>=c.g?'up':'down')).join('')}</div>`}
+  const P=(((D.duety||{})[cs?'faceit':'lol']||{}).pary||[]).filter(p=>p.slice(0,2).includes(k)&&p[2]>=3).map(p=>[p[0]===k?p[1]:p[0],p[2],p[3]]).filter(p=>kto(p[0])).sort((a,b)=>b[2]/b[1]-a[2]/a[1]);
+  const komp=P.length?`<div><h3>Z kim wygrywa</h3><p class="opis">Wspólne mecze z ostatnich 90 dni, od 3.</p>${P.map(p=>w(`<a href="${adres(p[0])}">${e(p[0])}</a>`,pro(p[2],p[1]),pro(p[2],p[1])+'%','z '+p[1],p[2]*2>=p[1]?'up':'down')).join('')}</div>`:'';
+  const B=odzn(k).sort((a,b)=>b.jest-a.jest),odz=`<div class="cala"><h3>Odznaki</h3><p class="opis">${B.filter(b=>b.jest).length} z ${B.length} zdobytych.</p><ul class="odzl">${B.map(b=>`<li class="${b.jest?'':'nie'}"><span aria-hidden="true">${b.i}</span><div><b>${e(b.n)}</b>${b.jest?'':' (brakuje)'}<small>${e(b.o)}</small></div></li>`).join('')}</ul></div>`;
+  $('profil').innerHTML=`<div class="baner" ${x.art&&/^https:/.test(x.art)?`style="background-image:url('${encodeURI(x.art).replace(/['()]/g,'')}')"`:''}></div>
+    <div class="phead"${cs&&x.k.lvl?` style="--k:${kolor(x.k.lvl)}"`:''}>${av(x)}<div><h2 tabindex="-1">${e(k)}</h2><p>${e(x.nick)}${ma?`, ${L.indexOf(x)+1}. w ekipie`:''}</p></div><div class="pr"><div><div class="ranga">${ma?(cs?`${x.poz} <small>Elo</small>`:`${e(nazwa(x.k.solo))} <small>${x.k.solo.lp} LP</small>`):'<small>Bez rangi</small>'}</div>${x.zm?`<div class="zm"><span class="${x.zm>0?'up':'down'}">${znak(x.zm,x.j)}</span> w 7 dni</div>`:''}</div>${znaczek(x)}</div>${linki}</div>
+    <div class="pg">${tlo}${srodek}${komp}${odz}</div>
+    ${moje.length?`<h2>Ostatnie mecze</h2><ol class="gm">${moje.slice(0,ilePM).map(m=>wiersz(m,k)).join('')}</ol>${moje.length>ilePM?'<button class="wiecej" id="pwiecej">Pokaż więcej</button>':''}`:''}`;
+  const b=$('pwiecej');if(b)b.onclick=()=>{ilePM+=10;profil();obrazki()};
+}
+function przejscie(){
+  if(!D)return;const k=wybrany();if(k!==ktoryProfil)ilePM=10;profil();obrazki();
+  if(k){scrollTo({top:0,behavior:'instant'});const h=document.querySelector('#profil h2');if(h&&ktoryProfil!==k)h.focus({preventScroll:true})}
+  else{const c=location.hash&&document.getElementById(location.hash.slice(1));if(c&&ktoryProfil)c.scrollIntoView({behavior:'instant'})}
+  ktoryProfil=k;
+}
+addEventListener('hashchange',przejscie);
+$('meczwiecej').onclick=()=>{ileM+=20;mecze();obrazki()};
+$('duowiecej').onclick=()=>{wszD=true;duety();obrazki()};
 function rekordy(){
   const R=[],M=L.filter(x=>x.poz>=0);
   const naj=(t,f,fmt,min=-Infinity)=>{const x=M.map(m=>[m,f(m)]).filter(v=>v[1]!=null&&v[1]>min).sort((a,b)=>b[1]-a[1])[0];if(x)R.push([t,x[0],fmt(x[1],x[0])])};
@@ -218,11 +360,12 @@ function rekordy(){
   $('rekordy').hidden=!R.length;
 }
 function duety(){
-  const d=(D.duety||{})[G==='cs'?'faceit':'lol'],MIN=5,kto=n=>L.find(x=>x.o.ksywa===n);
+  const d=(D.duety||{})[G==='cs'?'faceit':'lol'],MIN=5;
   sekcja('duety',d);if(!d)return;
   const P=d.pary.filter(p=>p[2]>=MIN&&kto(p[0])&&kto(p[1])).map(p=>[...p,Math.round(100*p[3]/p[2])]).sort((a,b)=>b[4]-a[4]||b[2]-a[2]);
   $('duopis').textContent=P.length?`Kto z kim wygrywa, od najlepszych. Mecze w jednej drużynie z ostatnich 90 dni, od ${MIN} wspólnych.`:`Żadna para nie ma jeszcze ${MIN} wspólnych meczów z ostatnich 90 dni.`;
-  $('duolista').innerHTML=P.map(p=>`<li><span class="dw">${av(kto(p[0]))}${av(kto(p[1]))}</span><span><b>${e(p[0])} i ${e(p[1])}</b><small>${ile(p[2],'mecz','mecze','meczów')}, ${ile(p[3],'wygrany','wygrane','wygranych')}</small></span><strong class="${p[4]>=50?'up':'down'}">${p[4]}%</strong></li>`).join('');
+  $('duowiecej').hidden=wszD||P.length<=8;
+  $('duolista').innerHTML=(wszD?P:P.slice(0,8)).map(p=>`<li><span class="dw">${av(kto(p[0]))}${av(kto(p[1]))}</span><span><b>${e(p[0])} i ${e(p[1])}</b><small>${ile(p[2],'mecz','mecze','meczów')}, ${ile(p[3],'wygrany','wygrane','wygranych')}</small></span><strong class="${p[4]>=50?'up':'down'}">${p[4]}%</strong></li>`).join('');
 }
 function mapy(){
   const M={};
@@ -242,7 +385,7 @@ const sekcja=(id,jest)=>{$(id).hidden=!jest;document.querySelector(`nav [href="#
 function obrazki(){
   document.querySelectorAll('img.av').forEach(i=>i.onerror=()=>{const z=document.createElement('span');z.className='av';z.textContent=i.dataset.l;i.replaceWith(z)});
   document.querySelectorAll('.emb img').forEach(i=>i.onerror=()=>i.parentNode.remove());
-  document.querySelectorAll('.mainy img').forEach(i=>i.onerror=()=>i.remove());
+  document.querySelectorAll('.mainy img,.ch').forEach(i=>i.onerror=()=>i.remove());
 }
 function rysuj(){
   document.body.dataset.m=G;
@@ -251,14 +394,14 @@ function rysuj(){
   const s=D.stan[G==='cs'?'faceit':'lol'],czas=Math.max(0,...L.map(x=>x.k.ok||0));
   const stan={'brak klucza':'Automat czeka na klucz API.','zły klucz':'Klucz API wygasł albo jest błędny.','awaria':'API chwilowo nie odpowiada.'}[s];
   $('info').textContent=[G==='cs'?'Kolejność według Elo.':'Kolejność według Solo/Duo.',czas&&`Dane z ${data(czas,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`,stan].filter(Boolean).join(' ');
-  $('lista').innerHTML=L.map(karta).join('');
-  duety();mapy();kiedy();rekordy();obrazki();
+  zbierzMecze();$('lista').innerHTML=L.map(karta).join('');
+  mecze();duety();sklady();mapy();kiedy();rekordy();wstyd();profil();obrazki();
 }
 async function wczytaj(){
-  for(const u of ZRODLA){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const n=await r.json();if(D&&n.t===D.t)return;D=n;rysuj();return}catch(x){console.error(x)}}
+  for(const u of ZRODLA){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const n=await r.json();if(D&&n.t===D.t)return;const pierwszy=!D;D=n;rysuj();if(pierwszy&&location.hash)przejscie();return}catch(x){console.error(x)}}
   if(!D)$('info').textContent='Nie udało się wczytać rang. Odśwież stronę za chwilę.';
 }
-document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;try{localStorage.setItem('ekipa',G)}catch(x){}if(D)rysuj()});
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;ileM=ilePM=10;wszD=false;try{localStorage.setItem('ekipa',G)}catch(x){}if(D)rysuj()});
 wczytaj();setInterval(()=>{if(!document.hidden)wczytaj()},3e5);
 </script>
 </body>

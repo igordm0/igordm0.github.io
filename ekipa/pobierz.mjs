@@ -161,27 +161,38 @@ const GODZ = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23
 
 async function wspolneFaceit(klucz) {
   const h = { Authorization: `Bearer ${klucz}` };
-  const kto = new Map(osoby.filter((o) => o.faceit && konta[o.faceit.id]?.id).map((o) => [konta[o.faceit.id].id, o.ksywa]));
-  const mecze = new Map();
-  for (const id of kto.keys()) {
-    for (let s = 0; s < STRON; s++) {
-      const x = (await pobierz(`${FACEIT}/players/${id}/history?game=cs2&from=${OD}&offset=${s * 100}&limit=100`, h))?.items || [];
-      for (const m of x) if (/^finished$/i.test(m.status || '')) mecze.set(m.match_id, m);
-      if (x.length < 100) break;
+  const druzyny = new Map(); // mecz + wynik = jedna drużyna; w środku nasi z tego meczu
+  for (const o of osoby) {
+    const id = o.faceit && konta[o.faceit.id]?.id;
+    if (!id) continue;
+    for (let s = 0; s < 8; s++) {
+      const x = (await pobierz(`${FACEIT}/players/${id}/games/cs2/stats?offset=${s * 100}&limit=100`, h))?.items || [];
+      let stare90 = false;
+      for (const { stats: m } of x) {
+        const t = Number(m['Match Finished At']) || 0, n = (k) => Number(m[k]) || 0;
+        if (t < OD * 1000) { stare90 = true; continue; }
+        if (m['Game Mode'] !== '5v5') continue;
+        const w = String(m.Result) === '1' ? 1 : 0, k = `${m['Match Id']}|${w}`;
+        const pkt = String(m.Score).split('/').map(Number).sort((a, b) => (w ? b - a : a - b));
+        const d = druzyny.get(k) || { id: m['Match Id'], t, m: String(m.Map).replace(/^de_/, ''), s: pkt.join(':'), w, g: {} };
+        d.g[o.ksywa] = [n('Kills'), n('Deaths'), n('Assists'), Math.round(n('ADR')), n('Penta Kills'), n('Rounds')];
+        druzyny.set(k, d);
+      }
+      if (x.length < 100 || stare90) break;
     }
   }
+  const mecze = [...druzyny.values()].sort((a, b) => b.t - a.t);
   const sklady = [], stos = {}, pora = {}, tydzien = {};
   const plus = (o, k, w) => { o[k] = o[k] || [0, 0]; o[k][0]++; if (w) o[k][1]++; };
-  for (const m of mecze.values()) for (const f of ['faction1', 'faction2']) {
-    const nasi = [...new Set((m.teams?.[f]?.players || []).map((p) => kto.get(p.player_id)).filter(Boolean))];
-    if (!nasi.length) continue;
-    const w = m.results?.winner === f, t = (m.finished_at > 1e12 ? m.finished_at / 1000 : m.finished_at) || 0;
-    plus(stos, nasi.length, w);
-    if (t) plus(pora, Math.floor(GODZ.format(new Date(t * 1000)) / 6), w); // 0 noc, 1 rano, 2 popołudnie, 3 wieczór
-    if (t > teraz / 1000 - 7 * 86400) for (const n of nasi) tydzien[n] = (tydzien[n] || 0) + 1;
-    if (nasi.length > 1) sklady.push(nasi.map((n) => [n, w]));
+  for (const m of mecze) {
+    const nasi = Object.keys(m.g);
+    plus(stos, nasi.length, m.w);
+    plus(pora, Math.floor(GODZ.format(new Date(m.t)) / 6), m.w); // 0 noc, 1 rano, 2 popołudnie, 3 wieczór
+    if (m.t > teraz - 7 * 864e5) for (const n of nasi) tydzien[n] = (tydzien[n] || 0) + 1;
+    if (nasi.length > 1) sklady.push(nasi.map((n) => [n, m.w]));
   }
-  return { pary: pary(sklady), mecze: sklady.length, stos, pora, tydzien };
+  console.log(`  mecze FACEIT z 90 dni: ${mecze.length}`);
+  return { duety: { pary: pary(sklady), mecze: sklady.length, stos, pora, tydzien }, mecze };
 }
 
 const TRYBY = new Set(['CLASSIC', 'ARAM', 'SWIFTPLAY']);
@@ -245,7 +256,7 @@ async function wspolneLol(klucz, zapas, gry) {
 }
 
 const duety = { ...(stare.duety || {}) };
-let lolMecze = stare.lolMecze || {}, lolGry = stare.lolGry || {}, lolForma = stare.lolForma || {};
+let lolMecze = stare.lolMecze || {}, lolGry = stare.lolGry || {}, lolForma = stare.lolForma || {}, csMecze = stare.csMecze || [], odznaki = stare.odznaki || {};
 // Po zmianie ksywy w gracze.json przepisujemy ją w zapisanych meczach (osobę poznajemy po koncie).
 const konto = (o) => [o.faceit?.id, ...(o.lol || []).map((x) => x.id)].filter(Boolean);
 const nowaKsywa = new Map((stare.osoby || []).map((s) => [s.ksywa, osoby.find((o) => konto(o).some((id) => konto(s).includes(id)))?.ksywa || s.ksywa]));
@@ -254,16 +265,50 @@ const nkObiekt = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [nk
 lolMecze = Object.fromEntries(Object.entries(lolMecze).map(([id, d]) => [id, d.map((sklad) => sklad.map(([k, w]) => [nk(k), w]))]));
 lolGry = Object.fromEntries(Object.entries(lolGry).map(([id, x]) => [id, { ...x, g: nkObiekt(x.g) }]));
 lolForma = nkObiekt(lolForma);
+odznaki = nkObiekt(odznaki);
+csMecze = csMecze.map((m) => ({ ...m, g: nkObiekt(m.g) }));
 for (const d of Object.values(duety)) {
   d.pary = d.pary.map(([a, b, ...r]) => [nk(a), nk(b), ...r]);
   if (d.tydzien) d.tydzien = nkObiekt(d.tydzien);
 }
-if (stan.faceit === 'ok') try { duety.faceit = await wspolneFaceit(process.env.FACEIT_API_KEY.replace(/^Bearer\s+/i, '').replace(/[\s"']/g, '')); } catch (e) { console.log(`Duety FACEIT: ${e.message}`); }
+if (stan.faceit === 'ok') try {
+  const w = await wspolneFaceit(process.env.FACEIT_API_KEY.replace(/^Bearer\s+/i, '').replace(/[\s"']/g, ''));
+  duety.faceit = w.duety; csMecze = w.mecze;
+} catch (e) { console.log(`Duety FACEIT: ${e.message}`); }
 if (stan.lol === 'ok') try {
   const w = await wspolneLol(process.env.RIOT_API_KEY.replace(/[\s"']/g, ''), lolMecze, lolGry);
   lolMecze = w.zapas; lolGry = w.gry; lolForma = w.forma; duety.lol = w.duety;
 } catch (e) { console.log(`Duety LoL: ${e.message}`); }
 for (const k of Object.values(konta)) delete k.puuid; // zbędny na stronie
+
+// ---------- odznaki: raz zdobyte zostają na zawsze ----------
+const DZIEN = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' });
+for (const o of osoby) {
+  const mam = odznaki[o.ksywa] = odznaki[o.ksywa] || {};
+  const daj = (id, ok, dop) => { if (ok && !mam[id]) mam[id] = { t: teraz, ...(dop ? { dop } : {}) }; };
+  const f = (o.faceit && konta[o.faceit.id]) || {}, moje = csMecze.filter((m) => m.g[o.ksywa]);
+  daj('cs-as', moje.some((m) => m.g[o.ksywa][4] > 0));
+  daj('cs-30', moje.some((m) => m.g[o.ksywa][0] >= 30));
+  daj('cs-seria', f.seria >= 8);
+  daj('cs-nocny', moje.filter((m) => GODZ.format(new Date(m.t)) < 6).length >= 50);
+  daj('cs-500', f.mecze >= 500);
+  daj('cs-1000', f.mecze >= 1000);
+  daj('cs-lvl10', f.lvl >= 10);
+  daj('cs-piatka', moje.some((m) => m.w && Object.keys(m.g).length === 5));
+  const dni = {};
+  for (const m of moje) { const d = DZIEN.format(new Date(m.t - 6 * 36e5)); dni[d] = (dni[d] || 0) + 1; } // dzień kończy się o 6 rano
+  daj('cs-maraton', Math.max(0, ...Object.values(dni)) >= 8);
+  const naj = (duety.faceit?.pary || []).find((p) => p.slice(0, 2).includes(o.ksywa));
+  daj('cs-duet', naj?.[2] >= 50, naj && (naj[0] === o.ksywa ? naj[1] : naj[0]));
+  const l = o.lol.map((a) => konta[a.id] || {}), gry = Object.values(lolGry).map((x) => x.g[o.ksywa]).filter(Boolean);
+  daj('lol-penta', gry.some((g) => g.p5 > 0));
+  daj('lol-czysto', gry.some((g) => g.w && g.d === 0));
+  daj('lol-500k', l.some((k) => (k.mistrz || []).some((m) => m.pkt >= 5e5)));
+  daj('lol-400', l.some((k) => k.solo && k.solo.w + k.solo.l >= 400));
+  daj('lol-emerald', l.some((k) => pozycja(k.solo) >= 2000));
+  daj('lol-500lvl', l.some((k) => k.poziom >= 500));
+  daj('lol-20k', gry.some((g) => g.k >= 20));
+}
 
 // ---------- powiadomienia na Discordzie ----------
 const TN = { IRON: 'Iron', BRONZE: 'Bronze', SILVER: 'Silver', GOLD: 'Gold', PLATINUM: 'Platinum', EMERALD: 'Emerald', DIAMOND: 'Diamond', MASTER: 'Master', GRANDMASTER: 'Grandmaster', CHALLENGER: 'Challenger' };
@@ -307,6 +352,6 @@ try {
   const c = await pobierz(`https://ddragon.leagueoflegends.com/cdn/${ddragon}/data/pl_PL/champion.json`);
   nazwy = Object.fromEntries(Object.values(c.data).map((x) => [x.key, x.name]));
 } catch { /* zostają poprzednie */ }
-const uzyte = new Set(Object.values(konta).flatMap((k) => (k.mistrz || []).map((m) => String(m.id))));
+const uzyte = new Set(Object.values(konta).flatMap((k) => (k.mistrz || []).map((m) => String(m.id))).concat(Object.values(lolGry).flatMap((x) => Object.values(x.g).map((g) => String(g.ch)))));
 nazwy = Object.fromEntries(Object.entries(nazwy).filter(([k]) => uzyte.has(k)));
-fs.writeFileSync(NOWE, JSON.stringify({ t: teraz, stan, ddragon, osoby, konta, historia, peaki, nazwy, duety, lolMecze, lolGry, lolForma }));
+fs.writeFileSync(NOWE, JSON.stringify({ t: teraz, stan, ddragon, osoby, konta, historia, peaki, nazwy, duety, lolMecze, lolGry, lolForma, csMecze, odznaki }));
