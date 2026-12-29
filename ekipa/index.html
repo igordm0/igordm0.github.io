@@ -220,7 +220,7 @@ function rekordy(){
 }
 function duety(){
   const d=(D.duety||{})[G==='cs'?'faceit':'lol'],MIN=5,kto=n=>L.find(x=>x.o.ksywa===n);
-  $('duety').hidden=!d;if(!d)return;
+  $('duety').hidden=!d;document.querySelector('nav [href="#duety"]').hidden=!d;if(!d)return;
   const P=d.pary.filter(p=>p[2]>=MIN&&kto(p[0])&&kto(p[1])).map(p=>[...p,Math.round(100*p[3]/p[2])]).sort((a,b)=>b[4]-a[4]||b[2]-a[2]);
   $('duopis').textContent=P.length?`Kto z kim wygrywa, od najlepszych. Mecze w jednej drużynie z ostatnich 90 dni, od ${MIN} wspólnych.`:`Żadna para nie ma jeszcze ${MIN} wspólnych meczów z ostatnich 90 dni.`;
   $('duolista').innerHTML=P.map(p=>`<li><span class="dw">${av(kto(p[0]))}${av(kto(p[1]))}</span><span><b>${e(p[0])} i ${e(p[1])}</b><small>${ile(p[2],'mecz','mecze','meczów')}, ${ile(p[3],'wygrany','wygrane','wygranych')}</small></span><strong class="${p[4]>=50?'up':'down'}">${p[4]}%</strong></li>`).join('');
