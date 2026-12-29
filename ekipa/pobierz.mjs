@@ -41,12 +41,14 @@ async function faceit(nick, klucz) {
   const st = await pobierz(`${FACEIT}/players/${g.player_id}/stats/cs2`, h);
   const l = st?.lifetime || {};
   // Najlepsza mapa: od 10 meczów, żeby jedna wygrana nie dawała 100%.
-  const mapa = (st?.segments || []).filter((m) => m.type === 'Map' && m.mode === '5v5' && Number(m.stats?.Matches) >= 10)
-    .map((m) => ({ n: m.label, wr: Number(m.stats['Win Rate %']), ile: Number(m.stats.Matches), img: m.img_regular || '' }))
+  const mapy = (st?.segments || []).filter((m) => m.type === 'Map' && m.mode === '5v5')
+    .map((m) => ({ n: m.label, wr: Number(m.stats['Win Rate %']), ile: Number(m.stats.Matches), w: Number(m.stats.Wins) || 0, img: m.img_regular || '' }));
+  const mapa = mapy.filter((m) => m.ile >= 10)
     .sort((a, b) => b.wr - a.wr || b.ile - a.ile)[0] || null;
   const n = (k) => (l[k] == null || Number.isNaN(Number(l[k])) ? null : Number(l[k]));
   return { ok: teraz, id: g.player_id, avatar: g.avatar || '', elo: cs.faceit_elo, lvl: cs.skill_level, kd: n('Average K/D Ratio'), wr: n('Win Rate %'),
-    mecze: n('Matches'), adr: n('ADR'), hs: n('Average Headshots %'), seria: n('Longest Win Streak'), mapa, forma: (l['Recent Results'] || []).map((x) => (String(x) === '1' ? 'W' : 'L')).join('') };
+    mecze: n('Matches'), adr: n('ADR'), hs: n('Average Headshots %'), seria: n('Longest Win Streak'), mapa, mapy,
+    clutch: n('1v1 Win Rate'), clutch2: n('1v2 Win Rate'), entry: n('Entry Success Rate'), awp: n('Sniper Kill Rate'), flash: n('Enemies Flashed per Round'), util: n('Utility Damage per Round'), forma: (l['Recent Results'] || []).map((x) => (String(x) === '1' ? 'W' : 'L')).join('') };
 }
 
 async function lol({ nick, serwer }, klucz) {
@@ -155,6 +157,8 @@ function pary(mecze) {
   return [...m.values()].sort((a, b) => b[2] - a[2]);
 }
 
+const GODZ = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Warsaw' });
+
 async function wspolneFaceit(klucz) {
   const h = { Authorization: `Bearer ${klucz}` };
   const kto = new Map(osoby.filter((o) => o.faceit && konta[o.faceit.id]?.id).map((o) => [konta[o.faceit.id].id, o.ksywa]));
@@ -166,16 +170,23 @@ async function wspolneFaceit(klucz) {
       if (x.length < 100) break;
     }
   }
-  const sklady = [];
+  const sklady = [], stos = {}, pora = {}, tydzien = {};
+  const plus = (o, k, w) => { o[k] = o[k] || [0, 0]; o[k][0]++; if (w) o[k][1]++; };
   for (const m of mecze.values()) for (const f of ['faction1', 'faction2']) {
     const nasi = [...new Set((m.teams?.[f]?.players || []).map((p) => kto.get(p.player_id)).filter(Boolean))];
-    if (nasi.length > 1) sklady.push(nasi.map((n) => [n, m.results?.winner === f]));
+    if (!nasi.length) continue;
+    const w = m.results?.winner === f, t = (m.finished_at > 1e12 ? m.finished_at / 1000 : m.finished_at) || 0;
+    plus(stos, nasi.length, w);
+    if (t) plus(pora, Math.floor(GODZ.format(new Date(t * 1000)) / 6), w); // 0 noc, 1 rano, 2 popołudnie, 3 wieczór
+    if (t > teraz / 1000 - 7 * 86400) for (const n of nasi) tydzien[n] = (tydzien[n] || 0) + 1;
+    if (nasi.length > 1) sklady.push(nasi.map((n) => [n, w]));
   }
-  return { pary: pary(sklady), mecze: sklady.length };
+  return { pary: pary(sklady), mecze: sklady.length, stos, pora, tydzien };
 }
 
 const TRYBY = new Set(['CLASSIC', 'ARAM', 'SWIFTPLAY']);
-async function wspolneLol(klucz, zapas) {
+const OSTATNIE = 20;
+async function wspolneLol(klucz, zapas, gry) {
   const h = { 'X-Riot-Token': klucz }, B = RIOT || 'https://europe.api.riotgames.com';
   const kto = new Map(osoby.flatMap((o) => o.lol.map((a) => [konta[a.id]?.puuid, o.ksywa])).filter(([p]) => p));
   const kiedy = new Map(); // mecz -> kto w nim był
@@ -186,12 +197,18 @@ async function wspolneLol(klucz, zapas) {
       if (ids.length < 100) break;
     }
   }
+  // Forma: ostatnie rankedy każdej osoby.
+  const forma = new Set();
+  for (const puuid of kto.keys()) ((await pobierz(`${B}/lol/match/v5/matches/by-puuid/${puuid}/ids?type=ranked&count=${OSTATNIE}`, h)) || []).forEach((id) => forma.add(id));
   // Szczegóły pobieramy raz i tylko dla meczów, w których było przynajmniej dwoje z nas.
   const wspolne = [...kiedy].filter(([, k]) => k.size > 1).map(([id]) => id).sort().reverse();
-  const nowe = {};
-  let limit = 60;
-  for (const id of wspolne) {
-    if (zapas[id]) { nowe[id] = zapas[id]; continue; }
+  const nowe = {}, noweGry = {}, doDuetow = new Set(wspolne);
+  let limit = 120;
+  for (const id of new Set([...forma, ...wspolne])) {
+    const maDuet = !doDuetow.has(id) || zapas[id], maGre = !forma.has(id) || gry[id];
+    if (zapas[id] && doDuetow.has(id)) nowe[id] = zapas[id];
+    if (gry[id] && forma.has(id)) noweGry[id] = gry[id];
+    if (maDuet && maGre) continue;
     if (limit-- <= 0) continue; // reszta przy następnym uruchomieniu
     let i;
     try { i = (await pobierz(`${B}/lol/match/v5/matches/${id}`, h))?.info; } catch (e) {
@@ -200,19 +217,39 @@ async function wspolneLol(klucz, zapas) {
     }
     // Bez gier własnych (zasady Riota), botów, remake'ów i trybów bez dwóch drużyn.
     const ok = i && i.queueId > 0 && i.gameType !== 'CUSTOM_GAME' && TRYBY.has(i.gameMode) && !(i.queueId >= 800 && i.queueId < 900) && !i.participants.some((p) => p.gameEndedInEarlySurrender);
-    nowe[id] = ok ? [100, 200].map((t) => i.participants.filter((p) => p.teamId === t && kto.has(p.puuid)).map((p) => [kto.get(p.puuid), p.win ? 1 : 0])).filter((x) => x.length > 1) : [];
+    if (forma.has(id)) {
+      const g = {};
+      if (ok) for (const p of i.participants) if (kto.has(p.puuid)) {
+        const min = Math.max(1, (p.timePlayed || i.gameDuration) / 60);
+        g[kto.get(p.puuid)] = { w: p.win ? 1 : 0, k: p.kills, d: p.deaths, a: p.assists, cs: Math.round(10 * (p.totalMinionsKilled + p.neutralMinionsKilled) / min) / 10, dmg: Math.round(p.totalDamageDealtToChampions / min), wiz: Math.round(100 * p.visionScore / min) / 100, rola: p.teamPosition || '', ch: p.championId, p5: p.pentaKills || 0 };
+      }
+      noweGry[id] = { t: i?.gameEndTimestamp || 0, g };
+    }
+    if (doDuetow.has(id)) nowe[id] = ok ? [100, 200].map((t) => i.participants.filter((p) => p.teamId === t && kto.has(p.puuid)).map((p) => [kto.get(p.puuid), p.win ? 1 : 0])).filter((x) => x.length > 1) : [];
   }
   const sklady = Object.values(nowe).flat();
   console.log(`  wspólne mecze LoL: ${wspolne.length}, w bazie: ${Object.keys(nowe).length}`);
-  return { zapas: nowe, duety: { pary: pary(sklady), mecze: sklady.length } };
+  // Podsumowanie formy na kartę.
+  const podsum = {};
+  const wszystkie = Object.values(noweGry).sort((a, b) => b.t - a.t);
+  for (const ksywa of new Set(kto.values())) {
+    const m = wszystkie.map((x) => x.g[ksywa]).filter(Boolean).slice(0, OSTATNIE);
+    if (!m.length) continue;
+    const sr = (k) => m.reduce((a, x) => a + x[k], 0) / m.length, su = (k) => m.reduce((a, x) => a + x[k], 0), role = {};
+    m.forEach((x) => { if (x.rola) role[x.rola] = (role[x.rola] || 0) + 1; });
+    podsum[ksywa] = { ile: m.length, w: su('w'), kda: Math.round(100 * (su('k') + su('a')) / Math.max(1, su('d'))) / 100, cs: Math.round(10 * sr('cs')) / 10, dmg: Math.round(sr('dmg')), wiz: Math.round(100 * sr('wiz')) / 100, p5: su('p5'),
+      zgony: Math.round(10 * sr('d')) / 10, rola: Object.entries(role).sort((a, b) => b[1] - a[1])[0]?.[0] || '', forma: m.slice(0, 5).map((x) => (x.w ? 'W' : 'L')).join('') };
+  }
+  console.log(`  rankedy do formy: ${Object.keys(noweGry).length} z ${forma.size}`);
+  return { zapas: nowe, gry: noweGry, forma: podsum, duety: { pary: pary(sklady), mecze: sklady.length } };
 }
 
 const duety = { ...(stare.duety || {}) };
-let lolMecze = stare.lolMecze || {};
+let lolMecze = stare.lolMecze || {}, lolGry = stare.lolGry || {}, lolForma = stare.lolForma || {};
 if (stan.faceit === 'ok') try { duety.faceit = await wspolneFaceit(process.env.FACEIT_API_KEY.replace(/^Bearer\s+/i, '').replace(/[\s"']/g, '')); } catch (e) { console.log(`Duety FACEIT: ${e.message}`); }
 if (stan.lol === 'ok') try {
-  const w = await wspolneLol(process.env.RIOT_API_KEY.replace(/[\s"']/g, ''), lolMecze);
-  lolMecze = w.zapas; duety.lol = w.duety;
+  const w = await wspolneLol(process.env.RIOT_API_KEY.replace(/[\s"']/g, ''), lolMecze, lolGry);
+  lolMecze = w.zapas; lolGry = w.gry; lolForma = w.forma; duety.lol = w.duety;
 } catch (e) { console.log(`Duety LoL: ${e.message}`); }
 for (const k of Object.values(konta)) delete k.puuid; // zbędny na stronie
 
@@ -260,4 +297,4 @@ try {
 } catch { /* zostają poprzednie */ }
 const uzyte = new Set(Object.values(konta).flatMap((k) => (k.mistrz || []).map((m) => String(m.id))));
 nazwy = Object.fromEntries(Object.entries(nazwy).filter(([k]) => uzyte.has(k)));
-fs.writeFileSync(NOWE, JSON.stringify({ t: teraz, stan, ddragon, osoby, konta, historia, peaki, nazwy, duety, lolMecze }));
+fs.writeFileSync(NOWE, JSON.stringify({ t: teraz, stan, ddragon, osoby, konta, historia, peaki, nazwy, duety, lolMecze, lolGry, lolForma }));
