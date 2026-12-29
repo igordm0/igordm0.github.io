@@ -47,3 +47,14 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 - **Od razu, bez czekania**: Actions → Ekipa → Run workflow.
 
 Modele broni i dłoni są w pliku `weapons.bin`. Bez niego mapa działa, ale nie widać broni.
+
+## Perełki
+
+Terminal skinów CS2 w folderze `perelki`, statyczny, bez backendu.
+
+- `perelki/index.html`: cała strona
+- `perelki/zbieracz/zbierz.mjs`: pobiera ceny (CSFloat, Skinport, Market.CSGO, NBP) i liczy ocenę. Opis formatu JSON jest na górze pliku. Testy: `node --test perelki/zbieracz/test.mjs`
+- `.github/workflows/perelki.yml`: uruchamia zbieracz według harmonogramu i zapisuje wynik na gałęzi `perelki-dane`. **Nie usuwaj tej gałęzi**: jest na niej codzienna historia cen, której nie da się odtworzyć
+- `perelki/h`: historia ze Steama do czerwca 2026, `perelki/test.json`: wyniki backtestu
+
+Gdy ceny są stare: Actions, Perelki, „Run workflow”.
