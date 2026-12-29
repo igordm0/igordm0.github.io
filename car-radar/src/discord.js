@@ -30,6 +30,7 @@ export async function sendDigest(cars, cfg) {
         color: COLOR[c.tier],
         description: [
           `**${zl(c.price)}** · ${c.mileage ? `${Math.round(c.mileage / 1000)} tys. km` : 'przebieg?'} · ${c.city ?? '?'}${c.distance_km !== null ? `, ${c.distance_km} km` : ''}`,
+          c.total_cost ? `Razem na start ok. ${zl(c.total_cost)} (z OC, formalnościami i naprawami)` : '',
           c.variant, c.summary, flags.length ? `\`\`\`diff\n${flags.join('\n')}\n\`\`\`` : '',
         ].filter(Boolean).join('\n').slice(0, 1500),
         ...(c.image ? { thumbnail: { url: c.image } } : {}),

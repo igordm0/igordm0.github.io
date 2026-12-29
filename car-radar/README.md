@@ -63,6 +63,17 @@ Każde kryterium ma 0-100 punktów (więcej = lepiej), a wynik to średnia ważo
 - Mediana liczy się z ofert do `BUDGET_MAX`, więc przy droższych modelach (Volvo S60) jest zaniżona względem całego rynku.
 - Bez klucza AI działają proste reguły na tekście opisu.
 
+## Koszt na start
+
+Przy każdym aucie widać sumę: cena, PCC, rejestracja, badanie techniczne, OC na rok, serwis startowy i prawdopodobne naprawy.
+
+- **OC:** mediany dla kierowców 18-25 lat (rankomat.pl, pierwsza połowa 2026) według pojemności, z korektą na markę. Bez AC.
+- **Typowe naprawy:** każda ma przedział cen i szansę. Do sumy wchodzi średnia cena razy szansa. Szansa rośnie z przebiegiem, a maleje przy fakturach i świeżych naprawach.
+- **Naprawy z ogłoszenia:** AI wypisuje to, co wprost jest do zrobienia, i pomija to, co sprzedający już wymienił.
+- Suma nie wpływa na punkty. Do porównań służy filtr „Razem na start do” i sortowanie.
+
+Wszystkie kwoty i szanse są w `config/costs.json`. To przybliżenia, warto je poprawiać.
+
 ## Co gdzie zmienić
 
 | Co | Gdzie |
@@ -70,6 +81,7 @@ Każde kryterium ma 0-100 punktów (więcej = lepiej), a wynik to średnia ważo
 | Wagi | przycisk „Wagi” w panelu albo `config/config.json` |
 | Progi tierów, punkty za flagi, limity | `config/config.json` |
 | Modele i oceny silników | `config/models.json` (`"enabled": false` wyłącza model) |
+| Koszty napraw, OC, opłaty | `config/costs.json` |
 | Miasto, budżet, godzina, klucze | `.env` |
 
 Po zmianie w `config/`: `docker compose restart`. Po zmianie w `.env`: `docker compose up -d`.

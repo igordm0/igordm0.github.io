@@ -66,6 +66,12 @@ CREATE TABLE IF NOT EXISTS runs (
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 `);
 
+// Kolumny dodane po pierwszym wydaniu
+const columns = new Set(db.pragma('table_info(cars)').map((c) => c.name));
+for (const [name, type] of [['start_cost', 'INTEGER'], ['total_cost', 'INTEGER'], ['costs', 'TEXT']]) {
+  if (!columns.has(name)) db.exec(`ALTER TABLE cars ADD COLUMN ${name} ${type}`);
+}
+
 export const now = () => new Date().toISOString();
 
 export const getSetting = (key) => {

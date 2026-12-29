@@ -5,7 +5,7 @@ import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { aiName } from './ai.js';
 import { registerAuth } from './auth.js';
-import { CRITERIA, loadConfig, loadModels } from './config.js';
+import { CRITERIA, loadConfig, loadCosts, loadModels } from './config.js';
 import { db, now, setSetting } from './db.js';
 import { env } from './env.js';
 import { basePoint } from './geo.js';
@@ -15,12 +15,14 @@ export const STATUSES = ['nowe', 'obserwowane', 'do_kontaktu', 'odrzucone'];
 const TIERS = ['S', 'A', 'B', 'C'];
 const SORTS = {
   score: 'score DESC', price: 'price ASC', distance: 'distance_km IS NULL, distance_km ASC',
+  total: 'total_cost ASC',
   newest: 'first_seen DESC, score DESC', drop: '(price - COALESCE(prev_price, price)) * 1.0 / price ASC, score DESC',
 };
 
 basePoint(); // od razu wykryj literówkę w BASE_CITY
 loadConfig();
 loadModels();
+loadCosts();
 
 const app = Fastify({ logger: false, bodyLimit: 32 * 1024, trustProxy: true });
 app.addHook('onSend', async (req, reply) => {
@@ -40,6 +42,7 @@ const present = (c, names) => ({
   year: c.year, mileage: c.mileage, power: c.power, fuel: c.fuel, gearbox: c.gearbox, body: c.body,
   price: c.price, prevPrice: c.prev_price, priceChangedAt: c.price_changed_at,
   city: c.city, region: c.region, distance: c.distance_km, sellerType: c.seller_type, image: c.image,
+  startCost: c.start_cost, totalCost: c.total_cost, costs: c.costs ? JSON.parse(c.costs) : null,
   score: c.score, tier: c.tier, breakdown: JSON.parse(c.breakdown ?? '{}'), overBudget: !!c.over_budget,
   flags: JSON.parse(c.flags), summary: c.summary, analyzedBy: c.analyzed_by,
   status: c.status, note: c.note, hidden: !!c.hidden, active: !!c.active, firstSeen: c.first_seen, lastSeen: c.last_seen,
@@ -58,6 +61,7 @@ function where(q) {
   else if (q.hidden !== '1') and(`status <> 'odrzucone'`);
   if (q.model) and('model_id = ?', q.model);
   if (num(q.maxPrice) !== null) and('price <= ?', num(q.maxPrice));
+  if (num(q.maxTotal) !== null) and('total_cost <= ?', num(q.maxTotal));
   if (num(q.maxDist) !== null) and('distance_km <= ?', num(q.maxDist));
   return { sql: sql.join(' AND '), args };
 }

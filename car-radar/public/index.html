@@ -26,11 +26,12 @@
     <select name="tier"><option value="">Wszystkie</option><option>S</option><option>A</option><option>B</option><option>C</option></select></label>
   <label>Model <select name="model"><option value="">Wszystkie</option></select></label>
   <label>Cena do <input name="maxPrice" type="number" inputmode="numeric" min="0" step="500" placeholder="zł"></label>
+  <label>Razem na start do <input name="maxTotal" type="number" inputmode="numeric" min="0" step="500" placeholder="zł"></label>
   <label>Odległość do <input name="maxDist" type="number" inputmode="numeric" min="0" step="10" placeholder="km"></label>
   <label>Status
     <select name="status"><option value="">Bez odrzuconych</option><option value="nowe">Nowe</option><option value="obserwowane">Obserwowane</option><option value="do_kontaktu">Do kontaktu</option><option value="odrzucone">Odrzucone</option></select></label>
   <label>Kolejność
-    <select name="sort"><option value="score">Najlepszy wynik</option><option value="newest">Najnowsze</option><option value="price">Najtańsze</option><option value="distance">Najbliżej</option><option value="drop">Największy spadek ceny</option></select></label>
+    <select name="sort"><option value="score">Najlepszy wynik</option><option value="newest">Najnowsze</option><option value="price">Najtańsze</option><option value="total">Najtaniej razem na start</option><option value="distance">Najbliżej</option><option value="drop">Największy spadek ceny</option></select></label>
   <label class="check"><input name="over" type="checkbox" value="1"> Pokaż ponad budżet</label>
   <label class="check"><input name="hidden" type="checkbox" value="1"> Usunięte</label>
   <button type="reset" class="btn ghost">Wyczyść</button>

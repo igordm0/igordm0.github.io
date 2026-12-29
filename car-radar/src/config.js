@@ -16,6 +16,8 @@ export function loadConfig() {
   return cfg;
 }
 
+export const loadCosts = () => read('costs.json');
+
 export function loadModels({ all = false } = {}) {
   const models = read('models.json');
   return all ? models : models.filter((m) => m.enabled !== false);

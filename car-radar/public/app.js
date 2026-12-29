@@ -23,7 +23,7 @@ function h(tag, props = {}, ...kids) {
   el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false && x !== ''));
   return el;
 }
-const zl = (n) => `${n.toLocaleString('pl-PL')} zł`;
+const zl = (n) => `${n.toLocaleString('pl-PL')}\u00a0zł`;
 const day = (iso) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
 const when = (iso) => new Date(iso).toLocaleString('pl-PL', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 const barColor = (v) => (v >= 75 ? 'var(--good)' : v >= 50 ? 'var(--accent)' : 'var(--bad)');
@@ -57,6 +57,19 @@ const bars = (c) => h('div', { cls: 'bars' }, Object.entries(CRIT).map(([k, labe
   const v = c.breakdown.scores[k];
   return h('div', { cls: 'bar' }, h('span', {}, label), h('i', { style: `--v:${v};--c:${barColor(v)}` }), h('b', {}, v));
 }));
+const KIND = { fee: 'Formalności', oc: 'Ubezpieczenie', service: 'Serwis', ad: 'Do zrobienia według ogłoszenia', likely: 'Typowe naprawy tej wersji' };
+const startLine = (c, open) => c.costs && h('button', { cls: 'start', type: 'button', onclick: open, title: 'Cena, formalności, OC, serwis i prawdopodobne naprawy' },
+  h('span', {}, `Na start ok. +${zl(c.startCost)}`), h('b', {}, `razem ${zl(c.totalCost)}`));
+function costTable(c) {
+  const range = (i) => (i.min === i.max ? zl(i.max) : `${i.min.toLocaleString('pl-PL')} do ${zl(i.max)}`);
+  const row = (a, b, cls) => h('tr', { cls }, h('td', {}, a), h('td', {}, b));
+  return h('table', { cls: 'costs' }, h('tbody', {}, row('Razem na start, najpewniej', zl(c.totalCost), 'sum'), row('Gdyby trzeba było zrobić wszystko', zl(c.price + c.costs.worst), 'sum'), row('w tym cena auta', zl(c.price)),
+    Object.entries(KIND).flatMap(([kind, title]) => {
+      const items = c.costs.items.filter((i) => i.kind === kind).sort((a, b) => (kind === 'likely' ? b.expected - a.expected : 0));
+      return items.length ? [h('tr', { cls: 'head' }, h('td', { colspan: 2 }, title)), ...items.map((i) => row(
+        [i.label, i.chance && h('small', {}, `szansa ok. ${i.chance}%, do sumy: ${zl(i.expected)}`)], range(i)))] : [];
+    })));
+}
 function flagList(c, max = 99) {
   const all = [...c.flags.red.map((f) => ['r', f, state.flags.red]), ...c.flags.green.map((f) => ['g', f, state.flags.green])];
   if (!all.length) return null;
@@ -94,7 +107,7 @@ function card(c) {
         h('p', { cls: 'sub' }, c.variant), h('p', { cls: 'sub' }, facts(c)),
         h('p', { cls: 'sub' }, [c.city, c.distance !== null && `${c.breakdown.approxDistance ? 'ok. ' : ''}${c.distance} km`].filter(Boolean).join(', '))),
       h('div', { cls: 'money' }, h('span', { cls: 'price' }, zl(c.price)), priceDelta(c)),
-      bars(c), flagList(c, 4), h('p', { cls: 'summary' }, c.summary),
+      startLine(c, open), bars(c), flagList(c, 4), h('p', { cls: 'summary' }, c.summary),
       c.note && h('p', { cls: 'note-line' }, c.note),
       h('div', { cls: 'actions' }, statusSelect(c), h('a', { cls: 'btn', href: safeUrl(c.listings[0]?.url ?? ''), target: '_blank', rel: 'noopener noreferrer' }, PORTAL[c.listings[0]?.source] ?? 'Oferta'), removeButton(c))));
 }
@@ -115,6 +128,8 @@ const showDetail = guard(async (id) => {
       h('div', { cls: 'money' }, h('span', { cls: 'price' }, zl(c.price)), priceDelta(c), h('span', { cls: 'sub' }, `${facts(c)}. ${c.city ?? ''}${c.distance !== null ? `, ${c.distance} km` : ''}`)),
       h('div', { cls: 'links' }, c.listings.map((l) => h('a', { cls: 'btn', href: safeUrl(l.url), target: '_blank', rel: 'noopener noreferrer' }, `${PORTAL[l.source]}: ${zl(l.price)}${l.active ? '' : ' (zakończone)'}`))),
       block(c.analyzedBy === 'reguły' ? 'Wstępna ocena' : 'Ocena AI', h('p', { cls: 'summary', style: 'margin-bottom:10px' }, c.summary), flagList(c)),
+      c.costs && block('Ile przygotować na start', costTable(c), c.costs.done.length ? h('p', { cls: 'sub', style: 'margin-top:8px' }, `Pominięte, bo według ogłoszenia już zrobione: ${c.costs.done.join(', ')}.`) : null,
+        h('p', { cls: 'sub', style: 'margin-top:8px' }, 'To szacunek. OC to mediana dla kierowców 18-25 lat, Twoja wycena może się wyraźnie różnić. Bez AC i paliwa.')),
       h('div', { cls: 'cols' },
         block('Skąd ten wynik', c.breakdown.critical && h('p', { cls: 'sub', style: 'margin-bottom:8px' }, `Wynik ograniczony do C: ${c.breakdown.critical}.`),
           h('div', { cls: 'why' }, Object.entries(CRIT).map(([k, label]) => h('div', {},

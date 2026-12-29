@@ -36,7 +36,7 @@ globalThis.fetch = async (url, opt = {}) => {
     const body = JSON.parse(opt.body);
     world.ai.push(body);
     return world.aiReply ? world.aiReply(body) : json({ content: [{ type: 'text', text: JSON.stringify({
-      green: [{ type: 'serwis_udokumentowany', note: 'faktury' }, { type: 'zmyslona_flaga', note: 'x' }], red: [], looks: ['M-pakiet'], summary: 'Warto pojechać. Sprawdź pompę wody.' }) }], usage: { input_tokens: 1000, output_tokens: 200 } });
+      green: [{ type: 'serwis_udokumentowany', note: 'faktury' }, { type: 'zmyslona_flaga', note: 'x' }], red: [], looks: ['M-pakiet'], done: ['Pompa wody i termostat', 'zmyślone'], repairs: [{ name: 'Opony', min: 1000, max: 1600 }, { name: 'Zła cena', min: 9, max: 1 }], summary: 'Warto pojechać. Sprawdź pompę wody.' }) }], usage: { input_tokens: 1000, output_tokens: 200 } });
   }
   if (url.includes('discord.test')) { world.discord.push(JSON.parse(opt.body)); return new Response(null, { status: 204 }); }
   throw new Error(`Nieoczekiwany adres: ${url}`);
@@ -59,6 +59,14 @@ test('pełny skan: opis, zdjęcia, AI, wynik, Discord', async () => {
   assert.equal(bmw.analyzed_by, 'claude-haiku-5-5');
   assert.deepEqual(JSON.parse(bmw.flags).green.map((f) => f.type), ['serwis_udokumentowany', 'vin_podany'], 'nieznana flaga odrzucona, VIN z danych');
   assert.ok(bmw.score > 0 && bmw.distance_km > 50 && bmw.distance_km < 200);
+  const costs = JSON.parse(bmw.costs);
+  const item = (n) => costs.items.find((i) => i.label === n);
+  assert.equal(item('Podatek PCC 2%').expected, 560);
+  assert.equal(item('OC na rok (kierowca 18-25 lat)').expected, 2050);
+  assert.equal(item('Pompa wody i termostat'), undefined, 'już zrobione');
+  assert.deepEqual([item('Opony').kind, item('Opony').expected], ['ad', 1300]);
+  assert.equal(bmw.total_cost, bmw.price + bmw.start_cost);
+  assert.ok(costs.worst > costs.start && !item('Zła cena'));
   assert.equal(world.ai[0].output_config.format.type, 'json_schema');
   assert.ok(world.ai.some((b) => b.messages[0].content.some((c) => c.type === 'image')), 'zdjęcia dołączone');
   assert.ok(world.discord.length === 1 && world.discord[0].embeds.length >= 1);

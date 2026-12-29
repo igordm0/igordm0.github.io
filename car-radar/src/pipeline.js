@@ -2,7 +2,8 @@
 import crypto from 'node:crypto';
 import { AiConfigError, aiProviders, analyzeWithAi } from './ai.js';
 import { classify, pickVariant } from './classify.js';
-import { loadConfig, loadModels } from './config.js';
+import { loadConfig, loadCosts, loadModels } from './config.js';
+import { startCosts, typicalRepairs } from './costs.js';
 import { db, now } from './db.js';
 import { findCar } from './dedupe.js';
 import { sendDigest, sendWarning } from './discord.js';
@@ -99,6 +100,7 @@ const syncActive = () => db.prepare(`UPDATE cars SET active = EXISTS(SELECT 1 FR
 /** Przelicza położenie, wersję, flagi z reguł, punkty i tier wszystkich aktywnych aut. */
 export function rescoreAll(cfg = loadConfig()) {
   const models = new Map(loadModels({ all: true }).map((m) => [m.id, m]));
+  const costs = loadCosts();
   const cars = db.prepare('SELECT * FROM cars WHERE active = 1').all().filter((c) => models.has(c.model_id));
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
   const maxPrice = db.prepare('SELECT MAX(price) AS p FROM price_history WHERE car_id = ? AND at >= ?');
@@ -110,7 +112,8 @@ export function rescoreAll(cfg = loadConfig()) {
   }
   const byModel = Map.groupBy(cars, (c) => c.model_id);
   const save = db.prepare(`UPDATE cars SET variant = @variant, variant_uncertain = @uncertain, distance_km = @distance_km,
-    flags = @flags, summary = @summary, analyzed_by = @analyzed_by, score = @score, tier = @tier, breakdown = @breakdown, over_budget = @over WHERE id = @id`);
+    flags = @flags, summary = @summary, analyzed_by = @analyzed_by, score = @score, tier = @tier, breakdown = @breakdown, over_budget = @over,
+    start_cost = @start, total_cost = @total, costs = @costs WHERE id = @id`);
   db.transaction(() => {
     for (const c of cars) {
       const p = locate(c, knownCity);
@@ -121,7 +124,9 @@ export function rescoreAll(cfg = loadConfig()) {
       } else c.flags = JSON.parse(c.flags);
       const variant = variants.get(c.id);
       const r = scoreCar({ car: c, variant, peers: byModel.get(c.model_id), maxRecentPrice: maxPrice.get(c.id, since).p ?? c.price, cfg, budget: env.budget });
+      const start = startCosts({ car: c, make: models.get(c.model_id).otomoto.split('/')[0], costs });
       save.run({
+        start: start.start, total: start.total, costs: JSON.stringify(start),
         id: c.id, variant: variant.name, uncertain: bit(variant.uncertain), distance_km: c.distance_km, flags: JSON.stringify(c.flags),
         summary: c.summary, analyzed_by: c.analyzed_by, score: r.score, tier: r.tier, over: bit(r.overBudget),
         breakdown: JSON.stringify({ ...r.breakdown, note: variant.note, approxDistance: p.approx }),
@@ -215,8 +220,11 @@ async function runAi(cfg, stats, warnings) {
   stats.ai = { analyzed: 0, failed: 0, input: 0, output: 0, byModel: {} };
   if (!providers.length) return;
   const models = new Map(loadModels().map((m) => [m.id, m]));
+  const costs = loadCosts();
+  // Dobre auta ocenione przed dodaniem kosztów analizujemy jeszcze raz, żeby poznać naprawy z ogłoszenia
+  const noRepairs = (c) => c.score >= cfg.tiers.A && !c.flags.includes('"repairs"');
   const queue = db.prepare(`SELECT * FROM cars WHERE active = 1 AND hidden = 0 AND detailed = 1 AND ai_failures < 3 ORDER BY score DESC`).all()
-    .filter((c) => models.has(c.model_id) && (c.analyzed_by === 'reguły' || c.analysis_key !== analysisKey(c)))
+    .filter((c) => models.has(c.model_id) && (c.analyzed_by === 'reguły' || c.analysis_key !== analysisKey(c) || noRepairs(c)))
     .slice(0, cfg.ai.maxPerRun);
   let streak = 0;
   for (let i = 0; i < queue.length; i++) {
@@ -224,9 +232,9 @@ async function runAi(cfg, stats, warnings) {
     progress.step = `Analiza AI: ${i + 1} z ${queue.length} (${name})`;
     const model = models.get(car.model_id);
     try {
-      const r = await analyzeWithAi(car, pickVariant(car, model), model, cfg, { withPhotos: car.score >= cfg.ai.photosMinScore, provider });
+      const r = await analyzeWithAi(car, pickVariant(car, model), model, cfg, { withPhotos: car.score >= cfg.ai.photosMinScore, provider, repairNames: typicalRepairs(car, costs).map((r) => r[0]) });
       db.prepare('UPDATE cars SET flags = ?, summary = ?, analyzed_by = ?, analysis_key = ?, ai_failures = 0 WHERE id = ?')
-        .run(JSON.stringify({ green: r.green, red: r.red, looks: r.looks }), r.summary, name, analysisKey(car), car.id);
+        .run(JSON.stringify({ green: r.green, red: r.red, looks: r.looks, done: r.done, repairs: r.repairs }), r.summary, name, analysisKey(car), car.id);
       stats.ai.analyzed++;
       stats.ai.input += r.tokens.input;
       stats.ai.output += r.tokens.output;
