@@ -23,7 +23,11 @@ async function pobierz(url, naglowki) {
     if (o.ok) return o.json();
     if (o.status === 404) return null;
     if (o.status === 401 || o.status === 403) throw new ZlyKlucz();
-    if (proba >= 3 || (o.status !== 429 && o.status < 500)) throw new Error(`błąd ${o.status}: ${(await o.text()).slice(0, 300)}`);
+    if (proba >= 3 || (o.status !== 429 && o.status < 500)) {
+      const tresc = (await o.text()).slice(0, 300);
+      if (tresc.includes('invalid_token')) throw new ZlyKlucz(); // FACEIT zgłasza zły klucz kodem 400
+      throw new Error(`błąd ${o.status}: ${tresc}`);
+    }
     await spij((Number(o.headers.get('retry-after')) || 2 ** proba) * 1000);
   }
 }
