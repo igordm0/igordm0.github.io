@@ -41,4 +41,5 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 - **Nowa osoba**: dopisz ją do `ekipa/gracze.json`.
 - **Peak**: na razie ukryty, ale dalej się zapisuje. Pokazuje go `POKAZ_PEAK=true` w `ekipa/index.html`. API go nie podają, więc strona liczy go od pierwszego pomiaru. Dawny rekord dopisz osobie w `gracze.json`: `"peak": { "faceit": 1700, "lol": "Emerald II 40" }`.
 - **Klucze**: Settings → Secrets and variables → Actions, sekrety `RIOT_API_KEY` i `FACEIT_API_KEY`. Nigdy nie wpisuj ich do plików.
+- **Powiadomienia na Discordzie** (opcjonalne): sekret `DISCORD_WEBHOOK` z adresem webhooka kanału. Automat pisze o awansach, spadkach i zmianie lidera.
 - **Od razu, bez czekania**: Actions → Ekipa → Run workflow.

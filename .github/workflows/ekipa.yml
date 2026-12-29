@@ -31,6 +31,7 @@ jobs:
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }} # opcjonalny, powiadomienia o awansach
       # Osobna gałąź z jednym commitem: historia repo nie rośnie, a Pages nie buduje się co pół godziny.
       - name: Zapisz dane
         run: |
