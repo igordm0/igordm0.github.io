@@ -36,12 +36,13 @@ export function policz(cf, hist, ofe, katalog, cechy) {
       lo: g(h.last_90_days.min), hi: g(h.last_90_days.max), so: g(o.min_price), sq: o.quantity ?? null, su: h.item_page, ...(t ? { z: t.z, h: t.h, s: t.s, _t: t } : {}) });
   }
   // Typowy stosunek ceny na CSFloat do sprzedaży na Skinporcie, osobno dla rodzaju i przedziału ceny
+  // Najniższa z trzech median: jedna seria zawyżonych sprzedaży nie udaje wtedy przeceny
+  const baza = (x) => Math.min(x.d30[0], x.d90[0], x.d7[1] >= 4 ? x.d7[0] : Infinity);
   const klucz = (x) => (x.d30[0] < 5 ? 0 : x.d30[0] < 25 ? 1 : x.d30[0] < 100 ? 2 : 3), gr = {};
-  for (const x of W) if (x.d30[1] >= 8 && x.q >= 5) for (const q of [x.k + klucz(x), 'x' + klucz(x)]) (gr[q] ||= []).push(x.cf / x.d30[0]);
+  for (const x of W) if (x.d30[1] >= 8 && x.q >= 5) for (const q of [x.k + klucz(x), 'x' + klucz(x)]) (gr[q] ||= []).push(x.cf / baza(x));
   for (const x of W) {
     const a = gr[x.k + klucz(x)], m = mediana(a?.length >= 25 ? a : gr['x' + klucz(x)] || [1]);
-    const baza = x.d7[1] >= 4 ? Math.min(x.d7[0], x.d30[0]) : x.d30[0];
-    x.f = g(baza * m); x.o = g(1 - x.cf / x.f, 3); // o: o ile taniej niż zwykle
+    x.f = g(baza(x) * m); x.o = g(1 - x.cf / x.f, 3); // o: o ile taniej niż zwykle
     x.v = g((x.d30[1] * 3) / x.d90[1] - 1, 3); x.m = g(x.d30[0] / x.d90[0] - 1, 3);
   }
   const E = W.filter((x) => x._t?.b && x._t?.a && x.d30[0] >= 4 && x.d30[1] >= 8 && x.d90[1] >= 24);
