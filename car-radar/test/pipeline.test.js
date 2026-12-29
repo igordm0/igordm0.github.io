@@ -168,7 +168,7 @@ test('AI: najpierw Gemini, po wyczerpaniu limitu Claude', async () => {
     if (!String(url).includes('generativelanguage')) return real(url, opt);
     if (++calls > 1) return json({ error: { message: 'quota' } }, 403);
     const b = JSON.parse(opt.body);
-    assert.equal(b.generationConfig.responseFormat.text.mimeType, 'application/json');
+    assert.equal(b.generationConfig.responseMimeType, 'application/json');
     return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ green: [], red: [], looks: [], summary: 'Ocena Gemini.' }) }] } }], usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 100 } });
   };
   world.olx = [olxOffer(), olxOffer({ id: 5, url: 'https://www.olx.pl/d/oferta/e-ID1e.html', params: { vin: { key: 'JHMCL95600C211111' }, milage: { key: '150000' } } })];

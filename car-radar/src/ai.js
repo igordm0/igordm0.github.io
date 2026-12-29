@@ -170,7 +170,7 @@ async function callGemini(prompt, photos, schema) {
       role: 'user',
       parts: [...photos.map((p) => ({ inlineData: { mimeType: p.type, data: p.data } })), { text: prompt }],
     }],
-    generationConfig: { maxOutputTokens: 4000, responseFormat: { text: { mimeType: 'application/json', schema } } },
+    generationConfig: { maxOutputTokens: 4000, responseMimeType: 'application/json', responseJsonSchema: schema },
   });
   return {
     text: (r.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join(''),
