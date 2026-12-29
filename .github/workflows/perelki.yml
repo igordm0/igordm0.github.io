@@ -1,0 +1,46 @@
+name: Perelki
+on:
+  schedule:
+    - cron: '23 * * * *' # co godzinę
+  push:
+    branches: [main]
+    paths: ['perelki/zbieracz/**', '.github/workflows/perelki.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write # zapis danych na gałąź perelki-dane
+
+concurrency:
+  group: perelki
+  cancel-in-progress: false
+
+jobs:
+  ceny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Pobierz ceny
+        run: |
+          mkdir -p /tmp/stare /tmp/dane
+          # Brak gałęzi = pierwsze uruchomienie. Każdy inny błąd przerywa, żeby nie skasować własnej historii cen.
+          if [ -n "$(git ls-remote --heads origin perelki-dane)" ]; then
+            git fetch -q --depth 1 origin perelki-dane
+            git archive FETCH_HEAD | tar -x -C /tmp/stare
+          fi
+          node perelki/zbieracz/zbierz.mjs /tmp/stare /tmp/dane
+      # Osobna gałąź z jednym commitem, tak jak w Ekipie: historia repo nie rośnie.
+      - name: Zapisz dane
+        run: |
+          cd /tmp/dane
+          git init -q -b perelki-dane
+          git config user.name "perelki-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Ceny skinow"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" perelki-dane
+        env:
+          GH_TOKEN: ${{ github.token }}
