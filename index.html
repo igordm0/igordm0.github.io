@@ -215,7 +215,7 @@ body.play #hud{display:block}
 
 <script>
 'use strict';
-const VER=13;
+const VER=14;
 // GitHub Pages trzyma stara strone w pamieci przegladarki: sprawdz, czy jest nowsza, i przeladuj raz
 (async()=>{try{const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()),v=+(t.match(/const VER=(\d+)/)||[])[1];
   if(v>VER&&sessionStorage.getItem('upd')!==String(v)){sessionStorage.setItem('upd',v);await fetch(location.href,{cache:'reload'});location.reload()}}catch(e){}})();
@@ -599,7 +599,7 @@ function draw3d(){
 const VM={
   KNIFE_PRESET:'m9_cs2',                       // 'm9_cs2' albo 'classic_16' (w konsoli: knife m9 / knife classic)
   fov:{knife:70,usp:75},                       // poziomy FOV viewmodelu w stopniach
-  knife:{pos:[.232,-.232,.87],up:[-.31,.90,.16],yaw:-.90,twist:-.32},   // miejsce rekojesci, kierunek klingi, obrot dloni wokol klingi
+  knife:{pos:[.232,-.232,.87],up:[-.26,.86,.41],yaw:-.86,twist:.27},   // miejsce rekojesci, kierunek klingi, obrot dloni wokol klingi
   usp:{pos:[.172,-.142,.86],yaw:-.125,pitch:-.03},
   gripUp:.003,                                 // jak wysoko noz siedzi w dloni (jelec nad kciukiem)
   elbowR:{knife:[.66,-.66,.16],usp:[.44,-.78,.10]},elbowL:{grip:[-.46,-.80,.12],mag:[-.46,-.80,.12],sup:[-.98,-.66,.62]},
@@ -702,11 +702,11 @@ const CLIPS={
     hand:[[0,Z6],[90,[0,0,0,.35,-.28,.36],'wind'],[178,[0,0,0,.62,.15,-.38],'hit'],[270,[0,0,0,.55,.25,-.62],'out'],[SLT,Z6,'settle']]},
   // pchniecie: odciagniecie, wyprost ze skretem nadgarstka, wyrwanie
   stab:{d:STT,arm:[[0,Z6],[120,[.040,.010,-.150,-.06,.05,-.03],'wind'],[202,[-.150,.100,.200,-.02,-.05,.03],'hit'],[300,[-.155,.098,.215,-.02,-.055,.03],'out'],[STT,Z6,'settle']],
-    hand:[[0,Z6],[130,[0,0,0,.45,.05,.10],'wind'],[202,[0,0,0,1.02,.0,-.42],'hit'],[300,[0,0,0,1.05,.0,-.66],'out'],[STT,Z6,'settle']]},
+    hand:[[0,Z6],[130,[0,0,0,.45,.05,.10],'wind'],[202,[0,0,0,.66,.0,-.30],'hit'],[300,[0,0,0,.70,.0,-.52],'out'],[STT,Z6,'settle']]},
   // ogladanie: uniesienie, plaz, grzbiet i druga strona, krotki podrzut z obrotem, zlapanie za rekojesc
   kins:{d:KINS,arm:[[0,Z6],[90,[.006,-.012,0,.02,0,-.02],'wind'],[480,[-.120,.075,-.060,-.10,-.06,.05],'back'],[1050,[-.126,.082,-.064,-.12,-.07,.06],'io'],[1480,[-.110,.080,-.070,-.12,.02,-.04],'io'],[2030,[-.112,.086,-.072,-.13,.03,-.05],'io'],
       [2170,[-.105,.030,-.040,.02,.00,.00],'wind'],[2270,[-.105,.090,-.040,-.10,.00,.00],'hit'],[2560,[-.105,.070,-.040,-.05,.00,.00],'io'],[2680,[-.103,.030,-.030,.04,.00,.00],'out'],[KINS,Z6,'settle']],
-    hand:[[0,Z6],[480,[0,0,0,-.08,.42,.12],'back'],[1050,[0,0,0,-.12,.54,.16],'io'],[1480,[0,0,0,-.12,-.92,-.02],'io'],[2030,[0,0,0,-.16,-1.04,-.04],'io'],[2200,[0,0,0,.06,-.10,.04],'io'],[2300,[0,0,0,-.10,-.05,.02],'out'],[2660,[0,0,0,.00,-.05,.02],'io'],[KINS,Z6,'settle']],
+    hand:[[0,Z6],[480,[0,0,0,-.16,.12,.10],'back'],[1050,[0,0,0,-.20,.22,.13],'io'],[1480,[0,0,0,-.12,-.92,-.02],'io'],[2030,[0,0,0,-.16,-1.04,-.04],'io'],[2200,[0,0,0,.06,-.10,.04],'io'],[2300,[0,0,0,-.10,-.05,.02],'out'],[2660,[0,0,0,.00,-.05,.02],'io'],[KINS,Z6,'settle']],
     toss:[[0,0],[2245,0],[2645,1,'lin'],[2646,0,'lin']],
     fR:[[0,0],[2215,0],[2290,.75,'out'],[2560,.60,'io'],[2650,0,'in']]},
   // przeladowanie: przechyl, magazynek wypada, nowy wjezdza i zostaje dobity, zamek
