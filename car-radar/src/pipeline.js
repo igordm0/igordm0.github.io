@@ -1,6 +1,6 @@
 // Jeden skan: portale -> deduplikacja -> szczegóły -> analiza -> ranking -> Discord.
 import crypto from 'node:crypto';
-import { aiName, AiConfigError, analyzeWithAi } from './ai.js';
+import { AiConfigError, aiProviders, analyzeWithAi } from './ai.js';
 import { classify, pickVariant } from './classify.js';
 import { loadConfig, loadModels } from './config.js';
 import { db, now } from './db.js';
@@ -211,29 +211,43 @@ async function fetchDetails(source, cfg, stats, warnings) {
 const analysisKey = (c) => crypto.createHash('sha1').update(`${c.title}|${c.description}`).digest('hex').slice(0, 16);
 
 async function runAi(cfg, stats, warnings) {
-  const name = aiName();
-  stats.ai = { analyzed: 0, failed: 0, input: 0, output: 0 };
-  if (!name) return;
+  const providers = aiProviders();
+  stats.ai = { analyzed: 0, failed: 0, input: 0, output: 0, byModel: {} };
+  if (!providers.length) return;
   const models = new Map(loadModels().map((m) => [m.id, m]));
   const queue = db.prepare(`SELECT * FROM cars WHERE active = 1 AND hidden = 0 AND detailed = 1 AND ai_failures < 3 ORDER BY score DESC`).all()
     .filter((c) => models.has(c.model_id) && (c.analyzed_by === 'reguły' || c.analysis_key !== analysisKey(c)))
     .slice(0, cfg.ai.maxPerRun);
   let streak = 0;
-  for (const [i, car] of queue.entries()) {
-    progress.step = `Analiza AI: ${i + 1} z ${queue.length}`;
+  for (let i = 0; i < queue.length; i++) {
+    const car = queue[i], provider = providers[0], name = provider.model;
+    progress.step = `Analiza AI: ${i + 1} z ${queue.length} (${name})`;
     const model = models.get(car.model_id);
     try {
-      const r = await analyzeWithAi(car, pickVariant(car, model), model, cfg, { withPhotos: car.score >= cfg.ai.photosMinScore });
+      const r = await analyzeWithAi(car, pickVariant(car, model), model, cfg, { withPhotos: car.score >= cfg.ai.photosMinScore, provider });
       db.prepare('UPDATE cars SET flags = ?, summary = ?, analyzed_by = ?, analysis_key = ?, ai_failures = 0 WHERE id = ?')
         .run(JSON.stringify({ green: r.green, red: r.red, looks: r.looks }), r.summary, name, analysisKey(car), car.id);
       stats.ai.analyzed++;
       stats.ai.input += r.tokens.input;
       stats.ai.output += r.tokens.output;
+      const m = (stats.ai.byModel[name] ??= { analyzed: 0, input: 0, output: 0 });
+      m.analyzed++;
+      m.input += r.tokens.input;
+      m.output += r.tokens.output;
       streak = 0;
     } catch (e) {
       stats.ai.failed++;
       console.error(`[ai] auto ${car.id}: ${e.message}`);
-      if (e instanceof AiConfigError || ++streak >= 4) {
+      const giveUp = e instanceof AiConfigError || e.status === 429 || ++streak >= 4;
+      if (giveUp && providers.length > 1) {
+        // Limit albo zły klucz pierwszego dostawcy: to samo auto i resztę kolejki bierze drugi.
+        warnings.push(`${name}: ${e.status === 429 ? 'wyczerpany limit' : e.message.slice(0, 160)}. Dalej: ${providers[1].model}.`);
+        providers.shift();
+        streak = 0;
+        i--;
+        continue;
+      }
+      if (giveUp) {
         warnings.push(`Analiza AI przerwana: ${e.message}`);
         break;
       }

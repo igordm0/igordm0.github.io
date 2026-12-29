@@ -32,6 +32,7 @@ export const env = {
   anthropicModel: str('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
   geminiKey: str('GEMINI_API_KEY'),
   geminiModel: str('GEMINI_MODEL', 'gemini-3.1-flash-lite'),
+  aiFallback: str('AI_FALLBACK', 'on').toLowerCase() !== 'off', // drugi dostawca, gdy pierwszy odmawia
   aiPhotos: str('AI_PHOTOS', 'on').toLowerCase() !== 'off',
 
   discordWebhook: str('DISCORD_WEBHOOK_URL'),

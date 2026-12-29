@@ -6,10 +6,17 @@ import { sized } from './scrapers/otomoto.js';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export class AiConfigError extends Error {} // zły klucz albo model: nie ma sensu próbować dalej
 
-export const aiName = () =>
-  env.aiProvider === 'anthropic' && env.anthropicKey ? env.anthropicModel
-    : env.aiProvider === 'gemini' && env.geminiKey ? env.geminiModel
-      : null;
+/** Dostawcy w kolejności użycia: AI_PROVIDER pierwszy, drugi tylko awaryjnie (gdy ma klucz i AI_FALLBACK nie jest "off"). */
+export function aiProviders() {
+  const all = [
+    { id: 'anthropic', key: env.anthropicKey, model: env.anthropicModel, call: callAnthropic, minIntervalMs: 0 },
+    { id: 'gemini', key: env.geminiKey, model: env.geminiModel, call: callGemini, minIntervalMs: 5000 }, // darmowy plan ma limit zapytań na minutę
+  ];
+  const first = all.find((p) => p.id === env.aiProvider);
+  if (!first) return [];
+  return [first, ...(env.aiFallback ? all.filter((p) => p !== first) : [])].filter((p) => p.key);
+}
+export const aiName = () => aiProviders()[0]?.model ?? null;
 
 const SYSTEM = `Jesteś doświadczonym mechanikiem, który pomaga kupić używane auto w Polsce. Oceniasz jedno ogłoszenie.
 
@@ -189,10 +196,12 @@ export function parseResult(text, cfg) {
   };
 }
 
-export async function analyzeWithAi(car, variant, model, cfg, { withPhotos }) {
+export async function analyzeWithAi(car, variant, model, cfg, { withPhotos, provider }) {
   const photos = env.aiPhotos && withPhotos ? await loadPhotos(car, cfg) : [];
-  const call = env.aiProvider === 'gemini' ? callGemini : callAnthropic;
-  const r = await call(buildPrompt(car, variant, model, cfg, photos.length), photos, buildSchema(cfg));
+  const pause = (provider.lastCall ?? 0) + provider.minIntervalMs - Date.now();
+  if (pause > 0) await sleep(pause);
+  provider.lastCall = Date.now();
+  const r = await provider.call(buildPrompt(car, variant, model, cfg, photos.length), photos, buildSchema(cfg));
   const out = parseResult(r.text, cfg);
   if (!photos.length) out.green = out.green.filter((f) => f.type !== 'zdjecia_mechaniki');
   applyFacts(car, cfg, out.green, out.red);

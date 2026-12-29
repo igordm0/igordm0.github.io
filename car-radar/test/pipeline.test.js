@@ -157,3 +157,25 @@ test('Autoplac: opis i VIN ze strony ogłoszenia, duplikat z OLX sklejony', asyn
   assert.deepEqual([c.vin, c.detailed, c.power], ['JHMCM27704C200111', 1, 190]);
   assert.match(c.description, /silnik 2\.4 i-VTEC/);
 });
+
+test('AI: najpierw Gemini, po wyczerpaniu limitu Claude', async () => {
+  const { env } = await import('../src/env.js');
+  wipe();
+  Object.assign(env, { aiProvider: 'gemini', geminiKey: 'g' });
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async (url, opt) => {
+    if (!String(url).includes('generativelanguage')) return real(url, opt);
+    if (++calls > 1) return json({ error: { message: 'quota' } }, 403);
+    const b = JSON.parse(opt.body);
+    assert.equal(b.generationConfig.responseFormat.text.mimeType, 'application/json');
+    return json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ green: [], red: [], looks: [], summary: 'Ocena Gemini.' }) }] } }], usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 100 } });
+  };
+  world.olx = [olxOffer(), olxOffer({ id: 5, url: 'https://www.olx.pl/d/oferta/e-ID1e.html', params: { vin: { key: 'JHMCL95600C211111' }, milage: { key: '150000' } } })];
+  const r = await runScan('test');
+  globalThis.fetch = real;
+  Object.assign(env, { aiProvider: 'anthropic', geminiKey: '' });
+  assert.deepEqual(cars().map((c) => c.analyzed_by).sort(), ['claude-haiku-5-5', 'gemini-3.1-flash-lite']);
+  assert.equal(r.stats.ai.byModel['gemini-3.1-flash-lite'].input, 900);
+  assert.match(r.warnings.join(), /Dalej: claude-haiku-5-5/);
+});
