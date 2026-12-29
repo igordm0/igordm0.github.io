@@ -1,0 +1,13 @@
+name: Proba
+on: { push: { branches: [proba] } }
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          K=$(printf %s "$FACEIT_API_KEY" | tr -d '[:space:]"')
+          ID=270c0cb3-2a8f-41f9-a32c-9be79f7d2f13
+          for q in "limit=2" "limit=100&offset=100"; do curl -s -H "Authorization: Bearer $K" "https://open.faceit.com/data/v4/players/$ID/games/cs2/stats?$q" > o.json; node -e 'const d=JSON.parse(require("fs").readFileSync("o.json"));console.log("ILE",d.items?.length,JSON.stringify(d.items?.[0]||d))'; done
+          curl -s -H "Authorization: Bearer $K" "https://open.faceit.com/data/v4/players/$ID/history?game=cs2&limit=1" | head -c 2500
+        env: { FACEIT_API_KEY: "${{ secrets.FACEIT_API_KEY }}" }
