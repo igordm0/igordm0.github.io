@@ -23,6 +23,13 @@
       "lol": [
         { "nick": "Kinniara#EUNE", "serwer": "EUNE" }
       ]
+    },
+    {
+      "ksywa": "Oliwier",
+      "faceit": { "nick": "goffer95" },
+      "lol": [
+        { "nick": "xgamer#412", "serwer": "EUNE" }
+      ]
     }
   ]
 }
