@@ -215,7 +215,7 @@ body.play #hud{display:block}
 
 <script>
 'use strict';
-const VER=11;
+const VER=12;
 // GitHub Pages trzyma stara strone w pamieci przegladarki: sprawdz, czy jest nowsza, i przeladuj raz
 (async()=>{try{const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()),v=+(t.match(/const VER=(\d+)/)||[])[1];
   if(v>VER&&sessionStorage.getItem('upd')!==String(v)){sessionStorage.setItem('upd',v);await fetch(location.href,{cache:'reload'});location.reload()}}catch(e){}})();
@@ -591,109 +591,231 @@ function draw3d(){
   gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.vertexAttrib2f(1,.5,.5);gl.vertexAttrib4f(2,1,1,1,1);gl.drawArrays(gl.TRIANGLES,0,780);gl.depthMask(true);gl.disable(gl.BLEND);
   if(play)drawKnife(u,as);
 }
-/* ---- bron w reku: wlasne modele, liczone na procesorze w ukladzie kamery (x prawo, y gora, z przod) ---- */
+/* =====================================================================================
+   VIEWMODEL: noz i USP-S. Uklad kamery: x prawo, y gora, z przod.
+   1. konfiguracja  2. matematyka  3. siatki i shader  4. animacje  5. sprezyny  6. rig  7. rysowanie
+   ===================================================================================== */
+/* ---------- 1. konfiguracja ---------- */
+const VM={
+  KNIFE_PRESET:'m9_cs2',                       // 'm9_cs2' albo 'classic_16' (w konsoli: knife m9 / knife classic)
+  fov:{knife:70,usp:75},                       // poziomy FOV viewmodelu w stopniach
+  knife:{pos:[.235,-.262,.86],up:[-.31,.90,.16],yaw:-1.25},   // miejsce rekojesci, kierunek klingi, obrot dloni wokol klingi
+  usp:{pos:[.172,-.142,.86],yaw:-.125,pitch:-.03},
+  gripUp:.015,                                 // jak wysoko noz siedzi w dloni (jelec nad kciukiem)
+  elbowR:{knife:[.66,-.66,.16],usp:[.44,-.78,.10]},elbowL:[-.46,-.80,.12],
+  root:[.35,-.55,.25],                         // pivot WeaponRoot (okolice barku)
+  wrist:{max:.62,follow:.55,maxL:.95,followL:.80},               // najwieksze zgiecie nadgarstka [rad] i jak mocno przedramie idzie do lokcia
+  sway:{k:190,c:18,yaw:.55,pitch:.45,max:.075},// bezwladnosc przy ruchu mysza
+  land:{k:260,c:19,gain:.11,max:1.1},         // ugiecie po ladowaniu
+  recoil:{k:420,c:25,sil:.62,raw:1.15},        // odrzut z tlumikiem i bez
+  slide:{travel:.055,back:26,hold:14,fwd:62},  // zamek: droga i czasy [ms]
+  finger:{mcp:.42,pip:.80,dip:.45,thumb:.55}   // o ile prostuja sie palce przy pelnym otwarciu [rad]
+};
+const KNIVES={m9_cs2:{grip:'m9_grip',blade:'m9_blade',hole:[.3650,.0035,.0075,.0040],bal:[0,.105,0]},classic_16:{grip:'cl_grip',blade:'cl_blade',hole:[0,0,0,0],bal:[0,.085,0]}};
+let knifeKind=store.get('hub-knife',VM.KNIFE_PRESET);if(!KNIVES[knifeKind])knifeKind=VM.KNIFE_PRESET;
 const SKINS={std:['Standard',0,[.7,.73,.76],[.12,.12,.13]],blood:['Czerwony',1500,[.72,.16,.13],[.1,.1,.11]],ice:['Lodowy',3000,[.45,.78,.95],[.16,.24,.32]],gold:['Złoty',8000,[.95,.7,.2],[.2,.14,.08]],violet:['Fioletowy',5000,[.6,.36,.9],[.12,.1,.16]]};
 let skin=store.get('hub-skin','std');
-const V3=(a,b,c)=>[a,b,c],nrm=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],lerp3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-// macierze 3x4
+const RELT=2100,SILT=2600,KINS=3300,UINS=3400,SLT=560,STT=760,DRAWT=520;   // czasy animacji [ms]
+const kn={t:-1e9,mode:0,n:0,done:true,bob:0,draw:0,ins:-1e9};
+const us={mag:12,res:100,sil:true,t:-1e9,rel:-1e9,sw:-1e9,ins:-1e9,flash:0,kick:0};
+let weap='knife',weapQ='usp';
+
+/* ---------- 2. matematyka: macierze 3x4 zapisane wierszami ---------- */
+const nrm=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const mT=(x,y,z)=>[1,0,0,x,0,1,0,y,0,0,1,z],mX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,0,c,-s,0,0,s,c,0]},mY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,0,1,0,0,-s,0,c,0]},mZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,0,s,c,0,0,0,0,1,0]};
-const mm=(...l)=>l.reduce((a,b)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<4;c++)o.push(a[r*4]*b[c]+a[r*4+1]*b[4+c]+a[r*4+2]*b[8+c]+(c===3?a[r*4+3]:0));return o});
-const mP=(m,p)=>[0,1,2].map(r=>m[r*4]*p[0]+m[r*4+1]*p[1]+m[r*4+2]*p[2]+m[r*4+3]),mR=(m,p)=>[0,1,2].map(r=>m[r*4]*p[0]+m[r*4+1]*p[1]+m[r*4+2]*p[2]);
-const piv=(p,k)=>mm(mT(p[0]+k[0],p[1]+k[1],p[2]+k[2]),mZ(k[5]),mX(k[3]),mY(k[4]),mT(-p[0],-p[1],-p[2]));
-const ID=mT(0,0,0);
-// klatki kluczowe: [czas, [x,y,z,rx,ry,rz]]
-function kf(t,K){if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<K[i][0]){let u=(t-K[i-1][0])/(K[i][0]-K[i-1][0]);u=u*u*(3-2*u);return K[i-1][1].map((v,j)=>v+(K[i][1][j]-v)*u)}return K.at(-1)[1]}
-const O6=[0,0,0,0,0,0];
-/* siatki z pliku weapons.bin (wyrzezbione wczesniej, z wypieczonym cieniowaniem zaglebien) + osobny shader materialow */
-const WM={};let wProg=null,wDet=null;
+const mul=(a,b)=>{const o=new Array(12);for(let r=0;r<12;r+=4)for(let c=0;c<4;c++)o[r+c]=a[r]*b[c]+a[r+1]*b[4+c]+a[r+2]*b[8+c]+(c===3?a[r+3]:0);return o},mm=(...l)=>l.reduce(mul);
+const mP=(m,p)=>[0,4,8].map(r=>m[r]*p[0]+m[r+1]*p[1]+m[r+2]*p[2]+m[r+3]),mR=(m,p)=>[0,4,8].map(r=>m[r]*p[0]+m[r+1]*p[1]+m[r+2]*p[2]);
+const mA=(n,a)=>{const c=Math.cos(a),s=Math.sin(a),t=1-c,[x,y,z]=n;return[t*x*x+c,t*x*y-s*z,t*x*z+s*y,0,t*x*y+s*z,t*y*y+c,t*y*z-s*x,0,t*x*z-s*y,t*y*z+s*x,t*z*z+c,0]};   // obrot wokol osi
+const ID=mT(0,0,0),mAt=(p,m)=>mm(mT(...p),m,mT(-p[0],-p[1],-p[2]));                 // m wykonane wokol pivotu p
+const node=(p,k)=>mm(mT(p[0]+k[0],p[1]+k[1],p[2]+k[2]),mZ(k[5]),mX(k[3]),mY(k[4]),mT(-p[0],-p[1],-p[2]));   // przesuniecie + obrot wokol pivotu
+const basis=(p,B,K)=>{const y=nrm(B),k=nrm(sub3(K,y.map(v=>v*dt3(K,y)))),x=crs(y,k);return[x[0],y[0],k[0],p[0],x[1],y[1],k[1],p[1],x[2],y[2],k[2],p[2]]};
+
+/* ---------- 3. siatki (weapons.bin) i shader ---------- */
+const WM={},HAND={};let wProg=null,wDet=null;
 (async()=>{if(!gl)return;try{
   const buf=await fetch('weapons.bin?v='+VER).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),n=new DataView(buf).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),o=4+n;
   gl.getExtension('OES_standard_derivatives');
-  for(const p of H){const v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(buf,o+p.v,p.n*12),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(buf,o+p.i,p.c*2),gl.STATIC_DRAW);(WM[p.g]=WM[p.g]||[]).push({v,i,c:p.c,s:p.s})}
+  const mk=(t,d)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
+  for(const p of H){const e={v:mk(gl.ARRAY_BUFFER,new Uint8Array(buf,o+p.v,p.n*12)),i:mk(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(buf,o+p.i,p.c*2)),c:p.c,s:p.s};
+    if(p.k){e.b=mk(gl.ARRAY_BUFFER,new Uint8Array(buf,o+p.b,p.n*4));HAND[p.g]=p.k}(WM[p.g]=WM[p.g]||[]).push(e)}
   // tekstura detali: R splot tkaniny, G ziarno skory, B rysy na metalu, A szum
   const S=256,d=new Uint8Array(S*S*4),R=[];for(let k=0;k<S;k++)R.push(Math.random());const no=new Float32Array(S*S).map(()=>Math.random()),sm=(a,r)=>{const b=new Float32Array(S*S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){let t=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)t+=a[((y+j+S)%S)*S+(x+i+S)%S];b[y*S+x]=t/((2*r+1)**2)}return b},n1=sm(no,2),n2=sm(no,6);
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=(y*S+x)*4,wv=((x>>2)+(y>>2))%2?Math.abs(Math.sin(x*Math.PI/4)):Math.abs(Math.sin(y*Math.PI/4));d[q]=40+wv*150+no[y*S+x]*40;d[q+1]=Math.max(0,Math.min(255,128+(n1[y*S+x]-.5)*900));d[q+2]=90+R[y]*110+(no[y*S+x]-.5)*40;d[q+3]=Math.max(0,Math.min(255,128+(n2[y*S+x]-.5)*1700))}
   wDet=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,wDet);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,S,S,0,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(G.aniso)gl.texParameterf(gl.TEXTURE_2D,G.aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);
-  wProg=prog(`attribute vec3 p;attribute vec3 t;attribute vec3 c;uniform vec4 m0,m1,m2,pr;uniform float sc,ex;varying vec3 N,V,O,on;varying vec3 q;
-    void main(){vec4 a=vec4(p*sc,1.);vec3 w=vec3(dot(m0,a),dot(m1,a),dot(m2,a));V=w;O=p*sc;on=c;N=vec3(dot(m0.xyz,c),dot(m1.xyz,c),dot(m2.xyz,c));q=t;gl_Position=vec4((w.x-ex)*pr.x,w.y*pr.y,w.z*pr.z+pr.w,w.z);}`,
+  // B = kosci (3 wiersze na kosc): sztywne czesci maja jedna, dlonie 16. k = [kosc 1, kosc 2, waga drugiej]
+  wProg=prog(`attribute vec3 p;attribute vec3 t;attribute vec3 c;attribute vec4 k;uniform vec4 B[48],pr;uniform float sc,ex;varying vec3 N,V,O,on;varying vec3 q;
+    vec3 f(int i,vec4 a){return vec3(dot(B[i],a),dot(B[i+1],a),dot(B[i+2],a));}
+    void main(){vec4 a=vec4(p*sc,1.),n=vec4(c,0.);int i=int(k.x+.5)*3,j=int(k.y+.5)*3;float w=k.z/255.;vec3 v=mix(f(i,a),f(j,a),w);V=v;O=p*sc;on=c;N=mix(f(i,n),f(j,n),w);q=t;gl_Position=vec4((v.x-ex)*pr.x,v.y*pr.y,v.z*pr.z+pr.w,v.z);}`,
    `#extension GL_OES_standard_derivatives : enable
-    precision highp float;varying vec3 N,V,O,on;varying vec3 q;uniform sampler2D s;uniform vec3 bl,gr;uniform float lit,arm;
+    precision highp float;varying vec3 N,V,O,on;varying vec3 q;uniform sampler2D s;uniform vec3 bl,gr;uniform vec4 ho;uniform float lit,arm;
     vec3 env(vec3 r,float g){float h=r.y;vec3 c=mix(vec3(.16,.15,.14),vec3(.62,.68,.74),smoothstep(-.35-g*.4,.12+g*.4,h));c=mix(c,vec3(.34,.5,.78),smoothstep(.1,.9,h)*.8);
       c+=vec3(2.6,2.5,2.3)*smoothstep(.86-g*.35,.98+g*.02,dot(r,normalize(vec3(-.5,.75,-.42))))*(1.-g*.75);c+=vec3(.7,.8,1.)*smoothstep(.55,.95,dot(r,normalize(vec3(.85,.25,-.35))))*(1.-g*.6)*.7;return c;}
     vec4 tri(vec3 o,vec3 n,float f){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;return texture2D(s,o.zy*f)*w.x+texture2D(s,o.xz*f)*w.y+texture2D(s,o.xy*f)*w.z;}
     vec3 bump(vec3 n,float h,float k){vec3 a=dFdx(V),b=dFdy(V);vec3 r1=cross(b,n),r2=cross(n,a);float dt=dot(a,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(dt)*n-g*k);}
     void main(){int m=int(q.z*255.+.5);vec3 n=normalize(N),v=normalize(-V),oo=normalize(on),o=O;if(arm>0.)o.z*=arm;float ao=q.x,cu=q.y,ro=.6,me=0.,sh=0.;vec3 al=vec3(.1);
+      if(ho.w>0.&&m>8&&m<13){vec2 h=vec2(o.y-ho.x,o.z-ho.y);h.x-=clamp(h.x,-ho.z,ho.z);if(length(h)<ho.w*.97)discard;}
       vec4 lo=tri(o,oo,3.),mi=tri(o,oo,9.);
-      if(m==0){float e=arm>0.?0.:cu,k=smoothstep(.485,.515,e),sm=1.-smoothstep(.0,.022,abs(e-.5));if(arm>0.)sm=0.;vec4 w=tri(o,oo,17.),f=tri(o,oo,20.);
+      if(m==0){float e=cu,k=smoothstep(.485,.515,e),sm=1.-smoothstep(.0,.022,abs(e-.5));vec4 w=tri(o,oo,17.),f=tri(o,oo,20.);
         vec3 a=mix(vec3(.034,.037,.036),vec3(.056,.060,.058),lo.a)*(.6+.75*f.r),b=mix(vec3(.013,.0135,.015),vec3(.026,.027,.029),lo.a)*(.75+.5*w.g);al=mix(a,b,k);
-        float st=(1.-smoothstep(.006,.014,abs(abs(e-.5)-.034)))*step(.45,fract((o.x+o.y+o.z)*150.));if(arm>0.)st=0.;al=al*(1.-.65*sm)+vec3(.07)*st*.8;
+        float st=(1.-smoothstep(.006,.014,abs(abs(e-.5)-.034)))*step(.45,fract((o.x+o.y+o.z)*150.));al=al*(1.-.65*sm)+vec3(.07)*st*.8;
         n=bump(n,mix(f.r*1.1,w.g+.4*mi.g,k)-sm*1.6+st*.6,.00045);ro=mix(.82,.57,k);sh=mix(.6,.15,k);cu=0.;}
       else if(m==1){vec4 w=tri(o,oo,22.);al=vec3(.018,.019,.021)*(.8+.4*w.a);n=bump(n,w.g,.0004);ro=.36;}
       else if(m==2){vec4 w=tri(o,oo,26.);al=vec3(.022,.024,.027)*(.6+.8*w.r);n=bump(n,w.r,.0008);ro=.7;sh=.4;}
       else if(m==3){vec4 w=tri(o,oo,24.);al=gr*(.75+.5*w.a);n=bump(n,w.g,.0007);ro=.52;}
-      else if(m==4){vec4 w=tri(o,oo,14.);al=mix(vec3(.10,.103,.108),vec3(.42),smoothstep(.62,.95,cu+w.a*.25-.12)*.6);me=1.;ro=.36+.12*w.b;}
+      else if(m==4){vec4 w=tri(o,oo,14.);al=mix(vec3(.075,.078,.083),vec3(.42),smoothstep(.62,.95,cu+w.a*.25-.12)*.6);me=1.;ro=.36+.12*w.b;}
       else if(m==5){vec4 w=tri(o,oo,12.);al=mix(vec3(.050,.053,.060),vec3(.36,.36,.37),smoothstep(.72,1.05,cu+(w.a-.5)*.7)*.75);me=1.;ro=.38+.1*w.g;n=bump(n,w.a,.00025);}
       else if(m==6){vec4 w=tri(o,oo,34.);float st=smoothstep(-.074,-.082,o.y)*step(.012,abs(o.x))+0.;al=vec3(.019,.0195,.021)*(.8+.4*w.a)+cu*cu*.012;n=bump(n,w.g+st*3.*w.r,.0005);ro=.55+st*.12;}
       else if(m==7){vec4 w=tri(o,oo,12.);al=mix(vec3(.026,.027,.030),vec3(.2),smoothstep(.75,1.05,cu+(w.a-.5)*.6)*.6);me=.75;ro=.44+.12*w.g;n=bump(n,w.g,.00022);}
       else if(m==8){vec4 w=tri(o,oo,11.);vec2 rp=abs(fract(vec2(atan(o.y,o.x)*7.,o.z*42.))-.5);float rs=max(smoothstep(.45,.5,rp.x),smoothstep(.45,.5,rp.y));vec3 a=vec3(.040,.056,.078),b=vec3(.072,.094,.122),c=vec3(.024,.032,.046);float f=tri(o,oo,1.7).a;al=mix(a,b,smoothstep(.56,.6,f));al=mix(al,c,smoothstep(.42,.38,f));al*=(.72+.5*w.r)*(1.+.22*rs);n=bump(n,w.r+rs*.4,.0011);ro=.85;sh=.6;}
-      else if(m==9){vec2 u=vec2(o.y*2.2,o.z*26.);float br=texture2D(s,u.xy).b,b2=texture2D(s,u*2.7+.3).b;al=bl*(.80+.20*br)*(.93+.14*lo.a);me=1.;ro=.27+.2*br;n=normalize(n+vec3(.0,1.,.0)*(b2-.5)*.05);}
+      else if(m==9){float br=texture2D(s,vec2(o.y*2.2,o.z*26.)).b,b2=texture2D(s,vec2(o.y*5.9,o.z*70.)+.3).b;al=bl*(.50+.16*br)*(.90+.2*lo.a);me=1.;ro=.33+.16*br;n=normalize(n+vec3(0.,0.,1.)*(b2-.5)*.07);}
+      else if(m==12){float br=texture2D(s,vec2(o.z*3.,o.y*30.)).b;al=bl*(.80+.2*br)*(1.-.62*cu);me=1.;ro=.25+.16*br;n=normalize(n+vec3(0.,1.,0.)*(br-.5)*.05);}
       else if(m==10){al=min(bl*1.35+.08,vec3(.95));me=1.;ro=.16;}
-      else if(m==11){al=bl*.42;me=1.;ro=.34;}
-      else{gl_FragColor=vec4(1.,.82,.38,1.);return;}
+      else if(m==11){float br=texture2D(s,vec2(o.y*2.,o.z*40.)).b;al=bl*(.13+.08*br);me=1.;ro=.42;}
+      else{float d=length(o.xy)*11.+max(o.z,0.)*3.;gl_FragColor=vec4(mix(vec3(1.,.97,.82),vec3(1.,.55,.12),clamp(d,0.,1.)),1.);return;}
       float nv=max(dot(n,v),.03);vec3 L=normalize(vec3(-.5,.75,-.42)),H=normalize(L+v),f0=mix(vec3(.04),al,me),r=reflect(-v,n);float nl=max(dot(n,L),0.),a2=pow(ro,4.),dh=pow(max(dot(n,H),0.),2.)*(a2-1.)+1.,D=a2/(3.14*dh*dh+1e-5);
       vec3 fr=f0+(max(vec3(1.-ro),f0)-f0)*pow(1.-nv,5.)*mix(.3,1.,me);
       vec3 am=mix(vec3(.20,.19,.18),vec3(.46,.54,.66),n.y*.5+.5)*ao,df=al*(1.-me)*(am+vec3(1.9,1.8,1.65)*nl*(.35+.65*ao));
       vec3 sp=fr*D*nl*.5*vec3(1.9,1.8,1.65)*ao+env(r,ro)*fr*mix(ao*ao,1.,.25)*(1.-.35*ro);
       vec3 c=(df+sp+sh*al*pow(1.-nv,3.)*am*2.)*lit*1.15;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`);
+  wProg.k=gl.getAttribLocation(wProg.p,'k');wProg.B=gl.getUniformLocation(wProg.p,'B[0]');
 }catch(e){console.warn('weapons.bin',e)}})();
 // blysk z lufy
-const FL=(()=>{const v=[];const f=(...p)=>p.forEach(q=>v.push(...q));for(let i=0;i<9;i++){const a=i*.698,b=a+.35,c=a-.35,r=i%2?.05:.1;f([Math.cos(c)*.016,Math.sin(c)*.016,0],[Math.cos(b)*.016,Math.sin(b)*.016,0],[Math.cos(a)*r,Math.sin(a)*r,.05]);f([Math.cos(c)*.012,Math.sin(c)*.012,0],[Math.cos(b)*.012,Math.sin(b)*.012,0],[Math.cos(a)*.01,Math.sin(a)*.01,.16])}return new Float32Array(v)})();let flB=null;
-const kn={t:-1e9,mode:0,n:0,done:true,bob:0,draw:0,ins:-1e9};
-const us={mag:12,res:100,sil:true,t:-1e9,rel:-1e9,sw:-1e9,ins:-1e9,flash:0,kick:0};
-let weap='knife',weapQ='usp';const RELT=2100,SILT=2300,KINS=2900,UINS=3300;
-// noz: os z reki (kostki) i kierunek ostrza zadane wprost w ukladzie kamery
-const basis=(p,B,K)=>{const y=nrm(B),k=nrm(sub3(K,y.map(v=>v*dt3(K,y)))),x=crs(y,k);return[x[0],y[0],k[0],p[0],x[1],y[1],k[1],p[1],x[2],y[2],k[2],p[2]]};
-let KPOS=[.255,-.215,.80],KBASE=mm(basis(KPOS,[-.40,.86,.30],[.13,.62,.70]),mY(-1.8)),UPOS=[.165,-.150,.745],UBASE=mm(mT(...UPOS),mY(-.075),mX(-.03));
+const FL=(()=>{const v=[];const f=(...p)=>p.forEach(q=>v.push(...q));for(let i=0;i<9;i++){const a=i*.698,b=a+.35,c=a-.35,r=i%2?.045:.085;f([Math.cos(c)*.018,Math.sin(c)*.018,0],[Math.cos(b)*.018,Math.sin(b)*.018,0],[Math.cos(a)*r,Math.sin(a)*r,.05]);f([Math.cos(c)*.015,Math.sin(c)*.015,0],[Math.cos(b)*.015,Math.sin(b)*.015,0],[Math.cos(a)*.01,Math.sin(a)*.01,.16])}return new Float32Array(v)})();let flB=null;
+
+/* ---------- 4. animacje ----------
+   Klatka: [czas ms, wartosc, krzywa dojscia]. Kazda animacja: zamach -> uderzenie -> bezwladnosc -> powrot (settle).
+   Wezly 6-elementowe: [x,y,z, rx,ry,rz]; skalary: palce, zjazd dloni poza kadr, zamek; tekst: do czego trzyma sie lewa dlon. */
+const EASE={
+  lin:u=>u,in:u=>u*u*u,out:u=>1-(1-u)**3,io:u=>u*u*(3-2*u),
+  wind:u=>1-(1-u)**2.2,                                            // zamach: miekko wyhamowuje na koncu
+  hit:u=>u<.62?.5*(u/.62)**2.4:1-.5*((1-u)/.38)**1.5,              // uderzenie: gwaltowne przyspieszenie
+  back:u=>1+2.1*(u-1)**3+1.1*(u-1)**2,                             // dojscie z lekkim przestrzeleniem
+  settle:u=>1-Math.exp(-6*u)*(Math.cos(6.2*u)+.75*Math.sin(6.2*u))*(1-u*u)   // powrot tlumiony jak sprezyna
+};
+const Z6=[0,0,0,0,0,0];
+const CLIPS={
+  // ciecie z prawej gory w lewy dol
+  slash1:{d:SLT,arm:[[0,Z6],[78,[.015,.055,-.050,-.05,.06,-.08],'wind'],[165,[-.120,.075,.090,.00,-.13,.14],'hit'],[255,[-.185,.050,.060,.00,-.19,.19],'out'],[SLT,Z6,'settle']],
+    hand:[[0,Z6],[90,[0,0,0,-.20,.10,-.38],'wind'],[178,[0,0,0,.50,-.22,.16],'hit'],[270,[0,0,0,.72,-.36,.26],'out'],[SLT,Z6,'settle']]},
+  // ciecie zwrotne z lewej
+  slash2:{d:SLT,arm:[[0,Z6],[78,[-.125,.085,-.010,.00,-.12,.12],'wind'],[165,[-.010,.055,.110,.02,.03,-.02],'hit'],[255,[.030,.030,.060,.01,.08,-.08],'out'],[SLT,Z6,'settle']],
+    hand:[[0,Z6],[90,[0,0,0,.35,-.28,.36],'wind'],[178,[0,0,0,.62,.15,-.38],'hit'],[270,[0,0,0,.55,.25,-.62],'out'],[SLT,Z6,'settle']]},
+  // pchniecie: odciagniecie, wyprost ze skretem nadgarstka, wyrwanie
+  stab:{d:STT,arm:[[0,Z6],[120,[.040,.010,-.150,-.06,.05,-.03],'wind'],[202,[-.150,.100,.200,-.02,-.05,.03],'hit'],[300,[-.155,.098,.215,-.02,-.055,.03],'out'],[STT,Z6,'settle']],
+    hand:[[0,Z6],[130,[0,0,0,.45,.05,.10],'wind'],[202,[0,0,0,1.02,.0,-.42],'hit'],[300,[0,0,0,1.05,.0,-.66],'out'],[STT,Z6,'settle']]},
+  // ogladanie: uniesienie, plaz, grzbiet i druga strona, krotki podrzut z obrotem, zlapanie za rekojesc
+  kins:{d:KINS,arm:[[0,Z6],[90,[.006,-.012,0,.02,0,-.02],'wind'],[480,[-.120,.075,-.060,-.10,-.06,.05],'back'],[1050,[-.126,.082,-.064,-.12,-.07,.06],'io'],[1480,[-.110,.080,-.070,-.12,.02,-.04],'io'],[2030,[-.112,.086,-.072,-.13,.03,-.05],'io'],
+      [2170,[-.105,.030,-.040,.02,.00,.00],'wind'],[2270,[-.105,.090,-.040,-.10,.00,.00],'hit'],[2560,[-.105,.070,-.040,-.05,.00,.00],'io'],[2680,[-.103,.030,-.030,.04,.00,.00],'out'],[KINS,Z6,'settle']],
+    hand:[[0,Z6],[480,[0,0,0,-.08,.42,.12],'back'],[1050,[0,0,0,-.12,.54,.16],'io'],[1480,[0,0,0,-.12,-.92,-.02],'io'],[2030,[0,0,0,-.16,-1.04,-.04],'io'],[2200,[0,0,0,.06,-.10,.04],'io'],[2300,[0,0,0,-.10,-.05,.02],'out'],[2660,[0,0,0,.00,-.05,.02],'io'],[KINS,Z6,'settle']],
+    toss:[[0,0],[2245,0],[2645,1,'lin'],[2646,0,'lin']],
+    fR:[[0,0],[2215,0],[2290,.75,'out'],[2560,.60,'io'],[2650,0,'in']]},
+  // przeladowanie: przechyl, magazynek wypada, nowy wjezdza i zostaje dobity, zamek
+  reload:{d:RELT,hand:[[0,Z6],[70,[.004,-.010,0,.03,0,.04],'wind'],[320,[-.100,.118,-.020,-.18,-.30,-.42],'back'],[960,[-.104,.124,-.022,-.20,-.32,-.46],'io'],[1100,[-.104,.112,-.022,-.16,-.32,-.45],'io'],[1165,[-.100,.146,-.024,-.26,-.31,-.42],'out'],[1330,[-.100,.122,-.022,-.18,-.30,-.40],'settle'],[1540,[-.070,.090,-.016,-.14,-.22,-.22],'io'],[1600,[-.070,.090,-.042,-.23,-.22,-.21],'out'],[RELT,Z6,'settle']],
+    mag:[[0,Z6],[230,Z6],[262,[0,-.012,-.002,0,0,0],'out'],[520,[0,-.62,-.03,.55,0,.12],'in'],[560,[-.02,-.52,-.02,.14,0,.10],'lin'],[900,[0,-.185,-.0252,.02,0,0],'out'],[980,[0,-.172,-.0234,0,0,0],'io'],[1105,[0,-.020,-.0027,0,0,0],'in'],[1125,[0,-.020,-.0027,0,0,0],'lin'],[1165,Z6,'hit'],[RELT,Z6]],
+    magOn:[[0,1],[520,0],[561,1]],
+    left:[[0,'grip'],[545,'mag'],[1430,'grip']],
+    lh:[[0,Z6],[1165,Z6],[1215,[-.008,-.016,0,0,0,0],'out'],[1430,[-.03,-.05,0,0,0,0],'in'],[1431,[-.02,-.03,0,0,0,0]],[1840,[-.016,-.006,0,0,0,0],'out'],[1900,Z6,'io'],[RELT,Z6]],
+    drop:[[0,0],[70,0],[330,1,'in'],[560,1],[900,0,'out'],[1200,0],[1430,1,'in'],[1840,0,'out'],[RELT,0]],magDrop:[[0,0],[545,0],[546,1],[560,1],[900,0,'out']],
+    fL:[[0,0],[80,.7,'out'],[545,.45],[546,.30],[1190,.30],[1260,.7,'out'],[1430,.7],[1780,.6],[1900,0,'io'],[RELT,0]]},
+  // zdjecie tlumika: dlon od dolu, dwa krotkie skrety z przechwytem, zsuniecie z lufy i zejscie z kadru
+  silOff:{d:SILT,hand:[[0,Z6],[70,[0,-.006,0,.02,.02,-.03],'wind'],[430,[-.030,.030,-.060,-.10,-.40,.12],'back'],[900,[-.030,.030,-.060,-.10,-.40,.12],'io'],[1010,[-.030,.030,-.060,-.10,-.38,.07],'io'],[1330,[-.030,.030,-.060,-.10,-.40,.12],'io'],[1450,[-.030,.030,-.060,-.10,-.38,.07],'io'],[1560,[-.026,.028,-.070,-.12,-.38,.11],'io'],[1660,[-.030,.030,-.050,-.07,-.39,.12],'out'],[2020,[-.024,.022,-.045,-.08,-.30,.10],'io'],[SILT,Z6,'settle']],
+    left:[[0,'grip'],[330,'sup'],[2010,'grip']],supOn:[[0,1],[2005,0]],
+    drop:[[0,0],[70,0],[330,1,'in'],[660,0,'out'],[1700,0],[2005,1,'in'],[2330,0,'out'],[SILT,0]],supDrop:[[0,0],[1700,0],[2005,1,'in']],
+    lh:[[0,Z6],[330,Z6],[331,[-.030,-.050,-.010,0,0,.30]],[640,[-.022,-.034,0,0,0,.42],'out'],[760,[0,0,0,0,0,.46],'io'],[830,[0,0,0,0,0,.52],'wind'],[1010,[0,0,0,0,0,-.62],'hit'],[1070,[0,0,0,0,0,-.66],'out'],[1140,[-.012,-.018,0,0,0,-.50],'io'],[1240,[-.012,-.018,0,0,0,.36],'io'],[1310,[0,0,0,0,0,.46],'io'],[1350,[0,0,0,0,0,.50],'wind'],[1500,[0,0,0,0,0,-.62],'hit'],[1700,[0,0,0,0,0,-.50],'io'],[2005,[0,0,0,0,0,-.30],'io'],[2006,[-.02,-.03,0,0,0,0]],[2330,[-.014,-.006,0,0,0,0],'out'],[2430,Z6,'io'],[SILT,Z6]],
+    sup:[[0,Z6],[830,Z6],[1010,[0,0,.008,0,0,-1.14],'hit'],[1070,[0,0,.009,0,0,-1.18],'out'],[1350,[0,0,.009,0,0,-1.18]],[1500,[0,0,.018,0,0,-2.30],'hit'],[1560,[0,0,.018,0,0,-2.30]],[1690,[-.004,0,.105,0,0,-2.18],'out'],[2005,[-.060,-.050,.080,.35,-.20,-2.0],'in']],
+    fL:[[0,0],[80,.7,'out'],[330,.6],[600,.62],[760,0,'io'],[1070,0],[1140,.42,'out'],[1230,.42],[1310,0,'io'],[2005,0],[2006,.6],[2300,.6],[2430,0,'io'],[SILT,0]]},
+  // ogladanie: lewy bok, prawy bok z oknem wyrzutowym, powrot
+  uins:{d:UINS,hand:[[0,Z6],[80,[.004,-.010,0,.03,.03,-.03],'wind'],[560,[-.080,.100,-.030,-.16,-.86,.24],'back'],[1350,[-.084,.108,-.030,-.20,-.94,.30],'io'],[1960,[-.170,.120,.040,-.10,.82,-.26],'io'],[2640,[-.174,.126,.040,-.14,.92,-.32],'io'],[2760,[-.170,.120,.036,-.14,.93,-.32],'wind'],[UINS,Z6,'settle']],
+    drop:[[0,0],[80,0],[400,1,'in'],[2680,1],[3060,0,'out'],[UINS,0]],
+    lh:[[0,Z6],[400,[-.03,-.03,0,0,0,0],'in'],[2680,[-.02,-.03,0,0,0,0]],[3060,[-.014,-.006,0,0,0,0],'out'],[3170,Z6,'io'],[UINS,Z6]],
+    fL:[[0,0],[80,.6,'out'],[2900,.6],[3170,0,'io'],[UINS,0]]}
+};
+// zakladanie tlumika to ten sam ruch odtworzony od konca
+CLIPS.silOn=(c=>{const o={d:c.d},st=t=>typeof t[0][1]==='string'||t===c.supOn;for(const k in c)if(k!=='d'){const t=c[k];o[k]=st(t)?t.map((q,i)=>[t[i+1]?c.d-t[i+1][0]:0,q[1]]).reverse():t.map((q,i)=>{const e=t[i+1]&&t[i+1][2];return[c.d-q[0],q[1],e?'r_'+(e==='settle'||e==='back'?'io':e):undefined]}).reverse()}return o})(CLIPS.silOff);
+for(const k of['lin','in','out','io','wind','hit'])EASE['r_'+k]=u=>1-EASE[k](1-u);
+const STEP={left:'grip',supOn:1,magOn:1},CH={arm:6,hand:6,mag:6,sup:6,lh:6,fR:1,fL:1,drop:1,supDrop:1,magDrop:1,toss:1};
+function track(K,t){if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<K[i][0]){const a=K[i-1],b=K[i],u=(EASE[b[2]]||EASE.io)((t-a[0])/(b[0]-a[0]));return typeof a[1]==='number'?a[1]+(b[1]-a[1])*u:a[1].map((v,j)=>v+(b[1][j]-v)*u)}return K.at(-1)[1]}
+const stepAt=(K,t)=>{let v=K[0][1];for(const k of K)if(t>=k[0])v=k[1];return v};
+function clipNow(now){
+  if(weap==='knife'){const q=now-kn.t,D=kn.mode===2?STT:SLT;if(q>=0&&q<D)return[kn.mode===2?'stab':kn.mode?'slash2':'slash1',q,kn.t];const i=now-kn.ins;return i>=0&&i<KINS?['kins',i,kn.ins]:null}
+  if(us.rel>0)return['reload',Math.min(RELT-1,now-us.rel),us.rel];if(us.sw>0)return[us.sil?'silOff':'silOn',Math.min(SILT-1,now-us.sw),us.sw];   // stan przelacza zegar gry, do tego czasu trzymamy ostatnia klatke
+  const i=now-us.ins;return i>=0&&i<UINS?['uins',i,us.ins]:null}
+
+/* ---------- 5. sprezyny WeaponRoot: bezwladnosc myszy, ladowanie, odrzut ---------- */
+const VS={lag:[0,0,0,0],dip:[0,0],rec:[0,0],roll:[0,0],a:null,p:0,vz:0,air:0,bob:0,shot:0,tilt:0,id:'',from:null,ft:-1e9,last:null,weap:''};
+const spr=(s,i,k,c,h)=>{s[i+1]+=(-k*s[i]-c*s[i+1])*h;s[i]+=s[i+1]*h};
+function vmStep(now,dt){
+  const w=VM.sway,l=VM.land,r=VM.recoil,cl=(v,m)=>Math.max(-m,Math.min(m,v));if(VS.a===null){VS.a=C.a;VS.p=C.p}
+  let da=C.a-VS.a;da-=Math.round(da/(2*Math.PI))*2*Math.PI;const dp=C.p-VS.p;VS.a=C.a;VS.p=C.p;
+  if(Math.abs(da)<.6){VS.lag[0]=cl(VS.lag[0]+da*w.yaw*.22,w.max);VS.lag[2]=cl(VS.lag[2]+dp*w.pitch*.22,w.max)}
+  if(VS.vz<-2.5&&C.vz>VS.vz+2)VS.dip[1]-=Math.min(l.max,-VS.vz*l.gain);else if(C.vz>3&&VS.vz<1)VS.dip[1]-=.10;VS.vz=C.vz;    // ladowanie i wybicie
+  if(us.t!==VS.shot){VS.shot=us.t;if(us.t>0&&now-us.t<200){const k=us.sil?r.sil:r.raw;VS.rec[1]+=k*38;VS.roll[1]+=(us.mag%2?1:-1)*k*9}}
+  const n=Math.max(1,Math.ceil(dt/.004)),h=Math.min(.05,dt)/n;
+  for(let i=0;i<n;i++){spr(VS.lag,0,w.k,w.c,h);spr(VS.lag,2,w.k,w.c,h);spr(VS.dip,0,l.k,l.c,h);spr(VS.rec,0,r.k,r.c,h);spr(VS.roll,0,r.k*.6,r.c*.7,h)}
+  const sp=Math.hypot(P.vx,P.vy);VS.bob+=((P.on?Math.min(1,sp/5):0)-VS.bob)*Math.min(1,dt*7);
+  VS.tilt+=(cl((P.vx*-Math.sin(C.a)+P.vy*Math.cos(C.a))*.006,.05)-VS.tilt)*Math.min(1,dt*6)}
+
+/* ---------- 6. rig: jawna hierarchia pivotow ----------
+   WeaponRoot -> RightArm (lokiec) -> RightHand (nadgarstek) -> GripPivot -> Knife | USP_Frame -> USP_Slide, USP_Mag, USP_Suppressor
+   LeftHand trzyma sie wezla: chwytu, magazynka albo tlumika. Przedramiona licza sie na koncu od nadgarstka do lokcia. */
+const BORE=[0,.026,.37],MAGP=[0,-.21,-.11];
+const krest=()=>{const c=VM.knife,B=nrm(c.up),u=nrm(crs(B,[0,0,1])),f=crs(u,B),s=Math.sin(c.yaw),k=Math.cos(c.yaw);return basis(c.pos,B,[0,1,2].map(i=>f[i]*k+u[i]*s))};let KREST=krest();
+const UREST=mm(mT(...VM.usp.pos),mY(VM.usp.yaw),mX(VM.usp.pitch));
+const PLATE=mm(mT(0,-.236,-.112),mX(-.09),mT(-BORE[0],-BORE[1],-BORE[2]));      // lewa dlon pod stopka magazynka
+function pose(now){
+  const c=clipNow(now),id=c?c[0]+c[2]:'',o={};
+  if(VS.weap!==weap){VS.weap=weap;VS.from=null;VS.id=id}
+  if(id!==VS.id){VS.id=id;VS.from=VS.last;VS.ft=now}
+  const K=c?CLIPS[c[0]]:{};for(const k in CH)o[k]=K[k]?track(K[k],c[1]):CH[k]===6?Z6:0;for(const k in STEP)o[k]=K[k]?stepAt(K[k],c[1]):STEP[k];
+  if(!c&&!us.sil)o.supOn=0;
+  // plynne przejscie, gdy nowa animacja przerywa poprzednia
+  const f=(now-VS.ft)/(weap==='knife'?85:150);if(VS.from&&f>=0&&f<1){const u=EASE.out(f);for(const k in CH){const a=VS.from[k],b=o[k];o[k]=CH[k]===6?b.map((v,i)=>a[i]+(v-a[i])*u):a+(b-a)*u}}
+  VS.last=o;return o}
+function slideAt(now){const s=VM.slide,q=now-us.t;let v=0;
+  if(q<s.back)v=EASE.out(Math.max(0,q)/s.back);else if(q<s.back+s.hold||(!us.mag&&!(us.rel>0)))v=1;else if(q<s.back+s.hold+s.fwd)v=1-EASE.in((q-s.back-s.hold)/s.fwd);
+  if(us.rel>0&&us.emp){const r=now-us.rel;v=r<1560?1:Math.max(0,1-EASE.in((r-1560)/45))}return v*s.travel}
+// kosci dloni: 0 srodrecze, 1 przedramie, 2-13 palce (po 3), 14-15 kciuk
+function handBones(name,M,elbow,open,curl,left){
+  const h=HAND[name],F=VM.finger,w=mP(M,h.w),ax=nrm(mR(M,h.a)),d=nrm(sub3(elbow,w)),th=name==='lhand'?0:F.thumb,L=Math.hypot(...sub3(elbow,w)),an=Math.acos(Math.max(-1,Math.min(1,dt3(ax,d)))),t=left?Math.min(VM.wrist.maxL,an*VM.wrist.followL):Math.min(VM.wrist.max,an*VM.wrist.follow),x=crs(ax,d),R=Math.hypot(...x)>1e-4?mAt(w,mA(nrm(x),t)):ID,A=mm(R,M),o=[M,A];
+  h.f.forEach(([a,b,c,n],i)=>{const q=i===0?curl||0:0,m=mm(M,mAt(a,mA(n,-open*F.mcp+q*.10))),p=mm(m,mAt(b,mA(n,-open*F.pip+q*.30))),e=mm(p,mAt(c,mA(n,-open*F.dip+q*.15)));o.push(m,p,e)});
+  const m=mm(M,mAt(h.t[0],mA(h.t[2],-open*th)));o.push(m,mm(m,mAt(h.t[1],mA(h.t[2],-open*th*.6))));
+  const z=h.a,X=nrm(crs([0,1,0],z)),Y=crs(z,X),q=Math.max(.8,L),fore=mm(A,[X[0],Y[0],z[0]*q,h.w[0],X[1],Y[1],z[1]*q,h.w[1],X[2],Y[2],z[2]*q,h.w[2]]);
+  return{B:o,fore,q}}
+function solveRig(now,th){
+  const o=pose(now),N={},knife=weap==='knife',L=[],dn=Math.max(.42,th*.86-.20);                       // dn: jak nisko zjezdza lewa dlon, zeby wyszla z kadru (tez w pionie)
+  const b=kn.bob,A=VS.bob,br=Math.sin(now*.0017),du=Math.min(1,Math.max(0,(now-kn.draw)/DRAWT)),dr=1-EASE.back(du),rc=VS.rec[0];
+  N.WeaponRoot=node(VM.root,[Math.sin(b)*.009*A-VS.lag[0]*.0+br*.0012-VS.tilt*.2,-Math.abs(Math.cos(b))*.010*A+.005*A+br*.0026+VS.dip[0]-dr*.34*(du<1),-rc*.022-dr*.05*(du<1),VS.lag[2]*1.0-VS.dip[0]*.9+(du<1?dr*.55:0)+br*.003,VS.lag[0]*1.0,-VS.tilt-VS.lag[0]*.5+Math.sin(b)*.008*A]);
+  const e0=VM.elbowR[knife?'knife':'usp'];N.RightArm=mm(N.WeaponRoot,node(e0,o.arm));
+  const eR=mP(N.RightArm,e0),eL=mP(N.WeaponRoot,VM.elbowL),hn=knife?'khand':'rhand',rest=knife?KREST:UREST,wp=mP(rest,HAND[hn].w);
+  N.RightHand=mm(N.RightArm,node(wp,knife?o.hand:o.hand.map((v,i)=>v+(i===3?-rc*.135:i===5?VS.roll[0]*.10:0))),rest);N.GripPivot=knife?mm(N.RightHand,mT(0,VM.gripUp,0)):N.RightHand;
+  const R=handBones(hn,N.RightHand,eR,o.fR,knife?0:Math.max(0,1-Math.abs(now-us.t-30)/60));N.RightForearm=R.fore;L.push([hn,R.B],['arm',[R.fore],R.q]);
+  if(knife){const k=KNIVES[knifeKind],u=o.toss;N.Knife=u>0&&u<1?mm(N.GripPivot,mT(0,.74*u*(1-u),0),mAt(k.bal,mX(-2*Math.PI*u))):N.GripPivot;L.push([k.grip,[N.Knife]],[k.blade,[N.Knife],0,k.hole]);return{N,L}}
+  const dv=k=>mT(-.20*k,-dn*k,-.10*k);                                                                 // zjazd liczony w ukladzie WeaponRoot
+  N.USP_Frame=N.GripPivot;const inRoot=k=>k?mm(N.WeaponRoot,dv(k),inv(N.WeaponRoot)):ID;
+  N.USP_Slide=mm(N.USP_Frame,mT(0,0,-slideAt(now)));
+  N.USP_Mag=mm(inRoot(o.magDrop),N.USP_Frame,node(MAGP,o.mag));
+  const [sx,sy,sz,sa,sb,sr]=o.sup,carry=mm(inRoot(o.supDrop),N.USP_Frame,node(BORE,[sx,sy,sz,sa,sb,0]));N.USP_Suppressor=mm(carry,mAt(BORE,mZ(sr)));
+  L.push(['gun',[N.USP_Frame]],['slide',[N.USP_Slide]]);if(o.magOn)L.push(['mag',[N.USP_Mag]]);if(o.supOn)L.push(['sil',[N.USP_Suppressor]]);
+  const g=o.left==='grip',ln=g?'lhand':'lsup';
+  N.LeftHand=g?mm(inRoot(o.drop),N.USP_Frame,node(HAND.lhand.w,o.lh)):o.left==='mag'?mm(inRoot(Math.max(0,o.drop-o.magDrop)),N.USP_Mag,PLATE,node(BORE,o.lh)):mm(inRoot(Math.max(0,o.drop-o.supDrop)),carry,node(BORE,o.lh));
+  const l=handBones(ln,N.LeftHand,eL,o.fL,0,true);N.LeftForearm=l.fore;if(o.drop<.995)L.push([ln,l.B],['arm',[l.fore],l.q]);
+  if(now-us.t<(us.sil?28:48)&&now>=us.t&&!(us.rel>0))L.push(['flash',[mm(N.USP_Frame,mT(0,.026,us.sil?.508:.224),mZ(us.t%6),us.sil?[.28,0,0,0,0,.28,0,0,0,0,.28,0]:ID)]]);
+  return{N,L}}
+const inv=m=>[m[0],m[4],m[8],-(m[0]*m[3]+m[4]*m[7]+m[8]*m[11]),m[1],m[5],m[9],-(m[1]*m[3]+m[5]*m[7]+m[9]*m[11]),m[2],m[6],m[10],-(m[2]*m[3]+m[6]*m[7]+m[10]*m[11])];
+
+/* ---------- 7. rysowanie ---------- */
+const bBuf=new Float32Array(192);
 function drawKnife(u,as){
-  if(!wProg)return;const now=clockT*1000,sk=SKINS[skin]||SKINS.std,L=[];
-  const b=kn.bob,dr=Math.max(0,1-(now-kn.draw)/420),sway=mm(mT(Math.sin(b)*.008,Math.abs(Math.cos(b))*.008-.004+Math.max(-.04,Math.min(.04,-C.vz*.003))-dr*dr*.35,0),mX(dr*dr*.7));
-  if(weap==='knife'){
-    let A=O6,B=ID,q=(now-kn.t);
-    if(q<620){const s=q/(kn.mode===2?600:400);A=kn.mode===2?kf(s,[[0,O6],[.2,[.04,.02,-.14,-.35,.1,-.1]],[.42,[-.14,.1,.22,1.0,.1,.15]],[.55,[-.14,.1,.2,.95,.1,.15]],[1,O6]])
-      :kn.mode?kf(s,[[0,O6],[.2,[-.2,.05,.02,.3,-.5,.6]],[.52,[.1,.03,.12,.5,.5,-.55]],[.65,[.14,-.02,.05,.4,.55,-.6]],[1,O6]])
-      :kf(s,[[0,O6],[.2,[.07,.1,-.05,-.25,.45,-.45]],[.5,[-.24,.02,.14,.5,-.45,.45]],[.66,[-.34,-.04,.08,.55,-.6,.6]],[1,O6]])}
-    const i=(now-kn.ins)/KINS;if(i>=0&&i<1){ // ogladanie: podniesienie, druga strona ostrza, podrzut z obrotem
-      A=kf(i,[[0,O6],[.13,[-.13,.075,-.06,-.25,.35,.3]],[.27,[-.14,.085,-.07,-.3,.45,.36]],[.4,[-.12,.09,-.07,-.2,-1.0,.15]],[.55,[-.12,.09,-.07,-.25,-1.1,.12]],[.64,[-.1,.03,-.04,.0,.1,-.05]],[.7,[-.1,.07,-.04,-.1,.1,-.05]],[.86,[-.1,.045,-.04,.0,.1,-.05]],[1,O6]]);
-      const f=(i-.67)/.17;if(f>0&&f<1)B=mm(mT(0,Math.sin(f*Math.PI)*.17,0),mX(-f*Math.PI*2))}
-    const base=mm(sway,piv(KPOS,A),KBASE);L.push(['khand',base],['grip',mm(base,B)],['blade',mm(base,B)]);
-  }else{
-    const rq=(now-us.rel)/RELT,sq=(now-us.sw)/SILT,iq=(now-us.ins)/UINS,rel=rq>=0&&rq<1,sw=sq>=0&&sq<1,ins=iq>=0&&iq<1,k=us.kick;let A=[0,k*.01,-k*.026,-k*.11,0,k*.02],slide=Math.max(0,1-(now-us.t)/110)*.055,mag=ID,lh=ID,sil=null,ls=null;
-    if(!us.mag&&!rel)slide=.055;
-    if(rel){A=kf(rq,[[0,O6],[.14,[-.05,.1,.0,-.3,-.35,.3]],[.62,[-.05,.095,.0,-.27,-.35,.28]],[.76,[-.03,.04,.0,-.12,-.2,.1]],[.88,[-.03,.035,-.02,-.16,-.2,.1]],[1,O6]]);
-      const m=rq<.3?kf(rq,[[.12,O6],[.3,[0,-.5,-.1,0,0,0]]]):kf(rq,[[.36,[-.1,-.5,-.1,0,0,.3]],[.54,[-.01,-.06,-.01,0,0,0]],[.6,O6]]);mag=piv([0,-.15,-.1],m);
-      lh=piv([-.06,-.15,-.1],kf(rq,[[0,O6],[.1,[-.04,-.05,0,0,0,0]],[.3,[-.08,-.5,-.1,0,0,0]],[.36,[-.08,-.5,-.1,0,0,0]],[.55,[.0,-.105,-.03,0,0,0]],[.6,[0,-.09,-.02,0,0,0]],[.74,[-.005,.105,.1,.25,0,-.15]],[.82,[-.005,.105,.04,.25,0,-.15]],[.9,[.0,.03,0,0,0,0]],[1,O6]]));if(us.emp)slide=rq<.82?.055:0;else slide=0}
-    if(sw){ // krecenie tlumikiem: reka na tlumik, trzy obroty, zdjecie albo zalozenie
-      A=kf(sq,[[0,O6],[.16,[-.055,.025,-.05,-.12,-.5,.16]],[.84,[-.055,.025,-.05,-.12,-.5,.16]],[1,O6]]);
-      const on=us.sil,s=on?sq:1-sq; // us.sil = stan przed zmiana
-      const tw=Math.max(0,Math.min(1,(s-.24)/.4)),off=kf(s,[[.64,O6],[.76,[-.05,-.02,.14,0,0,0]],[.9,[-.2,-.42,.05,0,0,0]]]),wig=tw>0&&tw<1?((tw*3)%1<.72?(tw*3%1)/.72:1-((tw*3%1)-.72)/.28):0;
-      const reach=kf(s,[[.04,[-.16,-.4,-.2,0,0,0]],[.2,O6]]),hz=mT(0,0,.37);sil=mm(piv([0,.026,.36],off),mT(0,0,tw*.02),mT(0,.026,0),mZ(-tw*Math.PI*6),mT(0,-.026,0));ls=mm(piv([0,.026,.36],off),mT(...reach.slice(0,3)),mT(0,0,.37+tw*.02),mT(0,.026,0),mZ(.55-wig*1.0),mT(0,-.026,0));
-      lh=piv([-.06,-.15,-.1],kf(sq,[[0,O6],[.1,[-.1,-.4,-.05,0,0,0]],[.9,[-.1,-.4,-.05,0,0,0]],[1,O6]]));if(s>=.9)sil=ls=null}
-    else if(us.sil)sil=ID;
-    if(ins){A=kf(iq,[[0,O6],[.14,[-.07,.06,-.03,-.2,-.75,.35]],[.38,[-.07,.065,-.03,-.24,-.85,.4]],[.54,[-.17,.085,.06,-.12,.8,-.3]],[.78,[-.17,.09,.06,-.16,.9,-.34]],[1,O6]]);lh=piv([-.06,-.15,-.1],kf(iq,[[0,O6],[.12,[-.12,-.45,-.05,0,0,0]],[.86,[-.12,-.45,-.05,0,0,0]],[1,O6]]));if(iq>.42&&iq<.5)slide=Math.sin((iq-.42)/.08*Math.PI)*.03}
-    const base=mm(sway,piv([UPOS[0]+.0,UPOS[1]-.08,UPOS[2]-.1],A),UBASE);
-    L.push(['gun',base],['rhand',base],['slide',mm(base,mT(0,0,-slide))],['mag',mm(base,mag)],['lhand',mm(base,lh)]);if(sil)L.push(['sil',mm(base,sil)]);if(ls)L.push(['lsil',mm(base,ls)]);
-    if(now-us.t<45&&us.mag>=0&&!rel)L.push(['flash',mm(base,mT(0,.026,us.sil?.508:.224),mZ(us.t%6),us.sil?[.35,0,0,0,0,.35,0,0,0,0,.35,0]:ID)]);
-  }
-  // przedramiona zawsze wychodza z dolu ekranu
-  const ka=now-kn.t<620&&weap==='knife'?Math.sin(Math.min(1,(now-kn.t)/(kn.mode===2?600:400))*Math.PI):0,ew=.42+.14*Math.max(0,ka);
-  const arm=(m,wr,e,ax)=>{const a=mP(m,wr),d=sub3(e,a),l=Math.hypot(...d),h=mR(m,nrm(ax)),z=nrm(d.map((v,i)=>v/l*ew+h[i]*(1-ew))),x=nrm(crs([m[1],m[5],m[9]],z)),y=crs(z,x),q=Math.max(.8,l);L.push(['arm',[x[0],y[0],z[0]*q,a[0],x[1],y[1],z[1]*q,a[1],x[2],y[2],z[2]*q,a[2]],q])};
-  for(const[n,m]of[...L]){if(n==='khand')arm(m,[.043,-.058,-.145],[.80,-.80,.40],[-.02,-.28,-.96]);if(n==='rhand')arm(m,[.030,-.160,-.258],[.46,-.86,.10],[-.05,-.32,-.95]);if(n==='lhand')arm(m,[-.100,-.205,-.220],[-.42,-.86,.22],[-.25,-.6,-.75]);if(n==='lsil')arm(m,[.043,-.058,-.145],[-.56,-.92,.40],[-.02,-.28,-.96])}
-  gl.clear(gl.DEPTH_BUFFER_BIT);const p=wProg.u;gl.useProgram(wProg.p);gl.bindTexture(gl.TEXTURE_2D,wDet);
-  const tv=as>1?.72:.72*Math.max(.7,as),th=tv/as;gl.uniform4f(p.pr,1/tv,1/th,1.002,-.04);gl.uniform1f(p.ex,as<1?.1:0);gl.uniform1f(p.lit,TR.roof[cur|0]?.62:1);
+  if(!wProg)return;const now=clockT*1000,sk=SKINS[skin]||SKINS.std,p=wProg.u,T=Math.tan(VM.fov[weap]*Math.PI/360),tv=as>1?T:T*Math.max(.7,as),th=tv/as,{L}=solveRig(now,th);
+  gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(wProg.p);gl.bindTexture(gl.TEXTURE_2D,wDet);
+  gl.uniform4f(p.pr,1/tv,1/th,1.002,-.04);gl.uniform1f(p.ex,as<1?.1:0);gl.uniform1f(p.lit,TR.roof[cur|0]?.62:1);
   const ln=c=>c.map(v=>v**2.2);gl.uniform3fv(p.bl,ln(sk[2]));gl.uniform3fv(p.gr,ln(sk[3]));
-  for(const[k,m,q]of L){gl.uniform4f(p.m0,m[0],m[1],m[2],m[3]);gl.uniform4f(p.m1,m[4],m[5],m[6],m[7]);gl.uniform4f(p.m2,m[8],m[9],m[10],m[11]);gl.uniform1f(p.arm,q||0);
-    if(k==='flash'){if(!flB){flB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,flB);gl.bufferData(gl.ARRAY_BUFFER,FL,gl.STATIC_DRAW)}gl.bindBuffer(gl.ARRAY_BUFFER,flB);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.vertexAttrib3f(1,1,0,.2);gl.vertexAttrib3f(2,0,0,1);gl.uniform1f(p.sc,1);gl.drawArrays(gl.TRIANGLES,0,FL.length/3);continue}
-    for(const g of WM[k]||[]){gl.bindBuffer(gl.ARRAY_BUFFER,g.v);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(0,3,gl.SHORT,true,12,0);gl.vertexAttribPointer(1,3,gl.UNSIGNED_BYTE,true,12,9);gl.vertexAttribPointer(2,3,gl.BYTE,true,12,6);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.i);gl.uniform1f(p.sc,g.s);gl.drawElements(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0)}}
+  for(const[k,B,q,h]of L){B.forEach((m,i)=>bBuf.set(m,i*12));gl.uniform4fv(wProg.B,bBuf.subarray(0,B.length*12));gl.uniform1f(p.arm,q||0);gl.uniform4fv(p.ho,h||[0,0,0,0]);
+    if(k==='flash'){if(!flB){flB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,flB);gl.bufferData(gl.ARRAY_BUFFER,FL,gl.STATIC_DRAW)}gl.bindBuffer(gl.ARRAY_BUFFER,flB);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.vertexAttrib3f(1,1,0,.2);gl.vertexAttrib3f(2,0,0,1);gl.disableVertexAttribArray(wProg.k);gl.vertexAttrib4f(wProg.k,0,0,0,0);gl.uniform1f(p.sc,1);gl.drawArrays(gl.TRIANGLES,0,FL.length/3);continue}
+    for(const g of WM[k]||[]){gl.bindBuffer(gl.ARRAY_BUFFER,g.v);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(0,3,gl.SHORT,true,12,0);gl.vertexAttribPointer(1,3,gl.UNSIGNED_BYTE,true,12,9);gl.vertexAttribPointer(2,3,gl.BYTE,true,12,6);
+      if(g.b){gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(wProg.k);gl.vertexAttribPointer(wProg.k,4,gl.UNSIGNED_BYTE,false,4,0)}else{gl.disableVertexAttribArray(wProg.k);gl.vertexAttrib4f(wProg.k,0,0,0,0)}
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.i);gl.uniform1f(p.sc,g.s);gl.drawElements(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0)}}
+  gl.disableVertexAttribArray(wProg.k);
 }
 // portale do stron w sali startowej: podejdz albo wcisnij E
 let posters=[];
@@ -790,18 +912,18 @@ function spray(){const now=clockT*1000,h=ray(5);if(now-sprT<900||!h)return;sprT=
 const nowMs=()=>clockT*1000,busy=n=>n-us.rel<RELT||n-us.sw<SILT;
 function setWeap(w){if(w===weap)return;weapQ=weap;weap=w;const n=nowMs();kn.draw=n;kn.ins=us.ins=us.rel=us.sw=-1e9;kn.t=-1e9;noise(.08,2600,.5,'bandpass');noise(.05,1700,.5,'bandpass',.12);hud()}
 function attack(alt){const n=nowMs();if(!play)return;
-  if(weap==='knife'){if(n-kn.t<(alt?700:400))return;kn.t=n;kn.ins=-1e9;kn.mode=alt?2:kn.n++%2;kn.done=false;noise(.14,alt?1300:2100,.55,'bandpass');return}
+  if(weap==='knife'){if(n-kn.t<(alt?700:400))return;kn.t=n;kn.ins=-1e9;kn.mode=alt?2:kn.n++%2;kn.done=false;noise(.14,alt?1300:2100,.55,'bandpass',alt?.12:.07);return}
   if(busy(n))return;if(alt)return silencer(n);
   if(n-us.t<150)return;if(!us.mag){noise(.03,3200,.6,'bandpass');if(us.res)reloadW();return}
-  us.t=n;us.ins=-1e9;us.mag--;us.kick=1;hud();
+  us.t=n;us.ins=-1e9;us.mag--;hud();
   if(us.sil){noise(.09,1500,.7);noise(.04,3800,.35,'bandpass')}else{noise(.3,1300,1.1);noise(.07,4800,.8,'highpass');tone(150,.12,.6,0,'triangle')}noise(.03,3400,.3,'bandpass',.07);
   shootRay();P.p=Math.min(1.3,P.p+(us.sil?.006:.011));
   const ca=Math.cos(C.a),sa=Math.sin(C.a);debris.push({x:C.x+ca*.7-sa*.28,y:C.y+sa*.7+ca*.28,z:C.z-.12,a:Math.random()*6,r:0,s:.05,k:1,vx:P.vx-sa*(2+Math.random())+ca*.3,vy:P.vy+ca*(2+Math.random())+sa*.3,vz:2+Math.random(),w:20,g:gz(cur),t:n})}
-function silencer(n){us.sw=n;us.ins=-1e9;const s=.24*SILT/1000;for(let i=0;i<3;i++)noise(.12,2300,.35,'bandpass',s+i*.3);noise(.05,1500,.7,'bandpass',us.sil?1.5:.55);
+function silencer(n){us.sw=n;us.ins=-1e9;for(const t of us.sil?[.84,1.36]:[1.1,1.59])noise(.15,2300,.38,'bandpass',t);noise(.05,1500,.7,'bandpass',us.sil?1.57:.92);noise(.04,900,.35,'lowpass',us.sil?.70:.66);
   const w=us.sw;setTimeout(()=>{if(us.sw===w&&weap==='usp'){us.sil=!us.sil;us.sw=-1e9}},SILT)}
-function reloadW(){const n=nowMs();if(weap!=='usp'||busy(n)||us.mag>=12||!us.res)return;us.rel=n;us.emp=!us.mag;us.ins=-1e9;noise(.05,1800,.7,'bandpass',.3);noise(.06,1400,.8,'bandpass',1.2);noise(.05,2800,.7,'bandpass',1.68);
+function reloadW(){const n=nowMs();if(weap!=='usp'||busy(n)||us.mag>=12||!us.res)return;us.rel=n;us.emp=!us.mag;us.ins=-1e9;noise(.05,1800,.7,'bandpass',.23);noise(.05,2000,.4,'bandpass',.96);noise(.07,1300,.9,'bandpass',1.15);if(us.emp)noise(.06,2800,.8,'bandpass',1.56);
   setTimeout(()=>{if(us.rel===n&&weap==='usp'){const k=Math.min(12-us.mag,us.res);us.mag+=k;us.res-=k;us.rel=-1e9;hud()}},RELT)}
-function inspect(){const n=nowMs();if(weap==='knife'){if(n-kn.t<600)return;kn.ins=n;noise(.1,3000,.25,'bandpass',KINS*.00067);noise(.05,1900,.4,'bandpass',KINS*.00085)}else if(!busy(n)){us.ins=n;noise(.04,2600,.4,'bandpass',UINS*.00044)}}
+function inspect(){const n=nowMs();if(weap==='knife'){if(n-kn.t<600)return;kn.ins=n;noise(.1,3000,.25,'bandpass',2.25);noise(.05,1900,.4,'bandpass',2.65)}else if(!busy(n)){us.ins=n;noise(.05,2600,.3,'bandpass',1.4)}}
 let holeTex=null,kills=0;
 const guyPos=o=>{const nx=-Math.sin(o.a),ny=Math.cos(o.a),f=-TR.w[o.i]-.95;return[o.x+nx*f-Math.cos(o.a)*.75,o.y+ny*f-Math.sin(o.a)*.75,o.g+2.12]};
 function shootRay(){
@@ -817,7 +939,7 @@ function shootRay(){
 function killT(o,hs,n){o.off=n;kills++;cash(300);const w=us.sil?'':'';say(`<b>igordm0</b> ${GUN}${hs?HEAD:''} <em>Terrorysta</em>`);noise(.12,700,.6);if(hs){tone(1700,.12,.25,.02);ach('hs')}if(kills>=5)ach('t5')}
 const GUN='<svg viewBox="0 0 44 16" width="40" height="15" aria-label="USP-S"><path d="M2 5h15v4H2zM17 3h20l3 2v4h-4l3 6h-7l-2-5h-4l-1 2h-3V9h-4z" fill="#ffb000"/></svg>',HEAD=' <svg viewBox="0 0 16 16" width="15" height="15" aria-label="headshot"><circle cx="7" cy="7" r="5" fill="none" stroke="#ff6b5e" stroke-width="2"/><path d="M0 7h14M7 0v14" stroke="#ff6b5e" stroke-width="1.6"/></svg>';
 function knifeTick(now,dt,sp){
-  us.kick*=Math.pow(.0008,dt);
+  vmStep(now,dt);
   kn.bob+=dt*(P.on?Math.min(sp,5)*2.4:1.2);
   if(!kn.done&&now-kn.t>(kn.mode===2?190:120)){kn.done=true;const dir=Math.cos(C.a)*TR.tx[cur|0]+Math.sin(C.a)*TR.ty[cur|0];
     for(const o of TRAPS)if(!o.gone&&(o.k==='wall'||o.k==='crate')){const d=(o.s-cur)*Math.sign(dir);if(d>-.8&&d<3.6&&(o.k==='wall'||Math.abs(off-o.e)<2.2)){smash(o,now);return}}
@@ -1002,12 +1124,13 @@ $('tKnife').onclick=()=>attack(false);$('tSw').onclick=()=>setWeap(weapQ);$('tAl
 /* ================= konsola i opcje ================= */
 const log=$('log');function print(t,c){const d=document.createElement('div');d.textContent=t;if(c)d.className='c';log.append(d);log.scrollTop=1e6}
 const CMD={
-  help:()=>print('status            lista stron\nconnect <nr>      otwórz stronę\nmap               wejdź na deathrun_arktyka\nkill              od nowa\nghost <0/1>       duch Twojego rekordu\nfov <70-120>\nsv_gravity <100-1600>   domyślnie 800, inne wartości wyłączają rekordy\nsensitivity <0.2-10>\nvolume <0-10>\ncl_crosshair_size <4-20>\nclear             wyczyść konsolę'),
+  help:()=>print('status            lista stron\nconnect <nr>      otwórz stronę\nmap               wejdź na deathrun_arktyka\nkill              od nowa\nghost <0/1>       duch Twojego rekordu\nfov <70-120>\nknife <m9|classic>   wzór noża\nsv_gravity <100-1600>   domyślnie 800, inne wartości wyłączają rekordy\nsensitivity <0.2-10>\nvolume <0-10>\ncl_crosshair_size <4-20>\nclear             wyczyść konsolę'),
   status:()=>SITES.forEach((s,i)=>print(`#${i+1}  ${s.title}  ${s.map}  ${s.ping?s.ping+' ms':''}`)),
   connect:a=>{const s=SITES[a-1]||SITES.find(s=>a&&(s.map+s.title).toLowerCase().includes(a.toLowerCase()));s?join(s):print('Nie ma takiego serwera. Wpisz status.')},
   map:enter,clear:()=>log.textContent='',kill:()=>restart(),fov:a=>setOpt('f',a,70,120),
   ghost:a=>{if(a)store.set('hub-ghost',ghostOn=a!=='0');print('ghost '+(ghostOn?1:0))},
   sv_gravity:a=>{if(a&&!isNaN(a)){GRAV=Math.max(100,Math.min(1600,+a))/U}print('sv_gravity '+Math.round(GRAV*U))},
+  knife:a=>{const k=/^c|16/.test(a||'')?'classic_16':a?'m9_cs2':0;if(k){store.set('hub-knife',knifeKind=k);kn.draw=nowMs()}print('knife '+knifeKind+'   (knife m9 / knife classic)')},
   sensitivity:a=>setOpt('m',a,.2,10),volume:a=>setOpt('v',a,0,10),cl_crosshair_size:a=>setOpt('s',a,4,20)};
 function setOpt(k,a,lo,hi){if(a===undefined||a===''||isNaN(a))return print(String(opt[k]));opt[k]=Math.max(lo,Math.min(hi,+a));apply()}
 $('cf').onsubmit=e=>{e.preventDefault();const v=$('ci').value.trim();$('ci').value='';if(!v)return;print('] '+v,'c');const[c,...a]=v.split(/\s+/);Object.hasOwn(CMD,c.toLowerCase())?CMD[c.toLowerCase()](a.join(' ')):print(`Nieznane polecenie: ${c}. Wpisz help.`)};
