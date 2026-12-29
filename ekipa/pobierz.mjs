@@ -17,13 +17,13 @@ async function pobierz(url, naglowki) {
   for (let proba = 0; ; proba++) {
     let o;
     try { o = await fetch(url, { headers: naglowki, signal: AbortSignal.timeout(15000) }); } catch (e) {
-      if (proba >= 3) throw new Error('brak odpowiedzi');
+      if (proba >= 3) throw new Error(`brak odpowiedzi: ${e.cause?.code || e.name}`);
       await spij(1000 * 2 ** proba); continue;
     }
     if (o.ok) return o.json();
     if (o.status === 404) return null;
     if (o.status === 401 || o.status === 403) throw new ZlyKlucz();
-    if (proba >= 3 || (o.status !== 429 && o.status < 500)) throw new Error(`błąd ${o.status}`);
+    if (proba >= 3 || (o.status !== 429 && o.status < 500)) throw new Error(`błąd ${o.status}: ${(await o.text()).slice(0, 300)}`);
     await spij((Number(o.headers.get('retry-after')) || 2 ** proba) * 1000);
   }
 }
@@ -69,7 +69,9 @@ let stare = { konta: {}, historia: {} };
 try { stare = JSON.parse(fs.readFileSync(STARE, 'utf8')); } catch { console.log('Bez poprzednich danych.'); }
 
 const konta = {}, historia = {}, stan = {};
-async function zrodlo(nazwa, klucz, lista) {
+async function zrodlo(nazwa, sekret, lista) {
+  const klucz = (sekret || '').replace(/^Bearer\s+/i, '').replace(/[\s"']/g, ''); // wklejone spacje i cudzysłowy psują nagłówek
+  if (klucz !== (sekret || '')) console.log(`${nazwa}: klucz miał zbędne znaki, pominąłem je`);
   stan[nazwa] = klucz ? 'ok' : 'brak klucza';
   let padlo = 0;
   for (const { id, co, wartosc } of lista) {
@@ -77,7 +79,7 @@ async function zrodlo(nazwa, klucz, lista) {
     if (stan[nazwa] === 'ok') {
       try { n = await co(klucz); } catch (e) {
         if (e instanceof ZlyKlucz) stan[nazwa] = 'zły klucz';
-        else { n = { blad: 'chwilowy błąd' }; padlo++; }
+        else { n = { blad: 'chwilowy błąd' }; padlo++; console.log(`  ${id}: ${e.message}`); }
       }
     }
     // Awaria nie kasuje ostatnich dobrych danych.
