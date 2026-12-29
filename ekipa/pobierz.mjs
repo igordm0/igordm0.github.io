@@ -38,10 +38,15 @@ async function faceit(nick, klucz) {
   if (!g) return { blad: 'nie ma takiego konta' };
   const cs = g.games?.cs2;
   if (!cs?.faceit_elo) return { blad: 'brak CS2 na koncie' };
-  const l = (await pobierz(`${FACEIT}/players/${g.player_id}/stats/cs2`, h))?.lifetime || {};
+  const st = await pobierz(`${FACEIT}/players/${g.player_id}/stats/cs2`, h);
+  const l = st?.lifetime || {};
+  // Najlepsza mapa: od 10 meczów, żeby jedna wygrana nie dawała 100%.
+  const mapa = (st?.segments || []).filter((m) => m.type === 'Map' && m.mode === '5v5' && Number(m.stats?.Matches) >= 10)
+    .map((m) => ({ n: m.label, wr: Number(m.stats['Win Rate %']), ile: Number(m.stats.Matches) }))
+    .sort((a, b) => b.wr - a.wr || b.ile - a.ile)[0] || null;
   const n = (k) => (l[k] == null || Number.isNaN(Number(l[k])) ? null : Number(l[k]));
   return { ok: teraz, avatar: g.avatar || '', elo: cs.faceit_elo, lvl: cs.skill_level, kd: n('Average K/D Ratio'), wr: n('Win Rate %'),
-    mecze: n('Matches'), forma: (l['Recent Results'] || []).map((x) => (String(x) === '1' ? 'W' : 'L')).join('') };
+    mecze: n('Matches'), adr: n('ADR'), hs: n('Average Headshots %'), seria: n('Longest Win Streak'), mapa, forma: (l['Recent Results'] || []).map((x) => (String(x) === '1' ? 'W' : 'L')).join('') };
 }
 
 async function lol({ nick, serwer }, klucz) {
@@ -54,11 +59,12 @@ async function lol({ nick, serwer }, klucz) {
   if (!a) return { blad: 'nie ma takiego konta' };
   const s = await pobierz(`${P}/lol/summoner/v4/summoners/by-puuid/${a.puuid}`, h);
   const r = (await pobierz(`${P}/lol/league/v4/entries/by-puuid/${a.puuid}`, h)) || [];
+  const m = (await pobierz(`${P}/lol/champion-mastery/v4/champion-masteries/by-puuid/${a.puuid}/top?count=3`, h)) || [];
   const kolejka = (q) => {
     const x = r.find((y) => y.queueType === q);
-    return x ? { tier: x.tier, div: x.rank, lp: x.leaguePoints, w: x.wins, l: x.losses } : null;
+    return x ? { tier: x.tier, div: x.rank, lp: x.leaguePoints, w: x.wins, l: x.losses, seria: x.hotStreak || undefined } : null;
   };
-  return { ok: teraz, ikona: s?.profileIconId ?? null, solo: kolejka('RANKED_SOLO_5x5'), flex: kolejka('RANKED_FLEX_SR') };
+  return { ok: teraz, ikona: s?.profileIconId ?? null, poziom: s?.summonerLevel ?? null, mistrz: m.map((x) => ({ id: x.championId, pkt: x.championPoints })), solo: kolejka('RANKED_SOLO_5x5'), flex: kolejka('RANKED_FLEX_SR') };
 }
 
 // Pozycja na drabince Riota. Służy tylko do kolejności i zmiany LP.
@@ -68,11 +74,24 @@ export function pozycja(r) {
   return i < 0 ? TIERY.length * 400 + r.lp : i * 400 + DYWIZJE[r.div] * 100 + r.lp;
 }
 
+// Odwrotność pozycja(), dla historii zapisanej przed wprowadzeniem peaku (wszyscy byli wtedy poniżej Mastera).
+const ranga = (v) => ({ tier: TIERY[Math.floor(v / 400)], div: Object.keys(DYWIZJE)[Math.floor((v % 400) / 100)], lp: v % 100 });
+
+// Peak wpisany ręcznie, np. "Emerald II 40" albo "Master 120".
+function zTekstu(t) {
+  const [tier, ...r] = String(t).trim().toUpperCase().split(/[\s,]+/);
+  const div = r[0] in DYWIZJE ? r.shift() : 'I';
+  const x = { tier, div, lp: parseInt(r[0], 10) || 0 };
+  if (TIERY.includes(tier) || ['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(tier)) return { v: pozycja(x), r: x };
+  console.log(`Nie rozumiem peaku "${t}" w gracze.json`);
+  return null;
+}
+
 const { gracze } = JSON.parse(fs.readFileSync(new URL('./gracze.json', import.meta.url), 'utf8'));
 let stare = { konta: {}, historia: {} };
 try { stare = JSON.parse(fs.readFileSync(STARE, 'utf8')); } catch { console.log('Bez poprzednich danych.'); }
 
-const konta = {}, historia = {}, stan = {};
+const konta = {}, historia = {}, peaki = {}, stan = {};
 async function zrodlo(nazwa, sekret, lista) {
   const klucz = (sekret || '').replace(/^Bearer\s+/i, '').replace(/[\s"']/g, ''); // wklejone spacje i cudzysłowy psują nagłówek
   if (klucz !== (sekret || '')) console.log(`${nazwa}: klucz miał zbędne znaki, pominąłem je`);
@@ -91,6 +110,14 @@ async function zrodlo(nazwa, sekret, lista) {
     const h = [...(stare.historia?.[id] || [])];
     const v = n.ok ? wartosc(n) : null;
     if (v != null && h.at(-1)?.[1] !== v) h.push([teraz, v]);
+    // API nie znają dawnych rekordów, więc peak liczymy od pierwszego pomiaru (od).
+    let p = stare.peaki?.[id];
+    if (!p && h.length) {
+      const [t, w] = h.reduce((a, b) => (b[1] > a[1] ? b : a));
+      p = { v: w, t, od: h[0][0], r: nazwa === 'lol' ? ranga(w) : undefined };
+    }
+    if (v != null && (!p || v > p.v || (v === p.v && n.solo && p.t === teraz))) p = { v, t: teraz, od: p?.od ?? teraz, r: n.solo || undefined };
+    if (p) peaki[id] = p;
     // Zostaje jeden punkt sprzed okna, żeby było z czym porównać.
     while (h.length > 1 && h[1][0] < teraz - DNI * 864e5) h.shift();
     if (h.length) historia[id] = h;
@@ -101,6 +128,7 @@ async function zrodlo(nazwa, sekret, lista) {
 
 const osoby = gracze.map((g) => ({
   ksywa: g.ksywa,
+  peak: { faceit: Number(g.peak?.faceit) || null, lol: g.peak?.lol ? zTekstu(g.peak.lol) : null },
   faceit: g.faceit ? { nick: g.faceit.nick, recznie: g.faceit.recznie, id: `faceit/${g.faceit.nick}` } : null,
   lol: (g.lol || []).map((k) => ({ nick: k.nick, serwer: k.serwer, id: `lol/${k.serwer}/${k.nick}` })),
 }));
@@ -111,4 +139,11 @@ await zrodlo('lol', process.env.RIOT_API_KEY, osoby.flatMap((o) => o.lol)
 
 let ddragon = stare.ddragon || '16.24.1';
 try { ddragon = (await pobierz('https://ddragon.leagueoflegends.com/api/versions.json'))[0] || ddragon; } catch { /* zostaje poprzednia */ }
-fs.writeFileSync(NOWE, JSON.stringify({ t: teraz, stan, ddragon, osoby, konta, historia }));
+let nazwy = stare.nazwy || {};
+try {
+  const c = await pobierz(`https://ddragon.leagueoflegends.com/cdn/${ddragon}/data/pl_PL/champion.json`);
+  nazwy = Object.fromEntries(Object.values(c.data).map((x) => [x.key, x.name]));
+} catch { /* zostają poprzednie */ }
+const uzyte = new Set(Object.values(konta).flatMap((k) => (k.mistrz || []).map((m) => String(m.id))));
+nazwy = Object.fromEntries(Object.entries(nazwy).filter(([k]) => uzyte.has(k)));
+fs.writeFileSync(NOWE, JSON.stringify({ t: teraz, stan, ddragon, osoby, konta, historia, peaki, nazwy }));

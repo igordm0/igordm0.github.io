@@ -39,5 +39,6 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 `ekipa/` to rangi znajomych z FACEIT-a i LoL-a. Automat (`.github/workflows/ekipa.yml`) co 30 minut pobiera je i zapisuje na gałęzi `ekipa-dane`, skąd czyta je strona.
 
 - **Nowa osoba**: dopisz ją do `ekipa/gracze.json`.
+- **Prawdziwy peak**: API go nie podają, więc strona liczy go od pierwszego pomiaru. Dawny rekord dopisz osobie w `gracze.json`: `"peak": { "faceit": 1700, "lol": "Emerald II 40" }`.
 - **Klucze**: Settings → Secrets and variables → Actions, sekrety `RIOT_API_KEY` i `FACEIT_API_KEY`. Nigdy nie wpisuj ich do plików.
 - **Od razu, bez czekania**: Actions → Ekipa → Run workflow.

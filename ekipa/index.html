@@ -39,11 +39,12 @@ li.lider{box-shadow:inset 0 0 0 2px var(--c)}
 .ranga small{font-size:18px;font-weight:600;color:var(--mut);letter-spacing:0}
 .zm{font-size:15px;margin-top:5px;color:var(--mut)}
 .up{color:var(--up)}.down{color:var(--down)}
-.licz{display:flex;flex-wrap:wrap;gap:8px 26px}
+.licz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px 16px}
 .licz div{color:var(--mut);font-size:14px}.licz b{display:block;color:var(--txt);font-size:20px;font-variant-numeric:tabular-nums}
 .forma{letter-spacing:.18em}
+.peak{margin-top:8px;font-size:16px;color:var(--mut)}.peak b{color:var(--c)}
 .inne{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px;display:grid;gap:5px}
-.inne div{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}.inne span:last-child{text-align:right;color:var(--txt)}
+.inne div{display:flex;justify-content:space-between;gap:12px;overflow-wrap:break-word}.inne span{min-width:min-content}.inne span:last-child{text-align:right;color:var(--txt)}
 #por{background:var(--card);border-radius:18px;padding:22px;max-width:860px}
 .wyb{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;color:var(--mut)}
 select{width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700}
@@ -86,31 +87,41 @@ function zmiana(id){
   const gr=Date.now()-7*864e5,przed=h.filter(x=>x[0]<=gr).pop()||h[0];
   return h[h.length-1][1]-przed[1];
 }
+// Peak osoby: najlepszy z jej kont albo wpisany ręcznie. Bez ręcznego podajemy, od kiedy mierzymy.
+function peak(o){
+  const cs=G==='cs',ids=cs?(o.faceit?[o.faceit.id]:[]):o.lol.map(a=>a.id);
+  const p=ids.map(i=>(D.peaki||{})[i]).filter(Boolean).sort((a,b)=>b.v-a.v)[0];
+  const m=o.peak&&o.peak[cs?'faceit':'lol'],r=m?(cs?{v:m}:m):null,x=r&&(!p||r.v>=p.v)?r:p;
+  return x?{v:x.v,txt:cs?`${x.v} Elo`:`${nazwa(x.r)}, ${x.r.lp} LP`,od:r?null:x.od}:null;
+}
+const pkt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mln':n>=1e3?Math.round(n/1e3)+' tys.':n;
 function karta(o){
   if(G==='cs'){
     const f=o.faceit;if(!f)return null;
     const k=D.konta[f.id]||{},r=k.elo?null:f.recznie;
-    return {o,poz:k.elo||(r?r.elo:-1),nick:f.nick,img:k.avatar,k,r,lvl:k.lvl||(r&&r.lvl),zm:k.elo?zmiana(f.id):0,j:' Elo',blad:k.blad,inne:[]};
+    return {o,peak:peak(o),poz:k.elo||(r?r.elo:-1),nick:f.nick,img:k.avatar,k,r,lvl:k.lvl||(r&&r.lvl),zm:k.elo?zmiana(f.id):0,j:' Elo',blad:k.blad,inne:k.mapa?[['Najlepsza mapa',null,`${k.mapa.n}, ${k.mapa.wr}% z ${k.mapa.ile}`]]:[]};
   }
   const ks=o.lol.map(a=>({a,k:D.konta[a.id]||{}})).sort((x,y)=>poz(y.k.solo)-poz(x.k.solo));
   if(!ks.length)return null;
   const {a,k}=ks[0];
-  return {o,poz:poz(k.solo),nick:`${a.nick} (${a.serwer})`,k,blad:k.blad,zm:k.solo?zmiana(a.id):0,j:' LP',
+  return {o,peak:peak(o),poz:poz(k.solo),nick:`${a.nick} (${a.serwer})`,k,blad:k.blad,zm:k.solo?zmiana(a.id):0,j:' LP',
     img:k.ikona!=null?`https://ddragon.leagueoflegends.com/cdn/${D.ddragon}/img/profileicon/${k.ikona}.png`:'',
-    inne:[...(k.flex?[['Flex',k.flex]]:[]),...ks.slice(1).map(x=>[`${x.a.nick} (${x.a.serwer})`,x.k.solo,x.k.blad])]};
+    inne:[...((k.mistrz||[]).length?[['Mainy',null,k.mistrz.map(m=>`${(D.nazwy||{})[m.id]||'?'} (${pkt(m.pkt)})`).join(', ')]]:[]),...(k.flex?[['Flex',k.flex]]:[]),...ks.slice(1).map(x=>[`${x.a.nick} (${x.a.serwer})`,x.k.solo,x.k.blad])]};
 }
 function html(x,i){
   const {k}=x,ma=x.poz>=0;let ranga,l=[];
   if(!ma)ranga=`<small>${e(x.blad||(k.ok?'Bez rangi':'Czeka na dane'))}</small>`;
   else if(G==='cs'){ranga=`${x.poz} <small>Elo, poziom ${x.lvl}</small>`;
     if(k.kd!=null)l.push([prz(k.kd),'K/D']);if(k.wr!=null)l.push([k.wr+'%','wygrane']);if(k.mecze!=null)l.push([k.mecze,'mecze']);
-    if(k.forma)l.push([k.forma,'ostatnie','forma']);
-  }else{ranga=`${e(nazwa(k.solo))} <small>${k.solo.lp} LP</small>`;l=[[wr(k.solo)+'%','wygrane'],[k.solo.w+k.solo.l,'gry w sezonie']]}
+    if(k.adr!=null)l.push([Math.round(k.adr),'ADR']);if(k.hs!=null)l.push([k.hs+'%','headshoty']);if(k.seria!=null)l.push([k.seria,'rekord wygranych']);
+  }else{ranga=`${e(nazwa(k.solo))} <small>${k.solo.lp} LP</small>`;l=[[wr(k.solo)+'%','wygrane'],[k.solo.w+k.solo.l,'gry w sezonie']];if(k.poziom)l.push([k.poziom,'poziom konta'])}
+  if(k.forma)x.inne.unshift(['Ostatnie mecze',null,[...k.forma].join(' ')]);
+  if(k.solo&&k.solo.seria)x.inne.unshift(['Forma',null,'seria wygranych 🔥']);
   const zm=x.r?`Wpisane ręcznie ${data(x.r.kiedy,{day:'numeric',month:'long'})}`:ma&&x.blad?e(x.blad):x.zm?`<span class="${x.zm>0?'up':'down'}">${znak(x.zm,x.j)}</span> w ostatnich 7 dniach`:'';
   const lit=e([...x.o.ksywa][0].toUpperCase());
   return `<li class="${ma&&i===0?'lider':''}"><div class="kto">${x.img&&/^https:/.test(x.img)?`<img class="av" src="${e(x.img)}" alt="" data-l="${lit}">`:`<span class="av">${lit}</span>`}
     <div><b>${e(x.o.ksywa)}</b><span>${e(x.nick)}</span></div>${ma?`<div class="nr">${i+1}</div>`:''}</div>
-    <div><div class="ranga">${ranga}</div>${zm?`<div class="zm">${zm}</div>`:''}</div>
+    <div><div class="ranga">${ranga}</div>${zm?`<div class="zm">${zm}</div>`:''}${x.peak?`<div class="peak">Peak <b>${e(x.peak.txt)}</b>${x.peak.od?` (od ${data(x.peak.od,{day:'numeric',month:'long'})})`:''}</div>`:''}</div>
     ${l.length&&ma?`<div class="licz">${l.map(([v,n,c])=>`<div><b class="${c||''}">${e(v)}</b>${n}</div>`).join('')}</div>`:''}
     ${x.inne.length?`<div class="inne">${x.inne.map(([n,r,b])=>`<div><span>${e(n)}</span><span>${e(r?`${nazwa(r)}, ${r.lp} LP`:b||'Bez rangi')}</span></div>`).join('')}</div>`:''}</li>`;
 }
@@ -130,8 +141,8 @@ function pary(L){
   ['a','b'].forEach((id,i)=>{const s=$(id),v=s.value;s.innerHTML=L.map(x=>`<option>${e(x.o.ksywa)}</option>`).join('');s.value=L.some(x=>x.o.ksywa===v)?v:L[i].o.ksywa});
   if($('a').value===$('b').value)$('b').value=L.find(x=>x.o.ksywa!==$('a').value).o.ksywa;
   const A=L.find(x=>x.o.ksywa===$('a').value),B=L.find(x=>x.o.ksywa===$('b').value),pr=v=>v+'%';
-  const W=G==='cs'?[['Elo',x=>x.poz],['Poziom',x=>x.lvl],['K/D',x=>x.k.kd,prz],['Wygrane',x=>x.k.wr,pr],['Mecze',x=>x.k.mecze,0,1],['Ostatnie 7 dni',x=>x.r?null:x.zm,v=>znak(v)]]
-    :[['Solo/Duo',x=>x.poz,(v,x)=>`${nazwa(x.k.solo)}, ${x.k.solo.lp} LP`],['Wygrane',x=>wr(x.k.solo),pr],['Gry w sezonie',x=>x.k.solo.w+x.k.solo.l,0,1],['Ostatnie 7 dni',x=>x.zm,v=>znak(v,' LP')]];
+  const W=G==='cs'?[['Elo',x=>x.poz],['Peak',x=>x.peak&&x.peak.v],['Poziom',x=>x.lvl],['K/D',x=>x.k.kd,prz],['ADR',x=>x.k.adr,Math.round],['Headshoty',x=>x.k.hs,pr],['Wygrane',x=>x.k.wr,pr],['Mecze',x=>x.k.mecze,0,1],['Ostatnie 7 dni',x=>x.r?null:x.zm,v=>znak(v)]]
+    :[['Solo/Duo',x=>x.poz,(v,x)=>`${nazwa(x.k.solo)}, ${x.k.solo.lp} LP`],['Peak',x=>x.peak&&x.peak.v,(v,x)=>x.peak.txt],['Wygrane',x=>wr(x.k.solo),pr],['Gry w sezonie',x=>x.k.solo.w+x.k.solo.l,0,1],['Ostatnie 7 dni',x=>x.zm,v=>znak(v,' LP')]];
   $('pary').innerHTML=W.map(([n,f,fmt,bez])=>{const a=f(A),b=f(B);
     const p=(v,o,x)=>`<div class="${!bez&&v!=null&&o!=null&&v>o?'lep':''}">${v==null?'–':e(fmt?fmt(v,x):v)}</div>`;
     return a==null&&b==null?'':`<div class="para">${p(a,b,A)}<span>${n}</span>${p(b,a,B)}</div>`}).join('');
