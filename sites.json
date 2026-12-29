@@ -2,6 +2,19 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
+      "repo": "perelki",
+      "title": "Perełki",
+      "icon": "🔎",
+      "url": "https://igordm0.github.io/perelki/",
+      "desc": "Łowca okazji na skiny CS2: ceny co godzinę, sprzedaż, historia od 2013 roku i ocena sprawdzona wstecz.",
+      "tags": [
+        "narzędzie",
+        "statystyki"
+      ],
+      "img": "https://igordm0.github.io/perelki/og.png",
+      "updated": "2026-12-29T13:59:29Z"
+    },
+    {
       "repo": "ekipa",
       "title": "Ekipa",
       "icon": "🏆",

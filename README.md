@@ -45,3 +45,7 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 - **Klucze**: Settings → Secrets and variables → Actions, sekrety `RIOT_API_KEY` i `FACEIT_API_KEY`. Nigdy nie wpisuj ich do plików.
 - **Powiadomienia na Discordzie** (opcjonalne): sekret `DISCORD_WEBHOOK` z adresem webhooka kanału. Automat pisze o awansach, spadkach i zmianie lidera.
 - **Od razu, bez czekania**: Actions → Ekipa → Run workflow.
+
+## Perełki
+
+Strona w folderze `perelki`. Co godzinę `.github/workflows/perelki.yml` uruchamia `perelki/zbieracz/zbierz.mjs`, który pobiera ceny z CSFloat i Skinportu i zapisuje je na gałęzi `perelki-dane`. **Nie usuwaj tej gałęzi**: jest na niej codzienna historia cen, której nie da się odtworzyć. `perelki/h` to historia ze Steama do czerwca 2026, a `perelki/test.json` wyniki testu wstecz.
