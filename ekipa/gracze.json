@@ -37,6 +37,13 @@
       "lol": [
         { "nick": "maciekez#EUNE", "serwer": "EUNE" }
       ]
+    },
+    {
+      "ksywa": "Kacper",
+      "faceit": { "nick": "Kacpersky203" },
+      "lol": [
+        { "nick": "SzefTotalny#KOX", "serwer": "EUNE" }
+      ]
     }
   ]
 }
