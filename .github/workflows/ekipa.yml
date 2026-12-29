@@ -1,7 +1,7 @@
 name: Ekipa
 on:
   schedule:
-    - cron: '7,37 * * * *' # co 30 minut
+    - cron: '3,18,33,48 * * * *' # GitHub pomija większość uruchomień, dlatego częściej; pewne odświeżanie daje workflow_dispatch z zewnątrz
   push:
     branches: [main]
     paths: ['ekipa/gracze.json', 'ekipa/pobierz.mjs', '.github/workflows/ekipa.yml']
