@@ -1,85 +1,158 @@
-// Pobiera ceny z CSFloat i Skinport, liczy ocenę i zapisuje dane strony.
+// Perełki: pobiera ceny, liczy ocenę i zapisuje dane strony (wersja 2).
 // Użycie: node zbierz.mjs <folder ze starymi danymi> <folder na nowe dane>
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+//
+// rynek.json = { v:2, meta:{ t, od, usd, usdData, zrodla:{nazwa:{ok,n,blad?}}, blad? }, skiny:[
+//   { n nazwa, k rodzaj, r kolor rzadkości,
+//     ask najtańsza oferta CSFloat, q liczba ofert, bid najwyższe zlecenie kupna Market.CSGO, bq liczba zleceń,
+//     med [24h,7d,30d,90d] mediany sprzedaży Skinport, vol [24h,7d,30d,90d] liczba sprzedaży, lo/hi zakres 90 dni,
+//     typ typowa najniższa oferta CSFloat, rt stosunek typ do mediany, disc o ile ask jest niższy od typ,
+//     score 0–100, sub [trend, spadek wolumenu, dyskonto, płynność], fl [ostrzeżenia], sp wykres, spz 1 = z własnej historii,
+//     sm najtańsza oferta Skinport, su adres na Skinporcie } ] }      wszystkie ceny w USD
+// s/NN.json = { nazwa: [[dzień, ask, oferty, mediana7d, sprzedaż7d, bid, mediana24h, sprzedaż24h, otwarcie, maks, min], …] }
+import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
 import { crc32 } from 'node:zlib';
+import { pathToFileURL } from 'node:url';
+
 const [, , STARE, NOWE] = process.argv, TU = new URL('.', import.meta.url);
 const czytaj = (p, d) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch (e) { if (d === undefined) throw e; return d; } };
 const spij = (ms) => new Promise((r) => setTimeout(r, ms));
-async function pobierz(url, min) {
-  for (let i = 0; ; i++) {
-    try {
-      if (process.env.ATRAPA) return czytaj(process.env.ATRAPA + '/' + new URL(url).hostname + '-' + new URL(url).pathname.split('/').pop() + '.json');
-      const r = await fetch(url, { headers: { 'accept-encoding': 'br', accept: 'application/json', 'user-agent': 'perelki (igordm0.github.io)' }, signal: AbortSignal.timeout(60e3) });
-      if (!r.ok) throw Error(`${r.status} ${(await r.text()).slice(0, 120)}`);
-      const j = await r.json();
-      if (min && !(j.length >= min)) throw Error(`za mało pozycji: ${j.length}`);
-      return j;
-    } catch (e) { console.log('błąd', url, String(e)); if (i >= 2) throw e; await spij(20e3 * (i + 1)); }
-  }
-}
-export const mediana = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 const g = (x, n = 4) => (x == null || !Number.isFinite(x) ? null : +x.toPrecision(n));
-/** Miejsce w stawce 0–1 (najniższy = 0). */
+
+const ZRODLA = {
+  csfloat: ['https://csfloat.com/api/v1/listings/price-list', (j) => j, 10000],
+  skinport_sprzedaz: ['https://api.skinport.com/v1/sales/history?app_id=730&currency=USD', (j) => j, 10000],
+  skinport_oferty: ['https://api.skinport.com/v1/items?app_id=730&currency=USD', (j) => j, 5000],
+  marketcsgo_bid: ['https://market.csgo.com/api/v2/prices/orders/USD.json', (j) => j.items, 5000],
+  marketcsgo_ask: ['https://market.csgo.com/api/v2/prices/USD.json', (j) => j.items, 5000],
+  nbp: ['https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json', (j) => j.rates, 1],
+};
+const WYMAGANE = ['csfloat', 'skinport_sprzedaz'];
+
+async function pobierz(nazwa) {
+  const [url, wyjmij, min] = ZRODLA[nazwa];
+  let blad;
+  for (let i = 0; i < 3; i++) {
+    try {
+      let j;
+      if (process.env.ATRAPA) j = czytaj(`${process.env.ATRAPA}/${nazwa}.json`);
+      else {
+        const r = await fetch(url, { headers: { 'accept-encoding': 'gzip, br', accept: 'application/json', 'user-agent': 'perelki (igordm0.github.io)' }, signal: AbortSignal.timeout(60e3) });
+        if (!r.ok) throw Error(`HTTP ${r.status}`);
+        j = await r.json();
+      }
+      const l = wyjmij(j);
+      if (!(l?.length >= min)) throw Error(`za mało pozycji: ${l?.length ?? 0}`);
+      return { dane: l, stan: { ok: true, n: l.length } };
+    } catch (e) {
+      blad = String(e.message || e).slice(0, 140); console.log('błąd', nazwa, blad);
+      if (process.env.ATRAPA) break;
+      if (i < 2) await spij(20e3 * (i + 1));
+    }
+  }
+  return { dane: null, stan: { ok: false, n: 0, blad } };
+}
+
+export const mediana = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+
+/** Miejsce w stawce 0–1 (najniższy = 0), remisy dostają średnią. */
 export function rangi(lista, f) {
   const s = lista.map((x) => [f(x), x]).sort((a, b) => a[0] - b[0]), m = new Map();
-  for (let i = 0; i < s.length;) { let j = i; while (j < s.length && s[j][0] === s[i][0]) j++; for (let k = i; k < j; k++) m.set(s[k][1], s.length > 1 ? (i + j - 1) / 2 / (s.length - 1) : 0.5); i = j; }
+  for (let i = 0; i < s.length;) {
+    let j = i; while (j < s.length && s[j][0] === s[i][0]) j++;
+    for (let k = i; k < j; k++) m.set(s[k][1], s.length > 1 ? (i + j - 1) / 2 / (s.length - 1) : 0.5);
+    i = j;
+  }
   return m;
 }
-export function policz(cf, hist, ofe, katalog, cechy) {
-  const C = new Map(cf.map((x) => [x.market_hash_name, x])), O = new Map(ofe.map((x) => [x.market_hash_name, x])), W = [];
-  for (const h of hist) {
+
+// Wagi trzech sygnałów dobrane wyłącznie na danych do końca 2022 (patrz test.json). Dyskonta nie da się sprawdzić wstecz,
+// bo nie ma historii ofert, więc dostaje stałe 25%.
+export const WAGI = { trend: 4, wolumen: 5, plynnosc: 3 }, WAGA_DYSKONTA = 0.25;
+
+export function policz({ csfloat, skinport_sprzedaz, skinport_oferty, marketcsgo_bid, marketcsgo_ask }, katalog, maHistorie) {
+  const mapa = (l) => new Map((l || []).map((x) => [x.market_hash_name, x]));
+  const C = mapa(csfloat), O = mapa(skinport_oferty), B = mapa(marketcsgo_bid), A = mapa(marketcsgo_ask), W = [];
+  for (const h of skinport_sprzedaz) {
     const n = h.market_hash_name, c = C.get(n);
     if (h.version || !c || !(c.min_price >= 50) || !(h.last_90_days.volume >= 12) || !(h.last_30_days.volume >= 3)) continue;
-    const k = katalog[n] || [n.startsWith('Sticker |') ? 'Naklejki' : n.startsWith('Charm |') ? 'Breloki' : 'Inne', null, ''], o = O.get(n) || {}, t = cechy[n];
-    const w = (x) => [g(x.median), x.volume];
-    W.push({ n, k: k[0], r: k[1], i: k[2], cf: c.min_price / 100, q: c.quantity, d1: w(h.last_24_hours), d7: w(h.last_7_days), d30: w(h.last_30_days), d90: w(h.last_90_days),
-      lo: g(h.last_90_days.min), hi: g(h.last_90_days.max), so: g(o.min_price), sq: o.quantity ?? null, su: h.item_page, ...(t ? { z: t.z, h: t.h, s: t.s, _t: t } : {}) });
+    const k = katalog[n] || [n.startsWith('Sticker |') ? 'Naklejki' : n.startsWith('Charm |') ? 'Breloki' : 'Inne', null, ''];
+    const okna = [h.last_24_hours, h.last_7_days, h.last_30_days, h.last_90_days], o = O.get(n) || {}, b = B.get(n), a = A.get(n);
+    // Zlecenie kupna wyższe od najtańszej oferty na tym samym rynku to błąd albo stary wpis
+    const bidOk = b && +b.price > 0 && (!a || +b.price <= +a.price * 1.03);
+    W.push({ n, k: k[0], r: k[1], _i: k[2], ask: c.min_price / 100, q: c.quantity, bid: bidOk ? g(+b.price) : null, bq: bidOk ? b.volume : 0,
+      med: okna.map((x) => g(x.median)), vol: okna.map((x) => x.volume || 0), lo: g(h.last_90_days.min), hi: g(h.last_90_days.max),
+      sm: g(o.min_price), su: h.item_page });
   }
-  // Typowy stosunek ceny na CSFloat do sprzedaży na Skinporcie, osobno dla rodzaju i przedziału ceny
-  // Najniższa z trzech median: jedna seria zawyżonych sprzedaży nie udaje wtedy przeceny
-  const baza = (x) => Math.min(x.d30[0], x.d90[0], x.d7[1] >= 4 ? x.d7[0] : Infinity);
-  const klucz = (x) => (x.d30[0] < 5 ? 0 : x.d30[0] < 25 ? 1 : x.d30[0] < 100 ? 2 : 3), gr = {};
-  for (const x of W) if (x.d30[1] >= 8 && x.q >= 5) for (const q of [x.k + klucz(x), 'x' + klucz(x)]) (gr[q] ||= []).push(x.cf / baza(x));
+  // Typowa najniższa oferta na CSFloat: mediana sprzedaży × zwykły stosunek dla danego rodzaju i przedziału ceny.
+  // Bierzemy najniższą z median, żeby seria zawyżonych sprzedaży nie udawała przeceny.
+  const baza = (x) => Math.min(x.med[2], x.med[3], x.vol[1] >= 4 ? x.med[1] : Infinity);
+  const prog = (x) => (x.med[2] < 5 ? 0 : x.med[2] < 25 ? 1 : x.med[2] < 100 ? 2 : 3), gr = {};
+  for (const x of W) if (x.vol[2] >= 8 && x.q >= 5) for (const q of [x.k + prog(x), '*' + prog(x)]) (gr[q] ||= []).push(x.ask / baza(x));
   for (const x of W) {
-    const a = gr[x.k + klucz(x)], m = mediana(a?.length >= 25 ? a : gr['x' + klucz(x)] || [1]);
-    x.f = g(baza(x) * m); x.o = g(1 - x.cf / x.f, 3); // o: o ile taniej niż zwykle
-    x.v = g((x.d30[1] * 3) / x.d90[1] - 1, 3); x.m = g(x.d30[0] / x.d90[0] - 1, 3);
+    const a = gr[x.k + prog(x)], m = mediana(a?.length >= 25 ? a : gr['*' + prog(x)] || [1]);
+    x.rt = g(m, 3); x.typ = g(baza(x) * m); x.disc = g(1 - x.ask / x.typ, 3);
   }
-  const E = W.filter((x) => x._t?.b && x._t?.w?.length >= 4 && x.d30[0] >= 4 && x.d30[1] >= 8 && x.d90[1] >= 24);
-  // Historia ze Steama kończy się w czerwcu 2026. Lukę do dziś wypełniam linią od ceny z czerwca (przeliczonej na poziom Skinportu)
-  // do mediany z 90 dni. Bez tego skin, który po czerwcu runął, wyglądałby na mocny.
-  const kapa = mediana(E.map((x) => x._t.w.at(-1) / x.d90[0])) || 1;
+  const E = W.filter((x) => x.vol[2] >= 8 && x.vol[3] >= 24);
+  const R = [rangi(E, (x) => x.med[2] / x.med[3]), rangi(E, (x) => -(x.vol[2] * 3) / x.vol[3]), rangi(E, (x) => x.disc), rangi(E, (x) => x.vol[2])];
+  const suma = WAGI.trend + WAGI.wolumen + WAGI.plynnosc, w = new Map();
   for (const x of E) {
-    const j = x._t.w.at(-1) / kapa, k = x.d90[0];
-    x._a = mediana([...x._t.w.map((y) => y / kapa), ...[1, 2, 3].map((i) => j + ((k - j) * i) / 4), k, k, x.d30[0]]);
-    x.e = g(x.d30[0] / (Math.max(...x._t.w) / kapa) - 1, 3); // zmiana od szczytu z pierwszej połowy 2026, szacunek
+    const [t, v, d, p] = R.map((r) => r.get(x));
+    w.set(x, (1 - WAGA_DYSKONTA) * (t * WAGI.trend + v * WAGI.wolumen + p * WAGI.plynnosc) / suma + WAGA_DYSKONTA * d);
+    x.sub = [t, v, d, p].map((y) => Math.round(y * 100));
   }
-  const ra = rangi(E, (x) => x.d30[0] / x._a), rb = rangi(E, (x) => x.d30[0] / x._t.b), rv = rangi(E, (x) => x.v), sum = new Map();
-  for (const x of E) sum.set(x, ra.get(x) + rb.get(x) + 2 * (1 - rv.get(x)));
-  const rs = rangi(E, (x) => sum.get(x));
-  for (const x of E) { x.p = Math.min(99, Math.max(1, Math.round(rs.get(x) * 100))); x.c = [ra, rb].map((r) => Math.round(r.get(x) * 100)).concat(Math.round((1 - rv.get(x)) * 100)); }
-  for (const x of W) { delete x._t; delete x._a; }
+  const rs = rangi(E, (x) => w.get(x));
+  for (const x of E) x.score = Math.min(99, Math.max(1, Math.round(rs.get(x) * 100)));
+  for (const x of W) {
+    const skok = Math.max(x.med[2] / x.med[3], x.vol[1] ? x.med[1] / x.med[3] : 0) - 1, f = [];
+    if (skok > 0.4 && x.vol[1] < 10) f.push('pump');
+    if (x.vol[1] < 5) f.push('plynnosc');
+    if (x.disc > 0.35) f.push('tanio');
+    if (x.vol[2] * 3 > x.vol[3] * 1.6) f.push('wolumen');
+    if (x.bid == null) f.push('bezbid');
+    if (maHistorie.has(x.n)) f.push('luka'); else f.push('bezhistorii');
+    x.fl = f;
+  }
   return W;
 }
-async function start() {
-  const [cf, hist, ofe] = [await pobierz('https://csfloat.com/api/v1/listings/price-list', 10000), await pobierz('https://api.skinport.com/v1/sales/history?app_id=730&currency=USD', 10000), await pobierz('https://api.skinport.com/v1/items?app_id=730&currency=USD', 5000)];
-  const stare = czytaj(STARE + '/rynek.json', {});
-  let usd = stare.usd; try { usd = (await pobierz('https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json')).rates[0].mid; } catch { console.log('kurs: zostaje poprzedni', usd); }
-  if (!(usd > 1)) throw Error('brak kursu dolara');
-  const W = policz(cf, hist, ofe, czytaj(new URL('katalog.json', TU)), czytaj(new URL('cechy.json', TU)));
-  if (W.length < 500) throw Error('za mało skinów po filtrach: ' + W.length);
-  const kiedy = new Date(), dzien = kiedy.toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
-  mkdirSync(NOWE + '/s', { recursive: true });
-  // Własna historia: jeden wpis na dzień, ostatni pomiar dnia wygrywa
-  const S = Array.from({ length: 64 }, (_, i) => czytaj(`${STARE}/s/${i}.json`, {}));
-  const granica = new Date(kiedy - 800 * 864e5).toISOString().slice(0, 10);
-  for (const x of W) { const s = S[crc32(x.n) % 64], l = (s[x.n] || []).filter((e) => e[0] !== dzien && e[0] > granica); l.push([dzien, x.cf, x.q, x.d7[0], x.d7[1]]); s[x.n] = l; }
-  S.forEach((s, i) => writeFileSync(`${NOWE}/s/${i}.json`, JSON.stringify(s)));
-  const obrazy = {}; for (const x of W) { if (x.i) obrazy[x.n] = x.i; delete x.i; }
-  writeFileSync(NOWE + '/obrazy.json', JSON.stringify(obrazy));
-  const od = stare.od || dzien;
-  writeFileSync(NOWE + '/rynek.json', JSON.stringify({ t: kiedy.toISOString(), od, usd, cf: cf.length, sp: hist.length, w: W }));
-  const oc = W.filter((x) => x.p), top = [...oc].sort((a, b) => b.p - a.p || b.o - a.o).slice(0, 12);
-  console.log(`zapisano ${W.length}, z oceną ${oc.length}, kurs ${usd}`); console.log(top.map((x) => `${x.p} ${Math.round(x.o * 100)}% ${x.cf}$ ${x.d30[1]}/mc ${x.n}`).join('\n'));
+
+/** Dopisuje dzisiejszy pomiar; w obrębie dnia pilnuje otwarcia, maksimum i minimum najniższej oferty. */
+export function dopisz(lista, dzien, x, granica) {
+  const l = (lista || []).filter((e) => e[0] > granica), st = l.at(-1)?.[0] === dzien ? l.pop() : null;
+  const o = st ? st[8] ?? st[1] : x.ask, hi = Math.max(x.ask, st ? st[9] ?? st[1] : 0), lo = Math.min(x.ask, st ? st[10] ?? st[1] : Infinity);
+  l.push([dzien, x.ask, x.q, x.med[1], x.vol[1], x.bid, x.med[0], x.vol[0], o, hi, lo]);
+  return l;
 }
-if (process.argv[1]?.endsWith('zbierz.mjs')) await start();
+
+async function start() {
+  const stare = czytaj(`${STARE}/rynek.json`, {}), sm = stare.meta || { od: stare.od, usd: stare.usd }, teraz = new Date();
+  const dane = {}, zrodla = {};
+  for (const n of Object.keys(ZRODLA)) { const r = await pobierz(n); dane[n] = r.dane; zrodla[n] = r.stan; }
+  const brak = WYMAGANE.filter((n) => !dane[n]);
+  const usd = dane.nbp?.[0]?.mid ?? sm.usd, usdData = dane.nbp?.[0]?.effectiveDate ?? sm.usdData ?? null;
+  let W = null, blad = brak.length ? `Nie odpowiada: ${brak.map((n) => `${n} (${zrodla[n].blad})`).join(', ')}` : !(usd > 1) ? 'Brak kursu dolara' : null;
+  if (!blad) {
+    W = policz(dane, czytaj(new URL('katalog.json', TU)), new Set(czytaj(new URL('nazwy.json', TU))));
+    if (W.length < 500) blad = `Po filtrach zostało tylko ${W.length} skinów`;
+  }
+  if (blad) {
+    // Zostawiamy stare ceny ze starą godziną i zapisujemy, co się zepsuło. Strona pokaże to wprost.
+    if (stare.v !== 2) throw Error(blad);
+    cpSync(STARE, NOWE, { recursive: true });
+    stare.meta.blad = { t: teraz.toISOString(), opis: blad }; stare.meta.zrodla = zrodla;
+    writeFileSync(`${NOWE}/rynek.json`, JSON.stringify(stare)); console.log('BŁĄD, stare ceny zostają:', blad); return;
+  }
+  const dzien = teraz.toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' }), granica = new Date(teraz - 800 * 864e5).toISOString().slice(0, 10);
+  mkdirSync(`${NOWE}/s`, { recursive: true });
+  const S = Array.from({ length: 64 }, (_, i) => (existsSync(`${STARE}/s/${i}.json`) ? czytaj(`${STARE}/s/${i}.json`) : {})), obrazy = {};
+  for (const x of W) {
+    const s = S[crc32(x.n) % 64]; s[x.n] = dopisz(s[x.n], dzien, x, granica);
+    const wl = s[x.n].slice(-30).map((e) => e[3]).filter((y) => y != null);
+    if (wl.length >= 7) { x.sp = wl; x.spz = 1; } else x.sp = [x.med[3], x.med[2], x.med[1], x.med[0]].filter((y) => y != null);
+    if (x._i) obrazy[x.n] = x._i; delete x._i;
+  }
+  S.forEach((s, i) => writeFileSync(`${NOWE}/s/${i}.json`, JSON.stringify(s)));
+  writeFileSync(`${NOWE}/obrazy.json`, JSON.stringify(obrazy));
+  writeFileSync(`${NOWE}/rynek.json`, JSON.stringify({ v: 2, meta: { t: teraz.toISOString(), od: sm.od || dzien, usd, usdData, zrodla }, skiny: W }));
+  console.log(`zapisano ${W.length}, z oceną ${W.filter((x) => x.score).length}, z bidem ${W.filter((x) => x.bid).length}, kurs ${usd}`);
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await start();
