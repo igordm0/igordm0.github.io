@@ -37,6 +37,11 @@ li.lider{box-shadow:inset 0 0 0 2px var(--c)}
 .lider .nr{color:var(--c)}
 .ranga{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ranga small{font-size:18px;font-weight:600;color:var(--mut);letter-spacing:0}
+.glowa{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:92px}
+.emb{flex:none;position:relative;width:112px;height:92px;overflow:hidden}
+.emb img{position:absolute;width:510px;height:287px;max-width:none;left:-199px;top:-89px}
+.lvl{flex:none;width:84px;height:84px;margin:4px 6px 4px 0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--card) 78%,transparent 80%),conic-gradient(from 180deg,var(--c) var(--p),var(--line) 0)}
+.lvl b{font-size:34px;font-weight:800;line-height:1}
 .zm{font-size:15px;margin-top:5px;color:var(--mut)}
 .up{color:var(--up)}.down{color:var(--down)}
 .licz{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px 16px}
@@ -73,6 +78,7 @@ const ZRODLA=['https://raw.githubusercontent.com/igordm0/igordm0.github.io/ekipa
 const $=id=>document.getElementById(id);
 // Nicki to cudze dane: w HTML zawsze przez e().
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const POKAZ_PEAK=false; // peak dalej się zapisuje; true pokaże go na kartach i w porównywarce
 let D,G='lol';try{if(localStorage.getItem('ekipa')==='cs')G='cs'}catch(x){}
 const T={IRON:'Iron',BRONZE:'Bronze',SILVER:'Silver',GOLD:'Gold',PLATINUM:'Platinum',EMERALD:'Emerald',DIAMOND:'Diamond',MASTER:'Master',GRANDMASTER:'Grandmaster',CHALLENGER:'Challenger'};
 const KOL=Object.keys(T).slice(0,7),DYW={IV:0,III:1,II:2,I:3};
@@ -89,6 +95,7 @@ function zmiana(id){
 }
 // Peak osoby: najlepszy z jej kont albo wpisany ręcznie. Bez ręcznego podajemy, od kiedy mierzymy.
 function peak(o){
+  if(!POKAZ_PEAK)return null;
   const cs=G==='cs',ids=cs?(o.faceit?[o.faceit.id]:[]):o.lol.map(a=>a.id);
   const p=ids.map(i=>(D.peaki||{})[i]).filter(Boolean).sort((a,b)=>b.v-a.v)[0];
   const m=o.peak&&o.peak[cs?'faceit':'lol'],r=m?(cs?{v:m}:m):null,x=r&&(!p||r.v>=p.v)?r:p;
@@ -108,10 +115,17 @@ function karta(o){
     img:k.ikona!=null?`https://ddragon.leagueoflegends.com/cdn/${D.ddragon}/img/profileicon/${k.ikona}.png`:'',
     inne:[...((k.mistrz||[]).length?[['Mainy',null,k.mistrz.map(m=>`${(D.nazwy||{})[m.id]||'?'} (${pkt(m.pkt)})`).join(', ')]]:[]),...(k.flex?[['Flex',k.flex]]:[]),...ks.slice(1).map(x=>[`${x.a.nick} (${x.a.serwer})`,x.k.solo,x.k.blad])]};
 }
+// Emblemat z gry (plik ma duże puste marginesy, stąd kadrowanie w .emb) albo odznaka poziomu FACEIT.
+function znaczek(x){
+  if(x.poz<0)return '';
+  if(G==='cs')return x.lvl?`<div class="lvl" style="--p:${x.lvl*10}%" role="img" aria-label="Poziom ${x.lvl}"><b>${x.lvl}</b></div>`:'';
+  const t=x.k.solo.tier;
+  return T[t]?`<div class="emb"><img src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-${t.toLowerCase()}.png" alt=""></div>`:'';
+}
 function html(x,i){
   const {k}=x,ma=x.poz>=0;let ranga,l=[];
   if(!ma)ranga=`<small>${e(x.blad||(k.ok?'Bez rangi':'Czeka na dane'))}</small>`;
-  else if(G==='cs'){ranga=`${x.poz} <small>Elo, poziom ${x.lvl}</small>`;
+  else if(G==='cs'){ranga=`${x.poz} <small>Elo</small>`;
     if(k.kd!=null)l.push([prz(k.kd),'K/D']);if(k.wr!=null)l.push([k.wr+'%','wygrane']);if(k.mecze!=null)l.push([k.mecze,'mecze']);
     if(k.adr!=null)l.push([Math.round(k.adr),'ADR']);if(k.hs!=null)l.push([k.hs+'%','headshoty']);if(k.seria!=null)l.push([k.seria,'rekord wygranych']);
   }else{ranga=`${e(nazwa(k.solo))} <small>${k.solo.lp} LP</small>`;l=[[wr(k.solo)+'%','wygrane'],[k.solo.w+k.solo.l,'gry w sezonie']];if(k.poziom)l.push([k.poziom,'poziom konta'])}
@@ -121,7 +135,7 @@ function html(x,i){
   const lit=e([...x.o.ksywa][0].toUpperCase());
   return `<li class="${ma&&i===0?'lider':''}"><div class="kto">${x.img&&/^https:/.test(x.img)?`<img class="av" src="${e(x.img)}" alt="" data-l="${lit}">`:`<span class="av">${lit}</span>`}
     <div><b>${e(x.o.ksywa)}</b><span>${e(x.nick)}</span></div>${ma?`<div class="nr">${i+1}</div>`:''}</div>
-    <div><div class="ranga">${ranga}</div>${zm?`<div class="zm">${zm}</div>`:''}${x.peak?`<div class="peak">Peak <b>${e(x.peak.txt)}</b>${x.peak.od?` (od ${data(x.peak.od,{day:'numeric',month:'long'})})`:''}</div>`:''}</div>
+    <div class="glowa"><div><div class="ranga">${ranga}</div>${zm?`<div class="zm">${zm}</div>`:''}${x.peak?`<div class="peak">Peak <b>${e(x.peak.txt)}</b>${x.peak.od?` (od ${data(x.peak.od,{day:'numeric',month:'long'})})`:''}</div>`:''}</div>${znaczek(x)}</div>
     ${l.length&&ma?`<div class="licz">${l.map(([v,n,c])=>`<div><b class="${c||''}">${e(v)}</b>${n}</div>`).join('')}</div>`:''}
     ${x.inne.length?`<div class="inne">${x.inne.map(([n,r,b])=>`<div><span>${e(n)}</span><span>${e(r?`${nazwa(r)}, ${r.lp} LP`:b||'Bez rangi')}</span></div>`).join('')}</div>`:''}</li>`;
 }
@@ -133,7 +147,8 @@ function rysuj(){
   const stan={'brak klucza':'Automat czeka na klucz API.','zły klucz':'Klucz API wygasł albo jest błędny.','awaria':'API chwilowo nie odpowiada.'}[s];
   $('info').textContent=[G==='lol'&&'Kolejność według Solo/Duo, liczy się najlepsze konto.',czas&&`Dane z ${data(czas,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`,stan].filter(Boolean).join(' ');
   $('lista').innerHTML=L.map(html).join('');
-  $('lista').querySelectorAll('img').forEach(i=>i.onerror=()=>{const z=document.createElement('span');z.className='av';z.textContent=i.dataset.l;i.replaceWith(z)});
+  $('lista').querySelectorAll('.emb img').forEach(i=>i.onerror=()=>i.parentNode.remove());
+  $('lista').querySelectorAll('img.av').forEach(i=>i.onerror=()=>{const z=document.createElement('span');z.className='av';z.textContent=i.dataset.l;i.replaceWith(z)});
   pary(L.filter(x=>x.poz>=0));
 }
 function pary(L){
