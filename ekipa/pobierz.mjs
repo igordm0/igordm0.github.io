@@ -246,6 +246,18 @@ async function wspolneLol(klucz, zapas, gry) {
 
 const duety = { ...(stare.duety || {}) };
 let lolMecze = stare.lolMecze || {}, lolGry = stare.lolGry || {}, lolForma = stare.lolForma || {};
+// Po zmianie ksywy w gracze.json przepisujemy ją w zapisanych meczach (osobę poznajemy po koncie).
+const konto = (o) => [o.faceit?.id, ...(o.lol || []).map((x) => x.id)].filter(Boolean);
+const nowaKsywa = new Map((stare.osoby || []).map((s) => [s.ksywa, osoby.find((o) => konto(o).some((id) => konto(s).includes(id)))?.ksywa || s.ksywa]));
+const nk = (k) => nowaKsywa.get(k) || k;
+const nkObiekt = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [nk(k), v]));
+lolMecze = Object.fromEntries(Object.entries(lolMecze).map(([id, d]) => [id, d.map((sklad) => sklad.map(([k, w]) => [nk(k), w]))]));
+lolGry = Object.fromEntries(Object.entries(lolGry).map(([id, x]) => [id, { ...x, g: nkObiekt(x.g) }]));
+lolForma = nkObiekt(lolForma);
+for (const d of Object.values(duety)) {
+  d.pary = d.pary.map(([a, b, ...r]) => [nk(a), nk(b), ...r]);
+  if (d.tydzien) d.tydzien = nkObiekt(d.tydzien);
+}
 if (stan.faceit === 'ok') try { duety.faceit = await wspolneFaceit(process.env.FACEIT_API_KEY.replace(/^Bearer\s+/i, '').replace(/[\s"']/g, '')); } catch (e) { console.log(`Duety FACEIT: ${e.message}`); }
 if (stan.lol === 'ok') try {
   const w = await wspolneLol(process.env.RIOT_API_KEY.replace(/[\s"']/g, ''), lolMecze, lolGry);

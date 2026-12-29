@@ -2,14 +2,14 @@
   "_info": "Dopisz osobę do listy i zapisz, strona odświeży się sama. faceit: nick z FACEIT-a, albo null. lol: konta z tagiem, serwer EUNE albo EUW.",
   "gracze": [
     {
-      "ksywa": "vvvelio",
+      "ksywa": "Igor",
       "faceit": { "nick": "vvvelio" },
       "lol": [
         { "nick": "vvv#elio", "serwer": "EUNE" }
       ]
     },
     {
-      "ksywa": "Kuba/Willq",
+      "ksywa": "Kuba",
       "faceit": { "nick": "jsjg" },
       "lol": [
         { "nick": "123JS321#EUNE", "serwer": "EUNE" }
