@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171b">
+<meta name="robots" content="noindex">
+<title>Car Radar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314171b'/%3E%3Cpath d='M4 19h24l-4-7H12z' fill='%23ffb224'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Car Radar</h1>
+  <p id="run" class="run"></p>
+  <div class="top-actions">
+    <button id="open-weights" class="btn ghost">Wagi</button>
+    <button id="scan" class="btn primary">Odśwież teraz</button>
+  </div>
+</header>
+<div id="warnings" class="warnings" hidden></div>
+
+<button id="toggle-filters" class="btn ghost" type="button" aria-expanded="false" aria-controls="filters">Filtry i kolejność</button>
+<form id="filters" class="filters" aria-label="Filtry">
+  <label>Tier
+    <select name="tier"><option value="">Wszystkie</option><option>S</option><option>A</option><option>B</option><option>C</option></select></label>
+  <label>Model <select name="model"><option value="">Wszystkie</option></select></label>
+  <label>Cena do <input name="maxPrice" type="number" inputmode="numeric" min="0" step="500" placeholder="zł"></label>
+  <label>Odległość do <input name="maxDist" type="number" inputmode="numeric" min="0" step="10" placeholder="km"></label>
+  <label>Status
+    <select name="status"><option value="">Bez odrzuconych</option><option value="nowe">Nowe</option><option value="obserwowane">Obserwowane</option><option value="do_kontaktu">Do kontaktu</option><option value="odrzucone">Odrzucone</option></select></label>
+  <label>Kolejność
+    <select name="sort"><option value="score">Najlepszy wynik</option><option value="newest">Najnowsze</option><option value="price">Najtańsze</option><option value="distance">Najbliżej</option><option value="drop">Największy spadek ceny</option></select></label>
+  <label class="check"><input name="over" type="checkbox" value="1"> Pokaż ponad budżet</label>
+  <label class="check"><input name="hidden" type="checkbox" value="1"> Usunięte</label>
+  <button type="reset" class="btn ghost">Wyczyść</button>
+</form>
+
+<main id="board" aria-live="polite"></main>
+
+<dialog id="detail" class="sheet" aria-label="Szczegóły auta"></dialog>
+<dialog id="weights" class="sheet narrow" aria-labelledby="w-title"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js" type="module"></script>
+</body>
+</html>

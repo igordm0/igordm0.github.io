@@ -1,0 +1,25 @@
+{
+  "name": "car-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Osobisty ranking aut z OTOMOTO i OLX w tierach S/A/B/C",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "scan": "node scripts/scan.js",
+    "probe": "node scripts/probe.js",
+    "demo": "node scripts/demo.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "better-sqlite3": "^13.2.0",
+    "cheerio": "^1.2.0",
+    "croner": "^11.2.1",
+    "fastify": "^5.12.10"
+  }
+}

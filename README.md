@@ -59,3 +59,9 @@ Terminal skinów CS2 w folderze `perelki`, statyczny, bez backendu.
 - `perelki/h`: historia ze Steama do czerwca 2026, `perelki/test.json`: wyniki backtestu
 
 Gdy ceny są stare: Actions, Perelki, „Run workflow”.
+
+## Car Radar
+
+Ranking aut z OTOMOTO i OLX w folderze `car-radar`. To aplikacja serwerowa (Node, SQLite, Docker) na Mikrusa, więc na GitHub Pages nie działa. Instrukcja: `car-radar/README.md`.
+
+Po wdrożeniu wpisz adres panelu w polu `url` wpisu „Car Radar” w `sites.json`. Pliku `.env` nigdy tu nie wrzucaj.

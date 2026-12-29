@@ -1,0 +1,104 @@
+{
+  "weights": { "price": 20, "distance": 12, "costs": 18, "reliability": 25, "looks": 25 },
+
+  "tiers": { "S": 85, "A": 70, "B": 55 },
+
+  "price": {
+    "comment": "Punkty za cenę: atMedian przy cenie równej medianie podobnych aut, potem w górę lub w dół za każdy 1% różnicy.",
+    "atMedian": 56,
+    "perPercentBelow": 1.0,
+    "perPercentAbove": 1.3,
+    "mileagePer10k": 1.0,
+    "mileageCap": 10,
+    "dropPerPercent": 1.5,
+    "dropCap": 15,
+    "suspiciousRatio": 0.55,
+    "suspiciousCap": 45,
+    "minComparables": 5
+  },
+
+  "distance": {
+    "comment": "Pary [km, punkty]. Między progami wynik jest liczony liniowo. roadFactor zamienia linię prostą na przybliżone km drogą.",
+    "roadFactor": 1.25,
+    "curve": [[0, 100], [60, 97], [180, 85], [300, 66], [450, 45], [700, 20]]
+  },
+
+  "reliability": {
+    "mileageFree": 190000,
+    "per10kAbove": 1.0,
+    "mileageHigh": 300000,
+    "per10kAboveHigh": 2.0,
+    "mileageCap": 30,
+    "lowMileageBonus": 4,
+    "noEvidence": -7,
+    "lpgOnDirectInjection": -8,
+    "adjustCap": 22
+  },
+
+  "costs": { "lpgBonus": 6 },
+
+  "looks": {
+    "bonusCap": 14,
+    "coupe": 4,
+    "extras": [
+      { "label": "M-pakiet", "points": 7, "re": "\\bm[- ]?(pakiet|pack|package|sport|performance)|pakiet m\\b" },
+      { "label": "Type-S", "points": 6, "re": "type[- ]?s\\b" },
+      { "label": "S-line", "points": 6, "re": "\\bs[- ]?line\\b" },
+      { "label": "Wersja Ti", "points": 6, "re": "\\b(159|3\\.2|1\\.9|2\\.4|1750|wersja) ti\\b|\\bti\\b(?= .{0,30}(159|alfa))" },
+      { "label": "R-Design", "points": 6, "re": "r[- ]?design" },
+      { "label": "F-Sport", "points": 6, "re": "f[- ]?sport" },
+      { "label": "Modulo / Mugen", "points": 5, "re": "modulo|mugen" },
+      { "label": "Duże felgi", "points": 3, "re": "\\b(18|19|20) ?(\"|''|”|cali|calow|-calow)|felgi ?(aluminiowe )?r?(18|19|20)\\b|\\br(18|19|20)\\b" },
+      { "label": "Ksenon / soczewki", "points": 2, "re": "ksenon|xenon|soczewk" },
+      { "label": "Czarny lakier", "points": 2, "re": "czarny (metalik|lakier|kolor|sapphire)|black sapphire|kolor:? ?czarny" },
+      { "label": "Sportowe fotele", "points": 2, "re": "(sportowe|kubelkowe) fotele|fotele (sportowe|kubelkowe)|recaro" },
+      { "label": "Sportowy wydech", "points": 2, "re": "(sportowy|przelotowy|aktywny) (wydech|tlumik)" }
+    ]
+  },
+
+  "flags": {
+    "comment": "Wpływ flag na kryteria (punkty w skali 0-100 danego kryterium). critical = auto nie wejdzie wyżej niż C.",
+    "green": {
+      "dlugi_wlasciciel":     { "label": "Długo u jednego właściciela", "reliability": 7 },
+      "salon_polska":         { "label": "Salon Polska", "reliability": 5 },
+      "serwis_udokumentowany":{ "label": "Udokumentowany serwis", "reliability": 9 },
+      "szczery_opis":         { "label": "Szczery opis mankamentów", "reliability": 6 },
+      "swieze_naprawy":       { "label": "Konkretne świeże naprawy", "reliability": 6, "costs": 4 },
+      "zdjecia_mechaniki":    { "label": "Zdjęcia podwozia / silnika", "reliability": 4 },
+      "lpg_dobrej_firmy":     { "label": "LPG dobrej firmy", "costs": 5 },
+      "vin_podany":           { "label": "VIN podany", "reliability": 3 }
+    },
+    "red": {
+      "handlarz_udaje_prywatnego": { "label": "Handlarz udaje prywatnego", "reliability": -14 },
+      "swiezo_sprowadzony":        { "label": "Świeżo sprowadzony", "reliability": -9 },
+      "igla_bez_wkladu":           { "label": "„Igła / bez wkładu”", "reliability": -5 },
+      "poprawki_bez_konkretow":    { "label": "„Do poprawek” bez konkretów", "reliability": -9 },
+      "brak_vin":                  { "label": "Brak numeru VIN", "reliability": -5 },
+      "podejrzany_przebieg":       { "label": "Podejrzanie niski przebieg", "reliability": -12 },
+      "korozja_konstrukcyjna":     { "label": "Korozja konstrukcyjna", "reliability": -14, "costs": -8 },
+      "powypadkowy":               { "label": "Po poważnym wypadku", "reliability": -12 },
+      "usterka_mechaniczna":       { "label": "Usterka mechaniczna", "reliability": -14, "costs": -12 },
+      "nie_jezdzi":                { "label": "Uszkodzony / nie jeździ", "reliability": -22, "critical": true },
+      "problem_z_dokumentami":     { "label": "Problem z dokumentami", "reliability": -10, "critical": true }
+    }
+  },
+
+  "suspiciousMileagePerYear": 7000,
+
+  "ai": {
+    "maxPerRun": 400,
+    "photosPerCar": 6,
+    "photosMinScore": 62,
+    "maxDescriptionChars": 6000
+  },
+
+  "scraping": {
+    "minDelayMs": 2500,
+    "maxDelayMs": 6000,
+    "timeoutMs": 30000,
+    "maxPagesPerModel": 15,
+    "maxDetailsPerRun": 80,
+    "missesBeforeInactive": 2,
+    "deleteInactiveAfterDays": 120
+  }
+}

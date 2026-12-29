@@ -2,6 +2,19 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
+      "repo": "car-radar",
+      "title": "Car Radar",
+      "icon": "🚗",
+      "url": "https://github.com/igordm0/igordm0.github.io/tree/main/car-radar",
+      "desc": "Codzienny ranking aut z OTOMOTO i OLX w tierach S, A, B, C: cena, odległość, niezawodność i groźny wygląd, z oceną AI.",
+      "tags": [
+        "narzędzie",
+        "auta"
+      ],
+      "img": "https://igordm0.github.io/car-radar/docs/ikona.png",
+      "updated": "2026-12-29T16:29:59Z"
+    },
+    {
       "repo": "perelki",
       "title": "Perełki",
       "icon": "🔎",

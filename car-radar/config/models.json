@@ -1,0 +1,871 @@
+[
+  {
+    "id": "accord7",
+    "name": "Honda Accord VII",
+    "enabled": true,
+    "years": [2003, 2008],
+    "ccMin": 1900,
+    "fuels": ["petrol", "lpg"],
+    "bodies": ["sedan"],
+    "otomoto": "honda/accord",
+    "olx": {
+      "category": 190,
+      "models": ["accord"]
+    },
+    "exclude": [
+      {
+        "title": "\\bviii\\b|8 ?gen|\\b8g\\b|kombi|tourer"
+      },
+      {
+        "yearMin": 2008,
+        "powerMin": 156,
+        "powerMax": 156
+      },
+      {
+        "yearMin": 2008,
+        "powerMin": 200,
+        "powerMax": 205
+      }
+    ],
+    "issues": [
+      "rdza: tylne nadkola, progi, okolice wlewu",
+      "zapieczone zaciski hamulców",
+      "zużyte tuleje i wahacze z przodu",
+      "rozrusznik"
+    ],
+    "variants": [
+      {
+        "name": "2.0 i-VTEC (K20)",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [140, 180]
+        },
+        "costs": 84,
+        "reliability": 88,
+        "looks": 76,
+        "note": "Jeden z najtrwalszych silników w tym budżecie, łańcuch rozrządu. Pilnować luzów zaworowych, zwłaszcza przy LPG."
+      },
+      {
+        "name": "2.4 i-VTEC (K24)",
+        "match": {
+          "cc": [2300, 2450],
+          "power": [140, 205]
+        },
+        "costs": 80,
+        "reliability": 87,
+        "looks": 81,
+        "note": "Mocniejszy i równie trwały. Sprawdzić zużycie oleju i skrzynię (dźwięk na 3. biegu)."
+      },
+      {
+        "name": "3.0 V6",
+        "match": {
+          "cc": [2900, 3050],
+          "power": [230, 250]
+        },
+        "costs": 58,
+        "reliability": 74,
+        "looks": 82,
+        "note": "Wersja amerykańska. Pasek rozrządu, słabszy automat, części blacharskie trudniej dostać."
+      }
+    ]
+  },
+  {
+    "id": "accord8",
+    "name": "Honda Accord VIII",
+    "enabled": true,
+    "years": [2008, 2015],
+    "ccMin": 1900,
+    "fuels": ["petrol", "lpg"],
+    "bodies": ["sedan", "coupe"],
+    "otomoto": "honda/accord",
+    "olx": {
+      "category": 190,
+      "models": ["accord"]
+    },
+    "exclude": [
+      {
+        "title": "\\bvii\\b|7 ?gen|\\b7g\\b|kombi|tourer"
+      },
+      {
+        "yearMax": 2008,
+        "powerMin": 150,
+        "powerMax": 155
+      },
+      {
+        "yearMax": 2008,
+        "powerMin": 188,
+        "powerMax": 192
+      }
+    ],
+    "issues": [
+      "klekot koła VTC przy zimnym starcie (2.4)",
+      "krzywiące się tarcze hamulcowe",
+      "cienki lakier",
+      "piszczące tylne hamulce"
+    ],
+    "variants": [
+      {
+        "name": "2.0 i-VTEC (R20)",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [140, 175]
+        },
+        "costs": 78,
+        "reliability": 85,
+        "looks": 83,
+        "note": "Spokojny, bardzo trwały. Do 1,5 tony auta wystarcza, ale nie porywa."
+      },
+      {
+        "name": "2.4 i-VTEC (K24)",
+        "match": {
+          "cc": [2300, 2450],
+          "power": [140, 205]
+        },
+        "costs": 75,
+        "reliability": 82,
+        "looks": 86,
+        "note": "Najlepszy balans mocy i trwałości. Sprawdzić zużycie oleju i zimny start."
+      },
+      {
+        "name": "3.5 V6",
+        "match": {
+          "cc": [3400, 3550],
+          "power": [250, 285]
+        },
+        "costs": 50,
+        "reliability": 72,
+        "looks": 86,
+        "note": "Wersja amerykańska. Szybka, ale paliwo i części robią różnicę."
+      }
+    ]
+  },
+  {
+    "id": "e90",
+    "name": "BMW Seria 3 E90 / E92",
+    "enabled": true,
+    "years": [2005, 2012],
+    "ccMin": 1900,
+    "fuels": ["petrol", "lpg"],
+    "bodies": ["sedan", "coupe"],
+    "otomoto": "bmw/seria-3",
+    "olx": {
+      "category": 183,
+      "models": ["3-as-sorozat"]
+    },
+    "exclude": [
+      {
+        "title": "\\be ?46\\b|\\bf ?30\\b|\\be ?91\\b|\\be ?93\\b|kabrio|cabrio|touring|kombi"
+      },
+      {
+        "ccMax": 2050,
+        "powerMin": 180
+      },
+      {
+        "yearMax": 2006,
+        "ccMin": 1950,
+        "ccMax": 2050,
+        "powerMin": 143,
+        "powerMax": 143
+      },
+      {
+        "yearMax": 2005,
+        "ccMin": 2100,
+        "ccMax": 2200
+      },
+      {
+        "yearMax": 2005,
+        "powerMin": 192,
+        "powerMax": 192
+      },
+      {
+        "yearMax": 2005,
+        "powerMin": 231,
+        "powerMax": 231
+      }
+    ],
+    "issues": [
+      "wycieki: obudowa filtra oleju, pokrywa zaworów",
+      "elektryczna pompa wody (R6)",
+      "wtryskiwacze i pompa wysokiego ciśnienia (N43/N53)",
+      "łańcuch rozrządu (N46/N43)"
+    ],
+    "variants": [
+      {
+        "name": "318i (N46)",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [120, 135]
+        },
+        "costs": 62,
+        "reliability": 55,
+        "looks": 85,
+        "note": "Uszczelniacze zaworowe, łańcuch i Valvetronic. Pyta o olej między wymianami."
+      },
+      {
+        "name": "318i (N43)",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [136, 146],
+          "year": [2007, 2013]
+        },
+        "costs": 54,
+        "reliability": 46,
+        "looks": 85,
+        "directInjection": true,
+        "note": "Wtrysk bezpośredni: drogie wtryskiwacze, cewki, czujnik NOx."
+      },
+      {
+        "name": "320i (N46)",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [147, 160]
+        },
+        "costs": 62,
+        "reliability": 55,
+        "looks": 86,
+        "note": "Jak 318i N46: łańcuch, uszczelniacze zaworowe, wycieki."
+      },
+      {
+        "name": "320i (N43)",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [161, 175],
+          "year": [2007, 2013]
+        },
+        "costs": 54,
+        "reliability": 46,
+        "looks": 87,
+        "directInjection": true,
+        "note": "Wtrysk bezpośredni: wtryskiwacze i łańcuch. Kupować tylko z fakturami."
+      },
+      {
+        "name": "323i / 325i 2.5 R6 (N52)",
+        "match": {
+          "cc": [2450, 2550],
+          "power": [170, 222]
+        },
+        "costs": 56,
+        "reliability": 75,
+        "looks": 90,
+        "note": "Rozsądna R6 bez turbo i bez wtrysku bezpośredniego. Pompa wody, wycieki, popychacze."
+      },
+      {
+        "name": "325i 3.0 R6 (N53)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [200, 225],
+          "year": [2007, 2013]
+        },
+        "costs": 48,
+        "reliability": 57,
+        "looks": 90,
+        "directInjection": true,
+        "note": "Świetnie jedzie, ale wtryskiwacze i pompa HPFP to poważny koszt."
+      },
+      {
+        "name": "328i 3.0 R6 (N52)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [226, 244]
+        },
+        "costs": 53,
+        "reliability": 75,
+        "looks": 90,
+        "note": "Wersja z USA na trwałym N52. Sprawdzić historię szkody."
+      },
+      {
+        "name": "330i 3.0 R6 (N52, 258 KM)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [245, 262]
+        },
+        "costs": 53,
+        "reliability": 77,
+        "looks": 95,
+        "note": "Najlepsza wersja E90 pod te kryteria: mocna i bez wtrysku bezpośredniego."
+      },
+      {
+        "name": "330i 3.0 R6 (N53, 272 KM)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [263, 282]
+        },
+        "costs": 46,
+        "reliability": 58,
+        "looks": 95,
+        "directInjection": true,
+        "note": "Mocniejsza od N52, lecz z wtryskiem bezpośrednim. Koniecznie historia wtryskiwaczy."
+      },
+      {
+        "name": "335i (N54 / N55)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [290, 450]
+        },
+        "costs": 32,
+        "reliability": 44,
+        "looks": 97,
+        "directInjection": true,
+        "note": "Turbo, wtryskiwacze, HPFP. W tym budżecie zwykle zmęczona sztuka."
+      }
+    ]
+  },
+  {
+    "id": "e60",
+    "name": "BMW Seria 5 E60",
+    "enabled": true,
+    "years": [2004, 2010],
+    "ccMin": 2100,
+    "fuels": ["petrol", "lpg"],
+    "bodies": ["sedan"],
+    "otomoto": "bmw/seria-5",
+    "olx": {
+      "category": 183,
+      "models": ["5-os-sorozat"]
+    },
+    "exclude": [
+      {
+        "title": "\\be ?39\\b|\\bf ?10\\b|\\be ?61\\b|touring|kombi"
+      }
+    ],
+    "issues": [
+      "elektronika (iDrive, moduły, zalewane LED-y i bagażnik)",
+      "wycieki oleju",
+      "maglownica i zawieszenie aluminiowe",
+      "Dynamic Drive, jeśli jest"
+    ],
+    "variants": [
+      {
+        "name": "520i 2.2 R6 (M54)",
+        "match": {
+          "cc": [2150, 2200],
+          "power": [165, 175]
+        },
+        "costs": 54,
+        "reliability": 72,
+        "looks": 88,
+        "note": "Trwały silnik, ale słaby do tej masy. Pije olej na uszczelniaczach."
+      },
+      {
+        "name": "523i / 525i 2.5 R6 (M54/N52)",
+        "match": {
+          "cc": [2450, 2550],
+          "power": [170, 222],
+          "year": [2004, 2008]
+        },
+        "costs": 50,
+        "reliability": 72,
+        "looks": 90,
+        "note": "Rozsądny wybór w E60. Pompa wody i termostat to eksploatacja."
+      },
+      {
+        "name": "523i 2.5 R6 (N53)",
+        "match": {
+          "cc": [2450, 2550],
+          "power": [185, 206],
+          "year": [2008, 2010]
+        },
+        "costs": 44,
+        "reliability": 57,
+        "looks": 91,
+        "directInjection": true,
+        "note": "Wtrysk bezpośredni po liftingu, wtryskiwacze drogie."
+      },
+      {
+        "name": "530i 3.0 R6 (M54, 231 KM)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [226, 236]
+        },
+        "costs": 50,
+        "reliability": 74,
+        "looks": 91,
+        "note": "Klasyczna, prosta R6. Typowo: VANOS, odma, zużycie oleju."
+      },
+      {
+        "name": "523i / 525i 3.0 R6 (N53)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [185, 222],
+          "year": [2007, 2010]
+        },
+        "costs": 42,
+        "reliability": 56,
+        "looks": 91,
+        "directInjection": true,
+        "note": "Wtryskiwacze, HPFP, czujnik NOx. Tylko z fakturami."
+      },
+      {
+        "name": "530i 3.0 R6 (N52, 258 KM)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [245, 262]
+        },
+        "costs": 49,
+        "reliability": 75,
+        "looks": 93,
+        "note": "Najlepszy kompromis w E60."
+      },
+      {
+        "name": "530i 3.0 R6 (N53, 272 KM)",
+        "match": {
+          "cc": [2950, 3050],
+          "power": [263, 282]
+        },
+        "costs": 42,
+        "reliability": 57,
+        "looks": 93,
+        "directInjection": true,
+        "note": "Mocna, ale układ wtryskowy potrafi zjeść oszczędności."
+      },
+      {
+        "name": "V8 (N62)",
+        "match": {
+          "cc": [3900, 4900],
+          "power": [300, 400]
+        },
+        "costs": 26,
+        "reliability": 45,
+        "looks": 97,
+        "note": "Uszczelniacze zaworowe, rura wodna pod kolektorem, paliwo. Auto dla bogatego mechanika."
+      }
+    ]
+  },
+  {
+    "id": "is250",
+    "name": "Lexus IS250 (II)",
+    "enabled": true,
+    "years": [2005, 2013],
+    "ccMin": 2400,
+    "fuels": ["petrol", "lpg"],
+    "bodies": ["sedan"],
+    "otomoto": "lexus/is",
+    "olx": {
+      "category": 1351,
+      "models": ["is", "is250"]
+    },
+    "exclude": [
+      {
+        "title": "220 ?d|200 ?d|is ?300h|hybryd"
+      }
+    ],
+    "issues": [
+      "nagar na zaworach dolotowych (starsze roczniki)",
+      "pompa wody",
+      "drogie części blacharskie i lampy",
+      "rdza podwozia w autach z USA i Kanady"
+    ],
+    "variants": [
+      {
+        "name": "2.5 V6 (4GR-FSE)",
+        "match": {
+          "cc": [2400, 2600],
+          "power": [190, 215]
+        },
+        "costs": 62,
+        "reliability": 87,
+        "looks": 87,
+        "directInjection": true,
+        "note": "Bardzo trwały napęd z łańcuchem. W tym budżecie na rynku jest zwykle tylko kilka sztuk."
+      }
+    ]
+  },
+  {
+    "id": "a4",
+    "name": "Audi A4 B7 / B8",
+    "enabled": true,
+    "years": [2005, 2012],
+    "ccMin": 1700,
+    "fuels": ["petrol", "lpg"],
+    "bodies": ["sedan"],
+    "otomoto": "audi/a4-limousine",
+    "olx": {
+      "category": 182,
+      "models": ["a4-limousine"]
+    },
+    "exclude": [
+      {
+        "title": "\\bb ?6\\b|\\bb ?5\\b|avant|kombi"
+      }
+    ],
+    "issues": [
+      "wahacze przedniego zawieszenia",
+      "zużycie oleju (B8 TFSI)",
+      "napinacz łańcucha (B8 TFSI)",
+      "popychacz pompy paliwa (B7 2.0 TFSI)"
+    ],
+    "variants": [
+      {
+        "name": "B7 1.8 T",
+        "match": {
+          "cc": [1770, 1810],
+          "power": [161, 195],
+          "year": [2005, 2008]
+        },
+        "costs": 74,
+        "reliability": 70,
+        "looks": 77,
+        "note": "Sprawdzona konstrukcja, tanie części. Rozrząd na pasku, szlam przy zaniedbanym oleju."
+      },
+      {
+        "name": "B7 2.0 (ALT)",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [120, 136],
+          "year": [2005, 2008]
+        },
+        "costs": 75,
+        "reliability": 60,
+        "looks": 75,
+        "note": "Prosty, ale znany z brania oleju. Dynamiki brak."
+      },
+      {
+        "name": "B7 2.0 TFSI",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [185, 225],
+          "year": [2005, 2008]
+        },
+        "costs": 62,
+        "reliability": 56,
+        "looks": 79,
+        "directInjection": true,
+        "note": "Kontrola popychacza pompy paliwa i paska rozrządu obowiązkowa."
+      },
+      {
+        "name": "B8 1.8 TFSI",
+        "match": {
+          "cc": [1770, 1810],
+          "power": [115, 175],
+          "year": [2008, 2012]
+        },
+        "costs": 58,
+        "reliability": 44,
+        "looks": 81,
+        "directInjection": true,
+        "note": "Zużycie oleju przez pierścienie i napinacz łańcucha. Pytać o naprawę tłoków."
+      },
+      {
+        "name": "B8 2.0 TFSI",
+        "match": {
+          "cc": [1950, 2050],
+          "power": [176, 230],
+          "year": [2008, 2012]
+        },
+        "costs": 56,
+        "reliability": 43,
+        "looks": 83,
+        "directInjection": true,
+        "note": "Jak 1.8 TFSI: olej i łańcuch. Bez faktur za naprawę odpuścić."
+      },
+      {
+        "name": "3.0 / 3.2 V6",
+        "match": {
+          "cc": [2900, 3250],
+          "power": [215, 270]
+        },
+        "costs": 36,
+        "reliability": 52,
+        "looks": 84,
+        "directInjection": true,
+        "note": "Łańcuch od strony skrzyni oznacza wyjęcie silnika."
+      }
+    ]
+  },
+  {
+    "id": "a159",
+    "name": "Alfa Romeo 159",
+    "enabled": true,
+    "years": [2005, 2012],
+    "ccMin": 1700,
+    "fuels": ["petrol", "lpg", "diesel"],
+    "bodies": ["sedan"],
+    "otomoto": "alfa-romeo/159",
+    "olx": {
+      "category": 181,
+      "models": ["159"]
+    },
+    "exclude": [
+      {
+        "title": "sportwagon|\\bsw\\b|kombi"
+      }
+    ],
+    "issues": [
+      "wahacze przednie i tuleje",
+      "korozja przedniej ramy pomocniczej",
+      "łożyska skrzyni M32 (część wersji)",
+      "łańcuch rozrządu (JTS)"
+    ],
+    "variants": [
+      {
+        "name": "1.8 MPI 140",
+        "match": {
+          "cc": [1780, 1810],
+          "power": [130, 145],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 70,
+        "reliability": 69,
+        "looks": 89,
+        "note": "Prosty silnik rodem z Opla, dobry pod LPG. Dynamika symboliczna."
+      },
+      {
+        "name": "1.75 TBi",
+        "match": {
+          "cc": [1735, 1775],
+          "power": [180, 240],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 60,
+        "reliability": 68,
+        "looks": 94,
+        "directInjection": true,
+        "note": "Najlepszy benzynowy 159, rzadki w tym budżecie."
+      },
+      {
+        "name": "1.9 JTS",
+        "match": {
+          "cc": [1850, 1865],
+          "power": [150, 170],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 56,
+        "reliability": 47,
+        "looks": 90,
+        "directInjection": true,
+        "note": "Rozciągający się łańcuch rozrządu, nagar."
+      },
+      {
+        "name": "2.2 JTS",
+        "match": {
+          "cc": [2190, 2210],
+          "power": [175, 195],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 54,
+        "reliability": 47,
+        "looks": 91,
+        "directInjection": true,
+        "note": "Łańcuch rozrządu to główne ryzyko. Słuchać zimnego startu."
+      },
+      {
+        "name": "3.2 V6 JTS",
+        "match": {
+          "cc": [3150, 3220],
+          "power": [250, 270],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 36,
+        "reliability": 52,
+        "looks": 97,
+        "directInjection": true,
+        "note": "Brzmi i wygląda najlepiej, ale łańcuchy, paliwo i części są drogie."
+      },
+      {
+        "name": "1.9 JTDm",
+        "match": {
+          "cc": [1880, 1920],
+          "power": [110, 160],
+          "fuel": ["diesel"]
+        },
+        "costs": 71,
+        "reliability": 75,
+        "looks": 90,
+        "note": "Najrozsądniejszy 159. Klapy kolektora, EGR, DPF, dwumasa."
+      },
+      {
+        "name": "2.0 JTDm",
+        "match": {
+          "cc": [1940, 2010],
+          "power": [130, 175],
+          "fuel": ["diesel"]
+        },
+        "costs": 68,
+        "reliability": 73,
+        "looks": 91,
+        "note": "Następca 1.9: mocny i oszczędny. Uszczelka smoka olejowego."
+      },
+      {
+        "name": "2.4 JTDm",
+        "match": {
+          "cc": [2380, 2410],
+          "power": [195, 245],
+          "fuel": ["diesel"]
+        },
+        "costs": 52,
+        "reliability": 64,
+        "looks": 94,
+        "note": "Pięć cylindrów i charakter, ciężki przód zjada zawieszenie."
+      }
+    ]
+  },
+  {
+    "id": "s60",
+    "name": "Volvo S60 II",
+    "enabled": true,
+    "years": [2010, 2014],
+    "ccMin": 1550,
+    "fuels": ["petrol", "lpg", "diesel"],
+    "bodies": ["sedan"],
+    "otomoto": "volvo/s60",
+    "olx": {
+      "category": 208,
+      "models": ["s60"]
+    },
+    "exclude": [
+      {
+        "title": "\\bv ?60\\b|kombi|cross country"
+      }
+    ],
+    "issues": [
+      "tuleje i łączniki zawieszenia",
+      "skrzynia Powershift w 1.6",
+      "układ chłodzenia 1.6 benzyna",
+      "elektronika fotela i lamp"
+    ],
+    "variants": [
+      {
+        "name": "1.6 T3 / T4",
+        "match": {
+          "cc": [1590, 1600],
+          "power": [140, 190],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 60,
+        "reliability": 52,
+        "looks": 82,
+        "directInjection": true,
+        "note": "Mały silnik Forda, wrażliwy na przegrzanie."
+      },
+      {
+        "name": "2.0 T / T5 (4 cyl.)",
+        "match": {
+          "cc": [1980, 2010],
+          "power": [195, 250],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 54,
+        "reliability": 50,
+        "looks": 85,
+        "directInjection": true,
+        "note": "Konstrukcja Forda, znane przypadki uszkodzeń tłoków."
+      },
+      {
+        "name": "T5 2.5 (5 cyl.)",
+        "match": {
+          "cc": [2480, 2530],
+          "power": [240, 260],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 52,
+        "reliability": 75,
+        "looks": 88,
+        "note": "Klasyczne, trwałe pięć cylindrów Volvo. Pilnować odmy i paska."
+      },
+      {
+        "name": "T6 3.0",
+        "match": {
+          "cc": [2940, 3000],
+          "power": [290, 335],
+          "fuel": ["petrol", "lpg"]
+        },
+        "costs": 40,
+        "reliability": 66,
+        "looks": 91,
+        "note": "Szybki i dość trwały, ale AWD, paliwo i części kosztują."
+      },
+      {
+        "name": "1.6 D2 / DRIVe",
+        "match": {
+          "cc": [1550, 1600],
+          "power": [105, 120],
+          "fuel": ["diesel"]
+        },
+        "costs": 68,
+        "reliability": 62,
+        "looks": 79,
+        "note": "Oszczędny diesel PSA. Do charakteru auta za słaby."
+      },
+      {
+        "name": "D3 / D4 2.0 (5 cyl.)",
+        "match": {
+          "cc": [1980, 2010],
+          "power": [130, 180],
+          "fuel": ["diesel"]
+        },
+        "costs": 58,
+        "reliability": 73,
+        "looks": 83,
+        "note": "Mocna konstrukcja, dobry na trasy. DPF i osprzęt."
+      },
+      {
+        "name": "D3 / D4 2.0 (VEA)",
+        "match": {
+          "cc": [1965, 1972],
+          "power": [130, 195],
+          "fuel": ["diesel"]
+        },
+        "costs": 56,
+        "reliability": 65,
+        "looks": 84,
+        "note": "Nowsza generacja, pasek rozrządu i osprzęt do sprawdzenia."
+      },
+      {
+        "name": "D5 2.4",
+        "match": {
+          "cc": [2390, 2410],
+          "power": [200, 220],
+          "fuel": ["diesel"]
+        },
+        "costs": 52,
+        "reliability": 72,
+        "looks": 87,
+        "note": "Pięć cylindrów, moment i zapas trwałości."
+      }
+    ]
+  },
+  {
+    "id": "w204",
+    "name": "Mercedes C W204",
+    "enabled": false,
+    "years": [2007, 2013],
+    "ccMin": 1700,
+    "fuels": ["petrol", "lpg"],
+    "bodies": ["sedan", "coupe"],
+    "otomoto": "mercedes-benz/klasa-c",
+    "olx": {
+      "category": 195,
+      "models": ["c-class"]
+    },
+    "exclude": [
+      {
+        "title": "\\bw ?203\\b|\\bw ?205\\b|kombi|\\bt-?modell\\b"
+      }
+    ],
+    "issues": ["łańcuch i koła wałków (M271)", "korozja tylnej ramy pomocniczej", "blokada kierownicy (ESL)"],
+    "variants": [
+      {
+        "name": "1.8 Kompressor / CGI (M271)",
+        "match": {
+          "cc": [1780, 1810],
+          "power": [150, 210]
+        },
+        "costs": 60,
+        "reliability": 52,
+        "looks": 80,
+        "note": "Rozrząd na łańcuchu wymaga udokumentowanej wymiany."
+      },
+      {
+        "name": "V6 (M272)",
+        "match": {
+          "cc": [2450, 3520],
+          "power": [200, 310]
+        },
+        "costs": 46,
+        "reliability": 66,
+        "looks": 86,
+        "note": "Kultura pracy świetna. W autach do ok. 2008 r. sprawdzić koła zębate wałków."
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+services:
+  car-radar:
+    build: .
+    image: car-radar
+    container_name: car-radar
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      PORT: 3000            # port wewnątrz kontenera; zewnętrzny ustawiasz przez PORT w .env
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - radar-data:/app/data          # baza SQLite, przeżywa przebudowę obrazu
+      - ./config:/app/config:ro       # modele i wagi, edycja bez przebudowy
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: "1m", max-file: "3" }
+
+volumes:
+  radar-data:
