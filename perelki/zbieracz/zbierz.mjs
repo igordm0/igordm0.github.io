@@ -45,12 +45,20 @@ export function policz(cf, hist, ofe, katalog, cechy) {
     x.f = g(baza(x) * m); x.o = g(1 - x.cf / x.f, 3); // o: o ile taniej niż zwykle
     x.v = g((x.d30[1] * 3) / x.d90[1] - 1, 3); x.m = g(x.d30[0] / x.d90[0] - 1, 3);
   }
-  const E = W.filter((x) => x._t?.b && x._t?.a && x.d30[0] >= 4 && x.d30[1] >= 8 && x.d90[1] >= 24);
-  const ra = rangi(E, (x) => x.d30[0] / x._t.a), rb = rangi(E, (x) => x.d30[0] / x._t.b), rv = rangi(E, (x) => x.v), sum = new Map();
+  const E = W.filter((x) => x._t?.b && x._t?.w?.length >= 4 && x.d30[0] >= 4 && x.d30[1] >= 8 && x.d90[1] >= 24);
+  // Historia ze Steama kończy się w czerwcu 2026. Lukę do dziś wypełniam linią od ceny z czerwca (przeliczonej na poziom Skinportu)
+  // do mediany z 90 dni. Bez tego skin, który po czerwcu runął, wyglądałby na mocny.
+  const kapa = mediana(E.map((x) => x._t.w.at(-1) / x.d90[0])) || 1;
+  for (const x of E) {
+    const j = x._t.w.at(-1) / kapa, k = x.d90[0];
+    x._a = mediana([...x._t.w.map((y) => y / kapa), ...[1, 2, 3].map((i) => j + ((k - j) * i) / 4), k, k, x.d30[0]]);
+    x.e = g(x.d30[0] / (Math.max(...x._t.w) / kapa) - 1, 3); // zmiana od szczytu z pierwszej połowy 2026, szacunek
+  }
+  const ra = rangi(E, (x) => x.d30[0] / x._a), rb = rangi(E, (x) => x.d30[0] / x._t.b), rv = rangi(E, (x) => x.v), sum = new Map();
   for (const x of E) sum.set(x, ra.get(x) + rb.get(x) + 2 * (1 - rv.get(x)));
   const rs = rangi(E, (x) => sum.get(x));
-  for (const x of E) { x.p = Math.max(1, Math.round(rs.get(x) * 100)); x.c = [ra, rb].map((r) => Math.round(r.get(x) * 100)).concat(Math.round((1 - rv.get(x)) * 100)); }
-  for (const x of W) delete x._t;
+  for (const x of E) { x.p = Math.min(99, Math.max(1, Math.round(rs.get(x) * 100))); x.c = [ra, rb].map((r) => Math.round(r.get(x) * 100)).concat(Math.round((1 - rv.get(x)) * 100)); }
+  for (const x of W) { delete x._t; delete x._a; }
   return W;
 }
 async function start() {
