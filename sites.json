@@ -2,6 +2,18 @@
   "_info": "Strony z GitHub Pages wykrywają się same. Tu możesz nadać im ładną nazwę/ikonę/opis albo dodać strony spoza GitHuba (z polem url). Ukryj repo: \"hidden\": true.",
   "sites": [
     {
+      "repo": "trening",
+      "title": "Plan treningowy",
+      "icon": "🏋️",
+      "url": "https://igordm0.github.io/trening/",
+      "desc": "Całe ciało A i B na zmianę: ćwiczenia, serie, powtórzenia i krótka technika. Serie odhaczasz na siłowni.",
+      "tags": [
+        "zdrowie"
+      ],
+      "img": "https://igordm0.github.io/trening/ikona.png",
+      "updated": "2026-12-29T03:30:41Z"
+    },
+    {
       "repo": "mcdwyplata",
       "title": "Wypłata z McDonald's",
       "icon": "🍔",
