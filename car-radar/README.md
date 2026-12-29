@@ -1,6 +1,6 @@
 # Car Radar
 
-Codziennie zbiera ogłoszenia z OTOMOTO i OLX, łączy duplikaty, śledzi ceny, ocenia opisy i zdjęcia przez AI i układa ranking aut w tierach S / A / B / C.
+Codziennie zbiera ogłoszenia z OTOMOTO i Autoplaca (opcjonalnie OLX), łączy duplikaty, śledzi ceny, ocenia opisy i zdjęcia przez AI i układa ranking aut w tierach S / A / B / C.
 
 ![Panel na przykładowych danych](docs/panel.png)
 
@@ -37,9 +37,13 @@ docker compose exec car-radar node scripts/scan.js
 
 Zrób `probe` zaraz po wdrożeniu. Gdy zobaczysz `HTTP 403`, portal nie wpuszcza ruchu z tego serwera. Skaner wtedy odpuszcza do następnego dnia i nie próbuje obchodzić blokady.
 
-Pierwszy skan może potrwać do ok. godziny: przerwy między zapytaniami są celowe, a AI ocenia auta po kolei. Opisy z samego OTOMOTO dochodzą po 80 dziennie, najlepsze najpierw.
+Pierwszy skan może potrwać do ok. godziny: przerwy między zapytaniami są celowe, a AI ocenia auta po kolei. Opisy dochodzą po 80 dziennie z każdego portalu, najlepsze najpierw.
 
 Panel na przykładowych danych, bez łączenia z portalami: `npm run demo`, potem `DATA_DIR=./data-demo npm start`.
+
+## Portale
+
+Włączone portale są w `config/config.json`, w `scraping.sources`. OLX jest wyłączony, bo odrzuca adresy serwerowni (HTTP 403). Z domowego internetu zwykle działa, wtedy dopisz `"olx"`.
 
 ## Jak powstaje wynik
 
@@ -70,7 +74,7 @@ Każde kryterium ma 0-100 punktów (więcej = lepiej), a wynik to średnia ważo
 
 Po zmianie w `config/`: `docker compose restart`. Po zmianie w `.env`: `docker compose up -d`.
 
-Nowy model: skopiuj wpis w `models.json`. `otomoto` to końcówka adresu z portalu (`bmw/seria-3`). `olx.category` to numer marki, który zwraca `https://www.olx.pl/api/v1/friendly-links/query-params/motoryzacja,samochody,MARKA/`. `olx.models` to nazwa modelu z pola `model` w odpowiedzi API.
+Nowy model: skopiuj wpis w `models.json`. `otomoto` to końcówka adresu z portalu (`bmw/seria-3`). Autoplac używa tej samej, chyba że dodasz pole `autoplac`. `olx.category` to numer marki, który zwraca `https://www.olx.pl/api/v1/friendly-links/query-params/motoryzacja,samochody,MARKA/`. `olx.models` to nazwa modelu z pola `model` w odpowiedzi API.
 
 ## Utrzymanie
 

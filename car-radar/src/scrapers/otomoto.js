@@ -1,6 +1,6 @@
 // OTOMOTO: dane czytamy z JSON-a __NEXT_DATA__, a gdy go zabraknie, z kafelków HTML.
 import * as cheerio from 'cheerio';
-import { fixMileage, stripHtml, toInt } from '../text.js';
+import { fixMileage, jsonScript, stripHtml, toInt } from '../text.js';
 import { BlockedError, getText, ParseError } from './http.js';
 
 export const id = 'otomoto';
@@ -26,18 +26,9 @@ export function searchUrl(model, budgetMax, page = 1) {
 }
 
 /** Adresy ze strony ogłoszenia nie mają rozmiaru, więc prosimy CDN o konkretny (mniejsze pliki dla AI i panelu). */
-export const sized = (url, size) => `${url.replace(/;s=\d+x\d+.*$/, '')};s=${size}`;
+export const sized = (url, size) => !url.includes('olxcdn.com') ? url : `${url.replace(/;s=\d+x\d+.*$/, '')};s=${size}`;
 
-function nextData(html) {
-  const tag = html.indexOf('id="__NEXT_DATA__"');
-  if (tag < 0) return null;
-  const from = html.indexOf('>', tag) + 1;
-  try {
-    return JSON.parse(html.slice(from, html.indexOf('</script>', from)));
-  } catch {
-    return null;
-  }
-}
+const nextData = (html) => jsonScript(html, '__NEXT_DATA__');
 
 /** Szuka klucza w dowolnym miejscu drzewa, także w JSON-ie zapisanym jako tekst. Dzięki temu przeniesienie danych nie psuje scrapera. */
 export function deepFind(node, key, depth = 0) {

@@ -11,11 +11,13 @@ import { cityKey, distanceKm, locate } from './geo.js';
 import { analyzeText } from './heuristics.js';
 import { scoreCar } from './scoring.js';
 import { BlockedError } from './scrapers/http.js';
+import * as autoplac from './scrapers/autoplac.js';
 import * as olx from './scrapers/olx.js';
 import * as otomoto from './scrapers/otomoto.js';
 
-// OLX pierwszy: daje opis od razu, więc oszczędza wejścia na strony OTOMOTO.
-const SOURCES = [olx, otomoto];
+// OLX pierwszy: daje opis od razu, więc oszczędza wejścia na strony ogłoszeń. Włączone portale: scraping.sources w config.json.
+const ALL_SOURCES = [olx, otomoto, autoplac];
+const sourcesOf = (cfg) => ALL_SOURCES.filter((s) => (cfg.scraping.sources ?? ALL_SOURCES.map((x) => x.id)).includes(s.id));
 export const progress = { running: false, step: '', startedAt: null };
 
 const knownCity = (key) => {
@@ -135,7 +137,7 @@ async function collect(cfg, stats, warnings) {
   // Accord VII i VIII mają wspólny adres; klasyfikacja wybiera właściwy model.
   const siblings = (m) => models.filter((x) => x.otomoto === m.otomoto);
 
-  for (const source of SOURCES) {
+  for (const source of sourcesOf(cfg)) {
     const s = (stats[source.id] = { found: 0, kept: 0, new: 0, errors: 0 });
     let failures = 0;
     for (const model of models) {
@@ -175,31 +177,31 @@ async function collect(cfg, stats, warnings) {
   }
 }
 
-/** Dociąga opisy ofert z OTOMOTO, najlepsze najpierw. Reszta poczeka na kolejny dzień. */
-async function fetchDetails(cfg, stats, warnings) {
-  if (stats.otomoto?.stopped) return;
-  const queue = db.prepare(`SELECT c.id, l.id AS listing_id, l.url FROM cars c JOIN listings l ON l.car_id = c.id AND l.source = 'otomoto' AND l.active = 1
-    WHERE c.active = 1 AND c.detailed = 0 AND c.hidden = 0 GROUP BY c.id ORDER BY c.score DESC LIMIT ?`).all(cfg.scraping.maxDetailsPerRun);
-  stats.details = 0;
+/** Dociąga opisy ofert z OTOMOTO i Autoplaca, najlepsze najpierw (limit liczony osobno dla portalu). Reszta poczeka na kolejny dzień. */
+async function fetchDetails(source, cfg, stats, warnings) {
+  if (!stats[source.id] || stats[source.id].stopped) return;
+  const queue = db.prepare(`SELECT c.id, l.id AS listing_id, l.url FROM cars c JOIN listings l ON l.car_id = c.id AND l.source = ? AND l.active = 1
+    WHERE c.active = 1 AND c.detailed = 0 AND c.hidden = 0 GROUP BY c.id ORDER BY c.score DESC LIMIT ?`).all(source.id, cfg.scraping.maxDetailsPerRun);
+  stats[source.id].details = 0;
   let failures = 0;
   for (const [i, q] of queue.entries()) {
-    progress.step = `Opisy z OTOMOTO: ${i + 1} z ${queue.length}`;
+    progress.step = `Opisy z ${source.id.toUpperCase()}: ${i + 1} z ${queue.length}`;
     try {
-      const d = await otomoto.details(q.url, { scraping: cfg.scraping });
+      const d = await source.details(q.url, { scraping: cfg.scraping });
       const c = getCar.get(q.id);
       const lat = d.lat ?? c.lat, lon = d.lon ?? c.lon;
       if (c.city && Number.isFinite(d.lat)) learnCity.run(cityKey(c.city, c.region), d.lat, d.lon);
-      db.prepare(`UPDATE cars SET detailed = 1, description = ?, body = COALESCE(?, body), color = COALESCE(?, color), has_vin = ?, damaged = MAX(damaged, ?),
+      db.prepare(`UPDATE cars SET detailed = 1, description = ?, body = COALESCE(?, body), color = COALESCE(?, color), vin = COALESCE(vin, ?), has_vin = ?, damaged = MAX(damaged, ?),
         lat = ?, lon = ?, seller_type = COALESCE(?, seller_type), photos = ?, image = COALESCE(image, ?) WHERE id = ?`)
-        .run([d.description, d.facts].filter(Boolean).join('\n\n'), d.body, d.color, bit(d.hasVin), bit(d.damaged), lat, lon,
+        .run([d.description, d.facts].filter(Boolean).join('\n\n'), d.body, d.color, d.vin ?? null, bit(d.hasVin), bit(d.damaged), lat, lon,
           d.sellerType, JSON.stringify(d.photos), d.photos[0] ? otomoto.sized(d.photos[0], '640x480') : null, q.id);
       if (d.crossKey) db.prepare('UPDATE listings SET cross_key = ? WHERE id = ?').run(d.crossKey, q.listing_id);
-      stats.details++;
+      stats[source.id].details++;
       failures = 0;
     } catch (e) {
-      console.error(`[otomoto] ${q.url}: ${e.message}`);
+      console.error(`[${source.id}] ${q.url}: ${e.message}`);
       if (e instanceof BlockedError || ++failures >= 5) {
-        warnings.push(`otomoto, opisy: ${e.message}. Reszta przy następnym skanie.`);
+        warnings.push(`${source.id}, opisy: ${e.message}. Reszta przy następnym skanie.`);
         break;
       }
     }
@@ -263,8 +265,12 @@ function cleanup(cfg) {
   db.pragma('wal_checkpoint(TRUNCATE)');
 }
 
+/** Czy skan trwa w tym procesie albo w innym (np. uruchomiony z terminala)? Po 3 h uznajemy go za porzucony. */
+export const scanRunning = () => progress.running || Boolean(db.prepare('SELECT 1 FROM runs WHERE finished_at IS NULL AND started_at > ?')
+  .get(new Date(Date.now() - 3 * 36e5).toISOString()));
+
 export async function runScan(trigger = 'ręczny') {
-  if (progress.running) return null;
+  if (scanRunning()) return null;
   Object.assign(progress, { running: true, step: 'Start', startedAt: now() });
   const stats = {}, warnings = [];
   const runId = db.prepare('INSERT INTO runs (trigger, started_at) VALUES (?, ?)').run(trigger, progress.startedAt).lastInsertRowid;
@@ -275,14 +281,14 @@ export async function runScan(trigger = 'ręczny') {
     stats.priceChanges = syncPrices(now());
     syncActive();
     rescoreAll(cfg); // wstępny ranking decyduje, co opisujemy i analizujemy najpierw
-    await fetchDetails(cfg, stats, warnings);
+    for (const s of sourcesOf(cfg)) if (s.details) await fetchDetails(s, cfg, stats, warnings);
     rescoreAll(cfg);
     await runAi(cfg, stats, warnings);
     progress.step = 'Układanie rankingu';
     stats.ranked = rescoreAll(cfg);
     await notify(cfg, warnings).catch((e) => warnings.push(`Discord: ${e.message}`));
     cleanup(cfg);
-    ok = SOURCES.some((s) => stats[s.id]?.found > 0);
+    ok = sourcesOf(cfg).some((s) => stats[s.id]?.found > 0);
   } catch (e) {
     ok = false;
     console.error(e);

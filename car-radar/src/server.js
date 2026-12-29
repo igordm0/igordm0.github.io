@@ -9,7 +9,7 @@ import { CRITERIA, loadConfig, loadModels } from './config.js';
 import { db, now, setSetting } from './db.js';
 import { env } from './env.js';
 import { basePoint } from './geo.js';
-import { progress, rescoreAll, runScan } from './pipeline.js';
+import { progress, rescoreAll, runScan, scanRunning } from './pipeline.js';
 
 export const STATUSES = ['nowe', 'obserwowane', 'do_kontaktu', 'odrzucone'];
 const TIERS = ['S', 'A', 'B', 'C'];
@@ -25,7 +25,7 @@ loadModels();
 const app = Fastify({ logger: false, bodyLimit: 32 * 1024, trustProxy: true });
 app.addHook('onSend', async (req, reply) => {
   reply.header('x-content-type-options', 'nosniff').header('referrer-policy', 'no-referrer').header('x-frame-options', 'DENY')
-    .header('content-security-policy', "default-src 'self'; img-src 'self' data: https://*.olxcdn.com; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
+    .header('content-security-policy', "default-src 'self'; img-src 'self' data: https://*.olxcdn.com https://*.autoplac.pl; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
 });
 registerAuth(app);
 app.addHook('onRequest', async (req, reply) => {
@@ -101,7 +101,7 @@ app.get('/api/state', async () => {
   const cfg = loadConfig();
   const last = db.prepare('SELECT * FROM runs WHERE finished_at IS NOT NULL ORDER BY id DESC LIMIT 1').get();
   return {
-    progress, ai: aiName(), baseCity: env.baseCity, budget: env.budget, budgetMax: env.budgetMax,
+    progress: progress.running || !scanRunning() ? progress : { running: true, step: 'Skan trwa w tle' }, ai: aiName(), baseCity: env.baseCity, budget: env.budget, budgetMax: env.budgetMax,
     nextRun: job?.nextRun()?.toISOString() ?? null,
     lastRun: last && { ...last, ok: !!last.ok, stats: JSON.parse(last.stats), warnings: JSON.parse(last.warnings) },
     models: loadModels().map(({ id, name }) => ({ id, name })), weights: cfg.weights, defaultWeights: cfg.defaultWeights,
@@ -110,7 +110,7 @@ app.get('/api/state', async () => {
 });
 
 app.post('/api/scan', async (req, reply) => {
-  if (progress.running) return reply.code(409).send({ error: 'Skan już trwa' });
+  if (scanRunning()) return reply.code(409).send({ error: 'Skan już trwa' });
   runScan('ręczny');
   return reply.code(202).send({ ok: true });
 });

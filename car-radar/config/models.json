@@ -479,6 +479,7 @@
     "fuels": ["petrol", "lpg"],
     "bodies": ["sedan"],
     "otomoto": "audi/a4-limousine",
+    "autoplac": "audi/a4",
     "olx": {
       "category": 182,
       "models": ["a4-limousine"]

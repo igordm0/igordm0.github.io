@@ -2,6 +2,7 @@
 import { classify, pickVariant } from '../src/classify.js';
 import { loadConfig, loadModels } from '../src/config.js';
 import { env } from '../src/env.js';
+import * as autoplac from '../src/scrapers/autoplac.js';
 import * as olx from '../src/scrapers/olx.js';
 import * as otomoto from '../src/scrapers/otomoto.js';
 
@@ -15,7 +16,7 @@ if (!model) {
 const siblings = models.filter((m) => m.otomoto === model.otomoto);
 let failed = false;
 
-for (const src of [olx, otomoto]) {
+for (const src of [olx, otomoto, autoplac]) {
   console.log(`\n== ${src.id.toUpperCase()}: ${model.name}`);
   try {
     for await (const page of src.search(model, { budgetMax: env.budgetMax, scraping: cfg.scraping })) {
@@ -25,8 +26,8 @@ for (const src of [olx, otomoto]) {
         return { rok: o.year, km: o.mileage, cena: o.price, miasto: o.city, wersja: m ? pickVariant(o, m).name : 'odrzucone filtrem', link: o.crossKey ?? '' };
       }));
       if (!page.offers.length) failed = true;
-      if (src === otomoto && page.offers[0]) {
-        const d = await otomoto.details(page.offers[0].url, { scraping: cfg.scraping });
+      if (src.details && page.offers[0]) {
+        const d = await src.details(page.offers[0].url, { scraping: cfg.scraping });
         console.log(`Opis: ${d.description.length} znaków, zdjęć: ${d.photos.length}, VIN: ${d.hasVin ? 'jest' : 'brak'}, współrzędne: ${d.lat}, ${d.lon}`);
       }
       break; // jedna strona wystarczy

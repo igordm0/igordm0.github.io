@@ -3,13 +3,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { olxOffer, olxPage, otoDetails, otoNode, otoSearch } from './fixtures.js';
+import { autoplacDetails, autoplacItem, autoplacSearch, olxOffer, olxPage, otoDetails, otoNode, otoSearch } from './fixtures.js';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'radar-'));
 fs.cpSync('config', path.join(dir, 'config'), { recursive: true });
 const cfgFile = path.join(dir, 'config/config.json');
 const cfg = JSON.parse(fs.readFileSync(cfgFile));
-Object.assign(cfg.scraping, { minDelayMs: 0, maxDelayMs: 0 });
+Object.assign(cfg.scraping, { minDelayMs: 0, maxDelayMs: 0, sources: ['olx', 'otomoto', 'autoplac'] });
 fs.writeFileSync(cfgFile, JSON.stringify(cfg));
 Object.assign(process.env, { DATA_DIR: path.join(dir, 'data'), CONFIG_DIR: path.join(dir, 'config'), AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'test', DISCORD_WEBHOOK_URL: 'https://discord.test/hook' });
 
@@ -29,7 +29,9 @@ globalThis.fetch = async (url, opt = {}) => {
   }
   if (url.includes('/osobowe/oferta/')) return new Response(otoDetails(world.details));
   if (url.includes('otomoto.pl/osobowe/')) return new Response(otoSearch(url.includes('bmw/seria-3') ? world.oto : url.includes('honda/accord') ? world.otoHonda ?? [] : []));
-  if (url.includes('olxcdn.com')) return new Response(Buffer.from('jpg'), { headers: { 'content-type': 'image/jpeg' } });
+  if (url.includes('autoplac.pl/oferty/')) return new Response(autoplacSearch(url.includes('honda/accord') && +url.match(/yearFrom=(\d+)/)[1] === 2003 ? world.autoplac ?? [] : []));
+  if (url.includes('autoplac.pl/oferta/')) return new Response(autoplacDetails());
+  if (url.includes('olxcdn.com') || url.includes('cdn.autoplac.pl')) return new Response(Buffer.from('jpg'), { headers: { 'content-type': 'image/jpeg' } });
   if (url.includes('api.anthropic.com')) {
     const body = JSON.parse(opt.body);
     world.ai.push(body);
@@ -48,6 +50,7 @@ const wipe = () => { db.exec('DELETE FROM cars; DELETE FROM listings; DELETE FRO
 test('pełny skan: opis, zdjęcia, AI, wynik, Discord', async () => {
   world.olx = [olxOffer()];
   world.oto = [otoNode()];
+  world.autoplac = [autoplacItem()]; // to samo auto co na OLX
   const r = await runScan('test');
   assert.deepEqual(r.warnings, []);
   assert.equal(cars().length, 2);
@@ -140,4 +143,17 @@ test('uszkodzone auto nie wyjdzie ponad C', async () => {
   world.olx = [olxOffer({ params: { condition: { key: 'damaged' }, price: { value: 9000, currency: 'PLN' } } })];
   await runScan('test');
   assert.equal(cars()[0].tier, 'C');
+});
+
+test('Autoplac: opis i VIN ze strony ogłoszenia, duplikat z OLX sklejony', async () => {
+  wipe();
+  world.olx = [olxOffer({ params: { vin: null } })];
+  world.autoplac = [autoplacItem(), autoplacItem({ id: 502, mileage: 151000, hashedId: 'inny', webUrl: '/oferta/honda/accord/inny' }), autoplacItem({ id: 503, locationCountry: 'GERMANY' })];
+  const r = await runScan('test');
+  assert.equal(r.stats.autoplac.errors, 0);
+  assert.equal(cars().length, 2, 'jedno wspólne z OLX, jedno nowe, zagraniczne pominięte');
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM listings WHERE car_id = ?').get(cars()[0].id).n, 2);
+  const c = cars()[1];
+  assert.deepEqual([c.vin, c.detailed, c.power], ['JHMCM27704C200111', 1, 190]);
+  assert.match(c.description, /silnik 2\.4 i-VTEC/);
 });

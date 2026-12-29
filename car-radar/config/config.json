@@ -93,6 +93,8 @@
   },
 
   "scraping": {
+    "comment": "OLX jest wyłączony, bo odrzuca adresy serwerowni (HTTP 403). Dopisz \"olx\", gdy uruchamiasz aplikację z domowego internetu.",
+    "sources": ["otomoto", "autoplac"],
     "minDelayMs": 2500,
     "maxDelayMs": 6000,
     "timeoutMs": 30000,

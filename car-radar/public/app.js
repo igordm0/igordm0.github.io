@@ -7,7 +7,7 @@ const CRIT = { price: 'Cena', distance: 'Odległość', costs: 'Tani serwis', re
 const STATUS = { nowe: 'Nowe', obserwowane: 'Obserwowane', do_kontaktu: 'Do kontaktu', odrzucone: 'Odrzucone' };
 const FUEL = { petrol: 'benzyna', lpg: 'benzyna + LPG', diesel: 'diesel', hybrid: 'hybryda' };
 const GEAR = { manual: 'manual', automatic: 'automat' };
-const PORTAL = { olx: 'OLX', otomoto: 'OTOMOTO' };
+const PORTAL = { olx: 'OLX', otomoto: 'OTOMOTO', autoplac: 'Autoplac' };
 const PAGE = 12;
 let state, wasRunning = false;
 
@@ -27,7 +27,7 @@ const zl = (n) => `${n.toLocaleString('pl-PL')} zł`;
 const day = (iso) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
 const when = (iso) => new Date(iso).toLocaleString('pl-PL', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 const barColor = (v) => (v >= 75 ? 'var(--good)' : v >= 50 ? 'var(--accent)' : 'var(--bad)');
-const safeUrl = (u) => (/^https:\/\/(www\.)?(olx|otomoto)\.pl\//.test(u) ? u : '#');
+const safeUrl = (u) => (/^https:\/\/(www\.)?(olx|otomoto|autoplac)\.pl\//.test(u) ? u : '#');
 
 async function api(url, { method = 'GET', body } = {}) {
   const r = await fetch(url, {

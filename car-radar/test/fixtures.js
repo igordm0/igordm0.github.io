@@ -41,3 +41,18 @@ export const otoHtmlOnly = `<main><article data-id="6152000009"><img src="https:
 <h2><style>.a{width:320px}</style><a href="https://www.otomoto.pl/osobowe/oferta/lexus-is-ID6IBBB1.html">Lexus IS 250</a></h2><p>2500 cm3 · 208 KM · Zadbany</p>
 <dl><dd data-parameter="mileage">212 000 km</dd><dd data-parameter="fuel_type">Benzyna</dd><dd data-parameter="gearbox">Automatyczna</dd><dd data-parameter="year">2007</dd></dl>
 <ul><li><p>Stęszew (Wielkopolskie)</p></li></ul><h3>27 900</h3><p>PLN</p></article></main>`;
+
+export const autoplacItem = (x = {}) => ({
+  offer: { id: 501, title: 'Honda Accord VII 2.4', hashedId: 'vii-2-4', webUrl: '/oferta/honda/accord/vii-2-4', bodyType: 'SEDAN', fuelType: 'GASOLINE', engineCapacity: 2400, enginePowerKW: 140,
+    mileage: 232000, productionYear: 2006, city: 'Siedlce', locationCountry: 'POLAND', sellerType: 'PRIVATE', transmissionTypeText: 'Manualna', vehicleOrigin: 'DOMESTIC', vinAvailable: true,
+    locationInfo: { voivodeshipDisplay: 'Mazowieckie', coordinates: { latitude: 52.168, longitude: 22.29 } }, priceInfo: { currency: 'PLN', primary: { brutto: true, price: 18200 } }, ...x },
+  photoList: [{ miniatureUrl: 'https://euw2-cdn.autoplac.pl/v1/p/a?m=true&f=500:webp' }],
+});
+const ng = (o) => `<html><body><script id="ng-state" type="application/json">${JSON.stringify(o)}</script></body></html>`;
+export const autoplacSearch = (list) => ng({ 'offer-response': { offerCount: list.length, offerList: list } });
+export const autoplacDetails = () => ng({
+  'https://api.autoplac.pl/offer/form?vehicleType=PASSENGER': { body: {} },
+  'https://api.autoplac.pl/offer/vii-2-4': { body: {
+    offer: { id: 502, description: 'Sprzedam, silnik 2\\.4 i\\-VTEC\\.', vin: 'JHMCM27704C200111', vinAvailable: true, damaged: false, bodyType: 'SEDAN', colorText: 'Granatowy', equipmentGroups: { autoplac: { groups: [{ elements: [{ displayName: 'Tempomat' }] }] } } },
+    photoList: [{ webpMiniatureUrl: 'https://euw2-cdn.autoplac.pl/v1/p/a?m=true&f=500:webp' }], seller: { sellerType: 'PRIVATE' } } },
+});

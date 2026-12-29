@@ -39,4 +39,16 @@ export const fixMileage = (km, year, now = new Date().getFullYear()) => {
   return km > 1_500_000 ? null : km;
 };
 
+/** JSON ze znacznika <script id="...">, bez parsowania całego (dużego) HTML-a */
+export function jsonScript(html, id) {
+  const tag = html.indexOf(`id="${id}"`);
+  if (tag < 0) return null;
+  const from = html.indexOf('>', tag) + 1;
+  try {
+    return JSON.parse(html.slice(from, html.indexOf('</script>', from)));
+  } catch {
+    return null;
+  }
+}
+
 export const isVin = (v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(v ?? '').trim());
