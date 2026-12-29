@@ -17,7 +17,7 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit}button,input{font:inherit;color:inherit}
+a{color:inherit}button{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--c);outline-offset:3px}
 .pas{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -75,40 +75,20 @@ h2{font-size:30px;letter-spacing:-.02em;margin:68px 0 6px}
 .duo li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .duo .dw{display:flex}.duo .av+.av{margin-left:-12px;box-shadow:0 0 0 3px var(--bg)}
 .duo b{font-size:17px}.duo small{display:block;color:var(--mut);font-size:14px}.duo strong{font-size:22px;font-variant-numeric:tabular-nums}
-.los{background:var(--card);border-radius:18px;padding:24px}
-.sklad{display:flex;flex-wrap:wrap;gap:10px}
-.sklad button{display:flex;align-items:center;gap:9px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 14px 6px 7px;min-height:48px;font-weight:700;color:var(--mut)}
-.sklad .av{width:32px;height:32px;border-radius:8px;font-size:15px;box-shadow:none}
-.sklad [aria-pressed=true]{border-color:var(--c);color:var(--txt)}.sklad [aria-pressed=false] .av{opacity:.4}
-.akcje{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.akcje button,.akcje input{min-height:46px;border-radius:11px;border:1px solid var(--line);background:var(--pod);padding:8px 18px;font-weight:700}
-.akcje .gl{background:var(--c);border-color:var(--c);color:#14110b}.akcje input{background:var(--bg);font-weight:400;width:170px}
-.akcje form{display:flex;gap:8px;margin-left:auto}
-#wynik{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
-#wynik>div{background:var(--bg);border-radius:14px;padding:18px}
-#wynik h3{display:flex;justify-content:space-between;font-size:19px;margin-bottom:10px}#wynik h3 span{color:var(--mut);font-weight:500;font-size:15px}
-#wynik p{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-weight:600;overflow-wrap:anywhere}#wynik p span{color:var(--mut);font-weight:400;text-align:right}
-#kom{color:var(--mut);margin-top:14px;min-height:1.45em}
 footer{margin-top:72px;color:var(--mut);font-size:13px;display:grid;gap:8px;max-width:95ch}
 [hidden]{display:none!important}
-@media(max-width:760px){.pas>div{flex-wrap:wrap;gap:4px 16px;padding:10px 16px}main{padding:0 16px 32px}html{scroll-padding-top:120px}nav{order:3;width:100%;justify-content:space-between;gap:10px}nav a{padding:6px 0}.gry{margin-left:auto}.gry button{padding:6px 12px}.los{padding:16px}.akcje form{margin:0;width:100%}.akcje input{flex:1;width:0}h2{margin-top:52px;font-size:26px}}
-@media(max-width:520px){#wynik{grid-template-columns:1fr}}
+@media(max-width:760px){.pas>div{flex-wrap:wrap;gap:4px 16px;padding:10px 16px}main{padding:0 16px 32px}html{scroll-padding-top:120px}nav{order:3;width:100%;justify-content:space-between;gap:10px}nav a{padding:6px 0}.gry{margin-left:auto}.gry button{padding:6px 12px}h2{margin-top:52px;font-size:26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body data-m="lol">
 <div class="pas"><div>
   <h1>Ekipa</h1>
-  <nav aria-label="Sekcje"><a href="#ranking">Ranking</a><a href="#druzyny">Drużyny</a><a href="#duety">Duety</a><a href="#rekordy">Rekordy</a></nav>
+  <nav aria-label="Sekcje"><a href="#ranking">Ranking</a><a href="#duety">Duety</a><a href="#rekordy">Rekordy</a></nav>
   <div class="gry" role="group" aria-label="Gra"><button data-g="cs">FACEIT</button><button data-g="lol">LoL</button></div>
 </div></div>
 <main>
   <section id="ranking" aria-label="Ranking"><p id="info" aria-live="polite">Wczytuję rangi…</p><ol id="lista"></ol></section>
-  <section id="druzyny"><h2>Losowanie drużyn</h2><p class="opis" id="losopis"></p>
-    <div class="los"><div class="sklad" id="sklad"></div>
-      <div class="akcje"><button class="gl" id="rowne">Równe składy</button><button id="losowe">Całkiem losowo</button><button id="kopiuj" hidden>Kopiuj na Discorda</button>
-        <form id="gosc"><input maxlength="20" placeholder="Ktoś spoza ekipy" aria-label="Nick gościa"><button>Dodaj</button></form></div>
-      <p id="kom" aria-live="polite"></p><div id="wynik" hidden></div></div></section>
   <section id="duety"><h2>Duety</h2><p class="opis" id="duopis"></p><ol class="duo" id="duolista"></ol></section>
   <section id="rekordy"><h2>Rekordy ekipy</h2><p class="opis">Kto w czym jest najlepszy. Tytuły przechodzą same, gdy ktoś kogoś przebije.</p><dl class="rek" id="rek"></dl></section>
   <footer><p>Dane: FACEIT Data API i Riot Games API. Kliknięcie w kartę otwiera profil na FACEIT-cie albo OP.GG.</p>
@@ -225,43 +205,6 @@ function duety(){
   $('duopis').textContent=P.length?`Kto z kim wygrywa, od najlepszych. Mecze w jednej drużynie z ostatnich 90 dni, od ${MIN} wspólnych.`:`Żadna para nie ma jeszcze ${MIN} wspólnych meczów z ostatnich 90 dni.`;
   $('duolista').innerHTML=P.map(p=>`<li><span class="dw">${av(kto(p[0]))}${av(kto(p[1]))}</span><span><b>${e(p[0])} i ${e(p[1])}</b><small>${ile(p[2],'mecz','mecze','meczów')}, ${ile(p[3],'wygrany','wygrane','wygranych')}</small></span><strong class="${p[4]>=50?'up':'down'}">${p[4]}%</strong></li>`).join('');
 }
-/* losowanie drużyn */
-let gra=null,goscie=[],wynik=null;
-const gracze=()=>[...L.map(x=>({n:x.o.ksywa,x,s:x.poz>=0?x.poz:null})),...goscie.map(n=>({n,s:null,gosc:1}))];
-function sklad(){
-  if(!gra)gra=new Set(L.map(x=>x.o.ksywa));
-  $('losopis').textContent=`Zaznacz, kto gra. Równe składy powstają według ${G==='cs'?'Elo z FACEIT-a':'rangi Solo/Duo'}, a osoby bez rangi liczą się jak średnia reszty.`;
-  $('sklad').innerHTML=gracze().map(g=>`<button data-n="${e(g.n)}" aria-pressed="${gra.has(g.n)}">${g.x?av(g.x):`<span class="av">${e([...g.n][0].toUpperCase())}</span>`}${e(g.n)}</button>`).join('');
-  const n=gracze().filter(g=>gra.has(g.n)).length;
-  if(!wynik)$('kom').textContent=n<2?'Zaznacz przynajmniej dwie osoby.':`Gra ${ile(n,'osoba','osoby','osób')}${n%2?', więc jedna drużyna będzie miała o osobę więcej':''}.`;
-  $('rowne').disabled=$('losowe').disabled=n<2;
-}
-function losuj(rowne){
-  const g=gracze().filter(x=>gra.has(x.n)).sort(()=>Math.random()-.5),zn=g.filter(x=>x.s!=null),sr=zn.length?zn.reduce((a,x)=>a+x.s,0)/zn.length:0;
-  g.forEach(x=>x.w=x.s??sr);const n=g.length,h=Math.floor(n/2);let A=g.slice(0,h);
-  if(rowne&&n<=16){
-    // Wszystkie podziały, potem losowy z najbardziej wyrównanych, żeby kolejne kliknięcia dawały inne składy.
-    const suma=g.reduce((a,x)=>a+x.w,0),O=[];
-    (function r(i,w,s){if(w.length===h){O.push([Math.abs(s/h-(suma-s)/(n-h)),w]);return}if(n-i<h-w.length)return;r(i+1,[...w,i],s+g[i].w);r(i+1,w,s)})(0,[],0);
-    O.sort((a,b)=>a[0]-b[0]);const dobre=O.filter((o,i)=>i<6&&o[0]<=O[0][0]+(G==='cs'?40:50));
-    A=dobre[Math.floor(Math.random()*dobre.length)][1].map(i=>g[i]);
-  }
-  wynik=[A,g.filter(x=>!A.includes(x))].map(d=>d.sort((a,b)=>b.w-a.w));pokaz();
-}
-const sila=g=>g.s==null?(g.gosc?'gość':'bez rangi'):G==='cs'?`${g.s} Elo`:nazwa(g.x.k.solo);
-function pokaz(){
-  $('wynik').hidden=$('kopiuj').hidden=!wynik;if(!wynik)return;
-  $('kom').textContent='';
-  $('wynik').innerHTML=wynik.map((d,i)=>{const z=d.filter(g=>g.s!=null);return `<div><h3>Drużyna ${i+1}${G==='cs'&&z.length?`<span>średnio ${Math.round(z.reduce((a,g)=>a+g.s,0)/z.length)} Elo</span>`:''}</h3>${d.map(g=>`<p>${e(g.n)}<span>${e(sila(g))}</span></p>`).join('')}</div>`}).join('');
-}
-const wyczysc=()=>{wynik=null;pokaz();sklad();obrazki()};
-$('sklad').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const n=b.dataset.n;gra.has(n)?gra.delete(n):gra.add(n);wyczysc();[...$('sklad').children].find(x=>x.dataset.n===n)?.focus()};
-$('rowne').onclick=()=>losuj(true);$('losowe').onclick=()=>losuj(false);
-$('gosc').onsubmit=ev=>{ev.preventDefault();const i=ev.target.querySelector('input'),n=i.value.trim();if(!n)return;if(gracze().some(g=>g.n.toLowerCase()===n.toLowerCase())){$('kom').textContent='Ta osoba już jest na liście.';return}goscie.push(n);gra.add(n);i.value='';wyczysc()};
-$('kopiuj').onclick=async()=>{
-  const t=wynik.map((d,i)=>`**Drużyna ${i+1}:** ${d.map(g=>g.n).join(', ')}`).join('\n');
-  try{await navigator.clipboard.writeText(t);$('kom').textContent='Skopiowane, wklej na Discordzie.'}catch(x){$('kom').textContent='Przeglądarka nie pozwoliła skopiować. Zaznacz składy ręcznie.'}
-};
 function obrazki(){
   document.querySelectorAll('img.av').forEach(i=>i.onerror=()=>{const z=document.createElement('span');z.className='av';z.textContent=i.dataset.l;i.replaceWith(z)});
   document.querySelectorAll('.emb img').forEach(i=>i.onerror=()=>i.parentNode.remove());
@@ -275,14 +218,14 @@ function rysuj(){
   const stan={'brak klucza':'Automat czeka na klucz API.','zły klucz':'Klucz API wygasł albo jest błędny.','awaria':'API chwilowo nie odpowiada.'}[s];
   $('info').textContent=[G==='cs'?'Kolejność według Elo.':'Kolejność według Solo/Duo.',czas&&`Dane z ${data(czas,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`,stan].filter(Boolean).join(' ');
   $('lista').innerHTML=L.map(karta).join('');
-  sklad();pokaz();duety();rekordy();obrazki();
+  duety();rekordy();obrazki();
 }
 async function wczytaj(){
   for(const u of ZRODLA){try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const n=await r.json();if(D&&n.t===D.t)return;D=n;rysuj();return}catch(x){console.error(x)}}
   if(!D)$('info').textContent='Nie udało się wczytać rang. Odśwież stronę za chwilę.';
 }
-document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;wynik=null;try{localStorage.setItem('ekipa',G)}catch(x){}if(D)rysuj()});
-wczytaj();setInterval(()=>{if(!document.hidden&&!wynik)wczytaj()},3e5);
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{G=b.dataset.g;try{localStorage.setItem('ekipa',G)}catch(x){}if(D)rysuj()});
+wczytaj();setInterval(()=>{if(!document.hidden)wczytaj()},3e5);
 </script>
 </body>
 </html>
