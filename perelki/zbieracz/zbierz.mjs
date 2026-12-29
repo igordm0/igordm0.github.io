@@ -1,7 +1,7 @@
 // Perełki: pobiera ceny, liczy ocenę i zapisuje dane strony (wersja 2).
 // Użycie: node zbierz.mjs <folder ze starymi danymi> <folder na nowe dane>
 //
-// rynek.json = { v:2, meta:{ t, od, usd, usdData, zrodla:{nazwa:{ok,n,blad?}}, blad? }, skiny:[
+// rynek-v2.json = { v:2, meta:{ t, od, usd, usdData, zrodla:{nazwa:{ok,n,blad?}}, blad? }, skiny:[
 //   { n nazwa, k rodzaj, r kolor rzadkości,
 //     ask najtańsza oferta CSFloat, q liczba ofert, bid najwyższe zlecenie kupna Market.CSGO, bq liczba zleceń,
 //     med [24h,7d,30d,90d] mediany sprzedaży Skinport, vol [24h,7d,30d,90d] liczba sprzedaży, lo/hi zakres 90 dni,
@@ -26,6 +26,7 @@ const ZRODLA = {
   marketcsgo_ask: ['https://market.csgo.com/api/v2/prices/USD.json', (j) => j.items, 5000],
   nbp: ['https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json', (j) => j.rates, 1],
 };
+const PLIK = 'rynek-v2.json';
 const WYMAGANE = ['csfloat', 'skinport_sprzedaz'];
 
 async function pobierz(nazwa) {
@@ -124,7 +125,7 @@ export function dopisz(lista, dzien, x, granica) {
 }
 
 async function start() {
-  const stare = czytaj(`${STARE}/rynek.json`, {}), sm = stare.meta || { od: stare.od, usd: stare.usd }, teraz = new Date();
+  const stare = czytaj(`${STARE}/${PLIK}`, {}), sm = stare.meta || czytaj(`${STARE}/rynek.json`, {}), teraz = new Date();
   const dane = {}, zrodla = {};
   for (const n of Object.keys(ZRODLA)) { const r = await pobierz(n); dane[n] = r.dane; zrodla[n] = r.stan; }
   const brak = WYMAGANE.filter((n) => !dane[n]);
@@ -139,7 +140,7 @@ async function start() {
     if (stare.v !== 2) throw Error(blad);
     cpSync(STARE, NOWE, { recursive: true });
     stare.meta.blad = { t: teraz.toISOString(), opis: blad }; stare.meta.zrodla = zrodla;
-    writeFileSync(`${NOWE}/rynek.json`, JSON.stringify(stare)); console.log('BŁĄD, stare ceny zostają:', blad); return;
+    writeFileSync(`${NOWE}/${PLIK}`, JSON.stringify(stare)); console.log('BŁĄD, stare ceny zostają:', blad); return;
   }
   const dzien = teraz.toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' }), granica = new Date(teraz - 800 * 864e5).toISOString().slice(0, 10);
   mkdirSync(`${NOWE}/s`, { recursive: true });
@@ -150,9 +151,10 @@ async function start() {
     if (wl.length >= 7) { x.sp = wl; x.spz = 1; } else x.sp = [x.med[3], x.med[2], x.med[1], x.med[0]].filter((y) => y != null);
     if (x._i) obrazy[x.n] = x._i; delete x._i;
   }
+  if (existsSync(`${STARE}/rynek.json`)) cpSync(`${STARE}/rynek.json`, `${NOWE}/rynek.json`); // PRZEJŚCIOWO: poprzednia wersja strony
   S.forEach((s, i) => writeFileSync(`${NOWE}/s/${i}.json`, JSON.stringify(s)));
   writeFileSync(`${NOWE}/obrazy.json`, JSON.stringify(obrazy));
-  writeFileSync(`${NOWE}/rynek.json`, JSON.stringify({ v: 2, meta: { t: teraz.toISOString(), od: sm.od || dzien, usd, usdData, zrodla }, skiny: W }));
+  writeFileSync(`${NOWE}/${PLIK}`, JSON.stringify({ v: 2, meta: { t: teraz.toISOString(), od: sm.od || dzien, usd, usdData, zrodla }, skiny: W }));
   console.log(`zapisano ${W.length}, z oceną ${W.filter((x) => x.score).length}, z bidem ${W.filter((x) => x.bid).length}, kurs ${usd}`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await start();
