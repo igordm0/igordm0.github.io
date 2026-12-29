@@ -65,4 +65,4 @@ Gdy ceny są stare: Actions, Perelki, „Run workflow”.
 
 Ranking aut z OTOMOTO i OLX w folderze `car-radar`. To aplikacja serwerowa (Node, SQLite, Docker) na Mikrusa, więc na GitHub Pages nie działa. Instrukcja: `car-radar/README.md`.
 
-Po wdrożeniu wpisz adres panelu w polu `url` wpisu „Car Radar” w `sites.json`. Pliku `.env` nigdy tu nie wrzucaj.
+Panel (na hasło): https://carradarigor.byst.re. OLX odrzuca adres Mikrusa (HTTP 403), więc oferty przychodzą z OTOMOTO, razem z tymi z OLX, które OTOMOTO pokazuje. Pliku `.env` nigdy tu nie wrzucaj.
