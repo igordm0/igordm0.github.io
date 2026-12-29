@@ -30,7 +30,8 @@ Po zmianach w `index.html` zwiększ o 1 liczbę w `const VER=...`, wtedy strona 
 
 - Menu: `/` szukaj, strzałki i `Enter` wybierz stronę, `` ` `` konsola, `Esc` zamknij
 - Mapa `deathrun_arktyka`: korytarze z pułapkami i zakrętami po 90°. Autobunnyhop (trzymaj spację), double jump, air-strafe (samo `A`/`D` + mysz), bez limitu prędkości, `R` od nowa. Medale: złoto 40 s, srebro 62 s, brąz 95 s
-- Smaczki: `LPM`/`PPM` nóż, `T` spray, `Z`/`X`/`C` radio, `B` sklep, `Tab` tablica wyników, w opcjach tryb retro 640×480
+- Broń: `2` USP-S, `3` nóż, `Q` albo kółko zmiana, `LPM` atak, `PPM` dźgnięcie lub tłumik, `F` oglądanie, `R` przeładowanie (z nożem w ręce: od nowa). Strzał w terrorystę za oknem wyłącza jego pułapkę do końca biegu
+- Smaczki: `T` spray, `Z`/`X`/`C` radio, `B` sklep, `Tab` tablica wyników, w opcjach tryb retro 640×480
 - Portale do stron stoją w sali startowej
 - Gwiazdka przy nazwie strony przypina ją na górze listy
 - Sterowanie: `WASD` i spacja, mysz skręca, `E` wejdź na stronę z plakatu, `Esc` menu
