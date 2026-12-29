@@ -51,6 +51,13 @@
       "lol": [
         { "nick": "michalkamin12#EUNE", "serwer": "EUNE" }
       ]
+    },
+    {
+      "ksywa": "Ludwiko",
+      "faceit": { "nick": "Ludwiko" },
+      "lol": [
+        { "nick": "Ludwiko#EUNE", "serwer": "EUNE" }
+      ]
     }
   ]
 }
