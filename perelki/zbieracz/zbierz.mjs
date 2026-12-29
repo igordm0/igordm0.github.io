@@ -9,6 +9,7 @@
 //     score 0–100, sub [trend, spadek wolumenu, dyskonto, płynność], fl [ostrzeżenia], sp wykres, spz 1 = z własnej historii,
 //     sm najtańsza oferta Skinport, su adres na Skinporcie } ] }      wszystkie ceny w USD
 // s/NN.json = { nazwa: [[dzień, ask, oferty, mediana7d, sprzedaż7d, bid, mediana24h, sprzedaż24h, otwarcie, maks, min], …] }
+// rynek-dni.json = [[dzień, indeks (start 100), ile skinów w indeksie, % rosnących 30/90 dni, sprzedaż 24h w szt., wartość sprzedaży 24h, typowy bid/ask], …]
 import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
 import { crc32 } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
@@ -124,6 +125,16 @@ export function dopisz(lista, dzien, x, granica) {
   return l;
 }
 
+/** Dzienny pomiar całego rynku. Indeks to łańcuch typowych (mediana) zmian najtańszej oferty wobec poprzedniego dnia pomiaru. */
+export function dzienRynku(lista, dzien, W, poprzednie) {
+  const l = (lista || []).filter((e) => e[0] !== dzien), zm = [];
+  for (const x of W) { const p = poprzednie.get(x.n); if (p > 0 && x.vol[2] >= 8) zm.push(x.ask / p); }
+  const E = W.filter((x) => x.vol[2] >= 8 && x.vol[3] >= 24), sp = mediana(W.filter((x) => x.bid).map((x) => x.bid / x.ask));
+  l.push([dzien, g((l.at(-1)?.[1] ?? 100) * (zm.length >= 100 ? mediana(zm) : 1), 6), zm.length, g((100 * E.filter((x) => x.med[2] > x.med[3]).length) / (E.length || 1), 3),
+    W.reduce((s, x) => s + x.vol[0], 0), Math.round(W.reduce((s, x) => s + x.vol[0] * (x.med[0] || 0), 0)), g(sp, 3)]);
+  return l;
+}
+
 async function start() {
   const stare = czytaj(`${STARE}/${PLIK}`, {}), sm = stare.meta || czytaj(`${STARE}/rynek.json`, {}), teraz = new Date();
   const dane = {}, zrodla = {};
@@ -144,14 +155,16 @@ async function start() {
   }
   const dzien = teraz.toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' }), granica = new Date(teraz - 800 * 864e5).toISOString().slice(0, 10);
   mkdirSync(`${NOWE}/s`, { recursive: true });
-  const S = Array.from({ length: 64 }, (_, i) => (existsSync(`${STARE}/s/${i}.json`) ? czytaj(`${STARE}/s/${i}.json`) : {})), obrazy = {};
+  const S = Array.from({ length: 64 }, (_, i) => (existsSync(`${STARE}/s/${i}.json`) ? czytaj(`${STARE}/s/${i}.json`) : {})), obrazy = {}, poprz = new Map();
   for (const x of W) {
     const s = S[crc32(x.n) % 64]; s[x.n] = dopisz(s[x.n], dzien, x, granica);
+    const wcz = s[x.n].at(-2); if (wcz) poprz.set(x.n, wcz[1]);
     const wl = s[x.n].slice(-30).map((e) => e[3]).filter((y) => y != null);
     if (wl.length >= 7) { x.sp = wl; x.spz = 1; } else x.sp = [x.med[3], x.med[2], x.med[1], x.med[0]].filter((y) => y != null);
     if (x._i) obrazy[x.n] = x._i; delete x._i;
   }
   S.forEach((s, i) => writeFileSync(`${NOWE}/s/${i}.json`, JSON.stringify(s)));
+  writeFileSync(`${NOWE}/rynek-dni.json`, JSON.stringify(dzienRynku(czytaj(`${STARE}/rynek-dni.json`, []), dzien, W, poprz)));
   writeFileSync(`${NOWE}/obrazy.json`, JSON.stringify(obrazy));
   writeFileSync(`${NOWE}/${PLIK}`, JSON.stringify({ v: 2, meta: { t: teraz.toISOString(), od: sm.od || dzien, usd, usdData, zrodla }, skiny: W }));
   console.log(`zapisano ${W.length}, z oceną ${W.filter((x) => x.score).length}, z bidem ${W.filter((x) => x.bid).length}, kurs ${usd}`);

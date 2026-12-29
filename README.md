@@ -57,6 +57,7 @@ Terminal skinów CS2 w folderze `perelki`, statyczny, bez backendu.
 - `perelki/zbieracz/zbierz.mjs`: pobiera ceny (CSFloat, Skinport, Market.CSGO, NBP) i liczy ocenę. Opis formatu JSON jest na górze pliku. Testy: `node --test perelki/zbieracz/test.mjs`
 - `.github/workflows/perelki.yml`: uruchamia zbieracz według harmonogramu i zapisuje wynik na gałęzi `perelki-dane`. **Nie usuwaj tej gałęzi**: jest na niej codzienna historia cen, której nie da się odtworzyć
 - `perelki/h`: historia ze Steama do czerwca 2026, `perelki/test.json`: wyniki backtestu
+- `perelki/analiza.json`: indeks rynku, segmenty, sezonowość i zależności, `perelki/staty.json`: statystyki każdego skina (oba policzone raz, dane do maja 2026)
 
 Gdy ceny są stare: Actions, Perelki, „Run workflow”.
 
