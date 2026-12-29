@@ -70,7 +70,7 @@ input[type=checkbox] { width: 18px; height: 18px; margin: 0; }
 .costs td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 12px; }
 .costs small { display: block; color: var(--soft); font-size: 13px; }
 .costs .sum td { font-weight: 650; border-bottom: 0; }
-.costs tr.head td { text-align: left; font-weight: 650; padding-top: 14px; }
+.costs tr.head td { text-align: left; font-weight: 650; padding: 14px 0 5px; }
 
 .bars { display: grid; gap: 5px; margin: 0; }
 #toggle-filters { display: none; }
