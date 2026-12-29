@@ -215,7 +215,7 @@ body.play #hud{display:block}
 
 <script>
 'use strict';
-const VER=12;
+const VER=13;
 // GitHub Pages trzyma stara strone w pamieci przegladarki: sprawdz, czy jest nowsza, i przeladuj raz
 (async()=>{try{const t=await fetch(location.pathname,{cache:'no-store'}).then(r=>r.text()),v=+(t.match(/const VER=(\d+)/)||[])[1];
   if(v>VER&&sessionStorage.getItem('upd')!==String(v)){sessionStorage.setItem('upd',v);await fetch(location.href,{cache:'reload'});location.reload()}}catch(e){}})();
@@ -599,10 +599,10 @@ function draw3d(){
 const VM={
   KNIFE_PRESET:'m9_cs2',                       // 'm9_cs2' albo 'classic_16' (w konsoli: knife m9 / knife classic)
   fov:{knife:70,usp:75},                       // poziomy FOV viewmodelu w stopniach
-  knife:{pos:[.235,-.262,.86],up:[-.31,.90,.16],yaw:-1.25},   // miejsce rekojesci, kierunek klingi, obrot dloni wokol klingi
+  knife:{pos:[.232,-.232,.87],up:[-.31,.90,.16],yaw:-.90,twist:-.32},   // miejsce rekojesci, kierunek klingi, obrot dloni wokol klingi
   usp:{pos:[.172,-.142,.86],yaw:-.125,pitch:-.03},
-  gripUp:.015,                                 // jak wysoko noz siedzi w dloni (jelec nad kciukiem)
-  elbowR:{knife:[.66,-.66,.16],usp:[.44,-.78,.10]},elbowL:[-.46,-.80,.12],
+  gripUp:.003,                                 // jak wysoko noz siedzi w dloni (jelec nad kciukiem)
+  elbowR:{knife:[.66,-.66,.16],usp:[.44,-.78,.10]},elbowL:{grip:[-.46,-.80,.12],mag:[-.46,-.80,.12],sup:[-.98,-.66,.62]},
   root:[.35,-.55,.25],                         // pivot WeaponRoot (okolice barku)
   wrist:{max:.62,follow:.55,maxL:.95,followL:.80},               // najwieksze zgiecie nadgarstka [rad] i jak mocno przedramie idzie do lokcia
   sway:{k:190,c:18,yaw:.55,pitch:.45,max:.075},// bezwladnosc przy ruchu mysza
@@ -658,7 +658,7 @@ const WM={},HAND={};let wProg=null,wDet=null;
       if(m==0){float e=cu,k=smoothstep(.485,.515,e),sm=1.-smoothstep(.0,.022,abs(e-.5));vec4 w=tri(o,oo,17.),f=tri(o,oo,20.);
         vec3 a=mix(vec3(.034,.037,.036),vec3(.056,.060,.058),lo.a)*(.6+.75*f.r),b=mix(vec3(.013,.0135,.015),vec3(.026,.027,.029),lo.a)*(.75+.5*w.g);al=mix(a,b,k);
         float st=(1.-smoothstep(.006,.014,abs(abs(e-.5)-.034)))*step(.45,fract((o.x+o.y+o.z)*150.));al=al*(1.-.65*sm)+vec3(.07)*st*.8;
-        n=bump(n,mix(f.r*1.1,w.g+.4*mi.g,k)-sm*1.6+st*.6,.00045);ro=mix(.82,.57,k);sh=mix(.6,.15,k);cu=0.;}
+        n=bump(n,mix(f.r*1.1,w.g+.4*mi.g,k)-sm*1.6+st*.6,.00045);ro=mix(.82,.63,k);sh=mix(.6,.15,k);cu=0.;}
       else if(m==1){vec4 w=tri(o,oo,22.);al=vec3(.018,.019,.021)*(.8+.4*w.a);n=bump(n,w.g,.0004);ro=.36;}
       else if(m==2){vec4 w=tri(o,oo,26.);al=vec3(.022,.024,.027)*(.6+.8*w.r);n=bump(n,w.r,.0008);ro=.7;sh=.4;}
       else if(m==3){vec4 w=tri(o,oo,24.);al=gr*(.75+.5*w.a);n=bump(n,w.g,.0007);ro=.52;}
@@ -720,10 +720,10 @@ const CLIPS={
   // zdjecie tlumika: dlon od dolu, dwa krotkie skrety z przechwytem, zsuniecie z lufy i zejscie z kadru
   silOff:{d:SILT,hand:[[0,Z6],[70,[0,-.006,0,.02,.02,-.03],'wind'],[430,[-.030,.030,-.060,-.10,-.40,.12],'back'],[900,[-.030,.030,-.060,-.10,-.40,.12],'io'],[1010,[-.030,.030,-.060,-.10,-.38,.07],'io'],[1330,[-.030,.030,-.060,-.10,-.40,.12],'io'],[1450,[-.030,.030,-.060,-.10,-.38,.07],'io'],[1560,[-.026,.028,-.070,-.12,-.38,.11],'io'],[1660,[-.030,.030,-.050,-.07,-.39,.12],'out'],[2020,[-.024,.022,-.045,-.08,-.30,.10],'io'],[SILT,Z6,'settle']],
     left:[[0,'grip'],[330,'sup'],[2010,'grip']],supOn:[[0,1],[2005,0]],
-    drop:[[0,0],[70,0],[330,1,'in'],[660,0,'out'],[1700,0],[2005,1,'in'],[2330,0,'out'],[SILT,0]],supDrop:[[0,0],[1700,0],[2005,1,'in']],
-    lh:[[0,Z6],[330,Z6],[331,[-.030,-.050,-.010,0,0,.30]],[640,[-.022,-.034,0,0,0,.42],'out'],[760,[0,0,0,0,0,.46],'io'],[830,[0,0,0,0,0,.52],'wind'],[1010,[0,0,0,0,0,-.62],'hit'],[1070,[0,0,0,0,0,-.66],'out'],[1140,[-.012,-.018,0,0,0,-.50],'io'],[1240,[-.012,-.018,0,0,0,.36],'io'],[1310,[0,0,0,0,0,.46],'io'],[1350,[0,0,0,0,0,.50],'wind'],[1500,[0,0,0,0,0,-.62],'hit'],[1700,[0,0,0,0,0,-.50],'io'],[2005,[0,0,0,0,0,-.30],'io'],[2006,[-.02,-.03,0,0,0,0]],[2330,[-.014,-.006,0,0,0,0],'out'],[2430,Z6,'io'],[SILT,Z6]],
-    sup:[[0,Z6],[830,Z6],[1010,[0,0,.008,0,0,-1.14],'hit'],[1070,[0,0,.009,0,0,-1.18],'out'],[1350,[0,0,.009,0,0,-1.18]],[1500,[0,0,.018,0,0,-2.30],'hit'],[1560,[0,0,.018,0,0,-2.30]],[1690,[-.004,0,.105,0,0,-2.18],'out'],[2005,[-.060,-.050,.080,.35,-.20,-2.0],'in']],
-    fL:[[0,0],[80,.7,'out'],[330,.6],[600,.62],[760,0,'io'],[1070,0],[1140,.42,'out'],[1230,.42],[1310,0,'io'],[2005,0],[2006,.6],[2300,.6],[2430,0,'io'],[SILT,0]]},
+    drop:[[0,0],[70,0],[330,1,'in'],[620,0,'out'],[1700,0],[2005,1,'in'],[2330,0,'out'],[SILT,0]],supDrop:[[0,0],[1700,0],[2005,1,'in']],
+    lh:[[0,Z6],[330,Z6],[331,[-.170,.040,0,0,0,.20]],[560,[-.150,.040,0,0,0,.22],'out'],[690,[-.030,.024,0,0,0,.30],'io'],[770,[0,0,0,0,0,.32],'io'],[830,[0,0,0,0,0,.38],'wind'],[1010,[0,0,0,0,0,-.56],'hit'],[1070,[0,0,0,0,0,-.60],'out'],[1140,[-.016,.014,0,0,0,-.44],'io'],[1240,[-.016,.014,0,0,0,.24],'io'],[1310,[0,0,0,0,0,.32],'io'],[1350,[0,0,0,0,0,.36],'wind'],[1500,[0,0,0,0,0,-.58],'hit'],[1700,[0,0,0,0,0,-.44],'io'],[2005,[0,0,0,0,0,-.10],'io'],[2006,[-.02,-.03,0,0,0,0]],[2330,[-.014,-.006,0,0,0,0],'out'],[2430,Z6,'io'],[SILT,Z6]],
+    sup:[[0,Z6],[830,Z6],[1010,[0,0,.008,0,0,-.94],'hit'],[1070,[0,0,.009,0,0,-.98],'out'],[1350,[0,0,.009,0,0,-.98]],[1500,[0,0,.018,0,0,-1.92],'hit'],[1560,[0,0,.018,0,0,-1.92]],[1690,[-.004,0,.105,0,0,-1.80],'out'],[2005,[-.060,-.030,.080,.15,-.20,-1.5],'in']],
+    fL:[[0,0],[80,.7,'out'],[330,.6],[331,.75],[690,.70],[770,0,'io'],[1070,0],[1140,.42,'out'],[1230,.42],[1310,0,'io'],[2005,0],[2006,.6],[2300,.6],[2430,0,'io'],[SILT,0]]},
   // ogladanie: lewy bok, prawy bok z oknem wyrzutowym, powrot
   uins:{d:UINS,hand:[[0,Z6],[80,[.004,-.010,0,.03,.03,-.03],'wind'],[560,[-.080,.100,-.030,-.16,-.86,.24],'back'],[1350,[-.084,.108,-.030,-.20,-.94,.30],'io'],[1960,[-.170,.120,.040,-.10,.82,-.26],'io'],[2640,[-.174,.126,.040,-.14,.92,-.32],'io'],[2760,[-.170,.120,.036,-.14,.93,-.32],'wind'],[UINS,Z6,'settle']],
     drop:[[0,0],[80,0],[400,1,'in'],[2680,1],[3060,0,'out'],[UINS,0]],
@@ -786,8 +786,8 @@ function solveRig(now,th){
   const b=kn.bob,A=VS.bob,br=Math.sin(now*.0017),du=Math.min(1,Math.max(0,(now-kn.draw)/DRAWT)),dr=1-EASE.back(du),rc=VS.rec[0];
   N.WeaponRoot=node(VM.root,[Math.sin(b)*.009*A-VS.lag[0]*.0+br*.0012-VS.tilt*.2,-Math.abs(Math.cos(b))*.010*A+.005*A+br*.0026+VS.dip[0]-dr*.34*(du<1),-rc*.022-dr*.05*(du<1),VS.lag[2]*1.0-VS.dip[0]*.9+(du<1?dr*.55:0)+br*.003,VS.lag[0]*1.0,-VS.tilt-VS.lag[0]*.5+Math.sin(b)*.008*A]);
   const e0=VM.elbowR[knife?'knife':'usp'];N.RightArm=mm(N.WeaponRoot,node(e0,o.arm));
-  const eR=mP(N.RightArm,e0),eL=mP(N.WeaponRoot,VM.elbowL),hn=knife?'khand':'rhand',rest=knife?KREST:UREST,wp=mP(rest,HAND[hn].w);
-  N.RightHand=mm(N.RightArm,node(wp,knife?o.hand:o.hand.map((v,i)=>v+(i===3?-rc*.135:i===5?VS.roll[0]*.10:0))),rest);N.GripPivot=knife?mm(N.RightHand,mT(0,VM.gripUp,0)):N.RightHand;
+  const eR=mP(N.RightArm,e0),eL=mP(N.WeaponRoot,VM.elbowL[o.left]),hn=knife?'khand':'rhand',rest=knife?KREST:UREST,wp=mP(rest,HAND[hn].w);
+  N.RightHand=mm(N.RightArm,node(wp,knife?o.hand:o.hand.map((v,i)=>v+(i===3?-rc*.135:i===5?VS.roll[0]*.10:0))),rest);N.GripPivot=knife?mm(N.RightHand,mT(0,VM.gripUp,0),mY(VM.knife.twist)):N.RightHand;
   const R=handBones(hn,N.RightHand,eR,o.fR,knife?0:Math.max(0,1-Math.abs(now-us.t-30)/60));N.RightForearm=R.fore;L.push([hn,R.B],['arm',[R.fore],R.q]);
   if(knife){const k=KNIVES[knifeKind],u=o.toss;N.Knife=u>0&&u<1?mm(N.GripPivot,mT(0,.74*u*(1-u),0),mAt(k.bal,mX(-2*Math.PI*u))):N.GripPivot;L.push([k.grip,[N.Knife]],[k.blade,[N.Knife],0,k.hole]);return{N,L}}
   const dv=k=>mT(-.20*k,-dn*k,-.10*k);                                                                 // zjazd liczony w ukladzie WeaponRoot
@@ -796,7 +796,7 @@ function solveRig(now,th){
   N.USP_Mag=mm(inRoot(o.magDrop),N.USP_Frame,node(MAGP,o.mag));
   const [sx,sy,sz,sa,sb,sr]=o.sup,carry=mm(inRoot(o.supDrop),N.USP_Frame,node(BORE,[sx,sy,sz,sa,sb,0]));N.USP_Suppressor=mm(carry,mAt(BORE,mZ(sr)));
   L.push(['gun',[N.USP_Frame]],['slide',[N.USP_Slide]]);if(o.magOn)L.push(['mag',[N.USP_Mag]]);if(o.supOn)L.push(['sil',[N.USP_Suppressor]]);
-  const g=o.left==='grip',ln=g?'lhand':'lsup';
+  const g=o.left==='grip',ln=g?'lhand':o.left==='mag'?'lsup':'lsil';
   N.LeftHand=g?mm(inRoot(o.drop),N.USP_Frame,node(HAND.lhand.w,o.lh)):o.left==='mag'?mm(inRoot(Math.max(0,o.drop-o.magDrop)),N.USP_Mag,PLATE,node(BORE,o.lh)):mm(inRoot(Math.max(0,o.drop-o.supDrop)),carry,node(BORE,o.lh));
   const l=handBones(ln,N.LeftHand,eL,o.fL,0,true);N.LeftForearm=l.fore;if(o.drop<.995)L.push([ln,l.B],['arm',[l.fore],l.q]);
   if(now-us.t<(us.sil?28:48)&&now>=us.t&&!(us.rel>0))L.push(['flash',[mm(N.USP_Frame,mT(0,.026,us.sil?.508:.224),mZ(us.t%6),us.sil?[.28,0,0,0,0,.28,0,0,0,0,.28,0]:ID)]]);
